@@ -1,4 +1,6 @@
-import { Component, ChangeDetectionStrategy, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { DatePipe, TitleCasePipe } from '@angular/common';
@@ -20,8 +22,8 @@ import { UserDetailDrawerComponent } from './user-detail-drawer.component';
     <div class="max-w-7xl mx-auto space-y-5">
       <div class="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 class="text-2xl font-bold text-content-primary">Users</h1>
-          <p class="text-sm text-content-muted mt-1">{{ total() }} total</p>
+          <h1 class="heading-1">Users</h1>
+          <p class="mt-1 text-[0.8125rem] text-content-muted">{{ total() }} total</p>
         </div>
         @if (perms.can('users.edit')) {
           <button type="button" class="btn-primary btn-sm" (click)="openCreate()">
@@ -71,32 +73,32 @@ import { UserDetailDrawerComponent } from './user-detail-drawer.component';
         </div>
       }
 
-      <div class="card-elevated overflow-hidden">
+      <div class="card-bordered overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-elevated border-b border-border">
-              <tr class="text-left text-xs font-semibold uppercase tracking-wide text-content-muted">
-                <th class="px-4 py-3 w-8"><input type="checkbox" [checked]="allSelected()" (change)="toggleSelectAll()" /></th>
-                <th class="px-4 py-3">User</th>
-                <th class="px-4 py-3">Role</th>
-                <th class="px-4 py-3">Plan</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Joined</th>
-                <th class="px-4 py-3"></th>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="w-8"><input type="checkbox" [checked]="allSelected()" (change)="toggleSelectAll()" /></th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Plan</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               @if (loading()) {
                 @for (i of [1,2,3,4,5]; track i) {
-                  <tr><td colspan="7" class="px-4 py-3"><div class="h-6 rounded bg-slate-100 dark:bg-slate-800 animate-pulse"></div></td></tr>
+                  <tr><td colspan="7" class="px-4 py-3"><div class="skeleton h-6"></div></td></tr>
                 }
               } @else if (users().length === 0) {
-                <tr><td colspan="7" class="px-4 py-10 text-center text-content-muted">No users match these filters.</td></tr>
+                <tr><td colspan="7" class="py-10 text-center text-content-muted">No users match these filters.</td></tr>
               } @else {
                 @for (u of users(); track u._id) {
-                  <tr class="hover:bg-elevated transition-colors cursor-pointer" (click)="openDetail(u._id)">
+                  <tr class="cursor-pointer" (click)="openDetail(u._id)">
                     <td class="px-4 py-2.5" (click)="$event.stopPropagation()"><input type="checkbox" [checked]="selected().has(u._id)" (change)="toggleSelect(u._id)" /></td>
-                    <td class="px-4 py-2.5">
+                    <td>
                       <div class="flex items-center gap-2.5">
                         <app-avatar [name]="u.name" size="sm" />
                         <div class="min-w-0">
@@ -105,16 +107,16 @@ import { UserDetailDrawerComponent } from './user-detail-drawer.component';
                         </div>
                       </div>
                     </td>
-                    <td class="px-4 py-2.5"><app-badge [variant]="u.role === 'user' ? 'neutral' : 'danger'" size="sm">{{ u.role | titlecase }}</app-badge></td>
-                    <td class="px-4 py-2.5"><app-badge [variant]="u.subscription?.plan === 'free' ? 'neutral' : 'pro'" size="sm">{{ (u.subscription?.plan || 'free') | titlecase }}</app-badge></td>
-                    <td class="px-4 py-2.5">
+                    <td><app-badge [variant]="roleVariant(u.role)" size="sm">{{ u.role | titlecase }}</app-badge></td>
+                    <td><app-badge [variant]="u.subscription?.plan === 'free' ? 'neutral' : 'pro'" size="sm">{{ (u.subscription?.plan || 'free') | titlecase }}</app-badge></td>
+                    <td>
                       @if (u.isBanned) { <app-badge variant="danger" size="sm">Banned</app-badge> }
                       @else if (u.isSuspended) { <app-badge variant="warning" size="sm">Suspended</app-badge> }
                       @else if (!u.isActive) { <app-badge variant="neutral" size="sm">Inactive</app-badge> }
                       @else { <app-badge variant="success" size="sm">Active</app-badge> }
                     </td>
-                    <td class="px-4 py-2.5 text-content-muted">{{ u.createdAt | date: 'mediumDate' }}</td>
-                    <td class="px-4 py-2.5 text-right"><app-icon name="arrow-left" [size]="14" class="rotate-180 text-content-muted" /></td>
+                    <td class="text-content-muted">{{ u.createdAt | date: 'mediumDate' }}</td>
+                    <td class="text-right"><app-icon name="chevron-right" [size]="14" class="text-content-muted" /></td>
                   </tr>
                 }
               }
@@ -138,8 +140,23 @@ import { UserDetailDrawerComponent } from './user-detail-drawer.component';
   `,
 })
 export class UsersListComponent implements OnInit {
+  /**
+   * Role chip colour. Previously every non-`user` role rendered as `danger`,
+   * so an Editor or Support account looked like a problem. Semantic colour
+   * means STATE in this design system — elevated privilege is information,
+   * not an alarm — so staff roles use the brand tint and only the two roles
+   * that can change billing or delete accounts get a warning tone.
+   */
+  roleVariant(role: string): 'neutral' | 'primary' | 'warning' {
+    if (role === 'user') return 'neutral';
+    if (role === 'admin' || role === 'superadmin') return 'warning';
+    return 'primary';
+  }
+
   private adminService = inject(AdminService);
   private notify = inject(NotificationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   readonly perms = inject(AdminPermissionService);
 
   readonly roles = ['user', 'premium', 'admin', 'superadmin', 'editor', 'support', 'moderator'];
@@ -165,8 +182,26 @@ export class UsersListComponent implements OnInit {
 
   private filterDebounce?: ReturnType<typeof setTimeout>;
 
+  /**
+   * Filters are driven by the query string as well as by the controls, so
+   * a deep link from the command palette (/admin/users?plan=monthly) lands
+   * on the filtered table instead of an unfiltered one under a heading
+   * that promises otherwise. Subscribed rather than read from the
+   * snapshot: the router reuses this component between two /admin/users
+   * links, so a snapshot read would silently ignore the second one.
+   */
   ngOnInit(): void {
-    this.load();
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((q) => {
+        this.search = q.get('search') ?? '';
+        this.roleFilter = q.get('role') ?? '';
+        this.planFilter = q.get('plan') ?? '';
+        this.statusFilter = q.get('status') ?? '';
+        this.page.set(1);
+        this.load();
+        if (q.get('new') === '1' && this.perms.can('users.edit')) this.openCreate();
+      });
   }
 
   onFilterChange(): void {

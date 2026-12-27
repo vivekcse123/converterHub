@@ -23,7 +23,7 @@ const COLLAPSE_KEY = 'ch_dash_sidebar_collapsed';
       "
     >
       <div class="flex items-center gap-2.5 h-16 px-4 shrink-0">
-        <a routerLink="/" class="flex items-center gap-2.5 min-w-0" (click)="closeMobile.emit()">
+        <a routerLink="/" class="flex items-center gap-2.5 min-w-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" (click)="closeMobile.emit()">
           <img
             src="assets/web-app-manifest-192x192.png"
             alt="ApnaConverter logo"
@@ -56,8 +56,10 @@ const COLLAPSE_KEY = 'ch_dash_sidebar_collapsed';
             <a
               [routerLink]="hrefFor(item)"
               routerLinkActive="dash-nav-item-active"
+              #rla="routerLinkActive"
               [routerLinkActiveOptions]="{ exact: item.route === '' }"
-              class="dash-nav-item mb-0.5"
+              [attr.aria-current]="rla.isActive ? 'page' : null"
+              class="dash-nav-item mb-0.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
               [appTooltip]="collapsed() && !mobileOpen() ? item.label : ''"
               (click)="closeMobile.emit()"
             >
@@ -87,7 +89,7 @@ const COLLAPSE_KEY = 'ch_dash_sidebar_collapsed';
       <div class="p-2.5 border-t border-border shrink-0 hidden lg:block">
         <button
           type="button"
-          class="dash-nav-item w-full justify-center lg:justify-start"
+          class="dash-nav-item w-full justify-center lg:justify-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           (click)="toggleCollapsed()"
           [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
         >

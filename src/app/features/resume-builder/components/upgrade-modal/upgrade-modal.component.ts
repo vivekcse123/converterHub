@@ -27,7 +27,7 @@ import { PREMIUM_TEMPLATE_IDS } from '../../data/resume-templates.data';
               <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             </div>
             <h2 class="text-xl font-extrabold leading-tight">Unlock Your Complete Career Toolkit</h2>
-            <p class="text-white/70 text-xs mt-1.5">₹99/month · Cheaper than every international competitor</p>
+            <p class="text-white/70 text-xs mt-1.5">From {{ prices.monthly.display }}{{ prices.monthly.period }} · Cancel anytime</p>
           </div>
           <!-- 8 feature highlights grid -->
           <div class="grid grid-cols-2 gap-1.5">
@@ -46,7 +46,7 @@ import { PREMIUM_TEMPLATE_IDS } from '../../data/resume-templates.data';
         <div class="overflow-y-auto flex-1 min-h-0">
 
           <!-- Plans -->
-          <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
 
             <!-- Monthly -->
             <div class="border-2 rounded-xl p-4 transition cursor-pointer"
@@ -84,19 +84,16 @@ import { PREMIUM_TEMPLATE_IDS } from '../../data/resume-templates.data';
               <div class="absolute -top-3 left-1/2 -translate-x-1/2">
                 <span class="inline-flex items-center gap-1 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[10px] font-extrabold px-3 py-1 rounded-full shadow whitespace-nowrap tracking-wide">
                   <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                  BEST VALUE
+                FEWEST RENEWALS
                 </span>
               </div>
               <div class="flex items-start justify-between mb-3 mt-1">
                 <div>
                   <p class="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Yearly</p>
-                  <div class="flex items-baseline gap-1.5 mt-0.5">
-                    <p class="text-2xl font-extrabold text-slate-800 dark:text-white">
-                      {{ prices.yearly.display }} <span class="text-sm font-normal text-slate-400">{{ prices.yearly.period }}</span>
-                    </p>
-                    <span class="text-xs line-through text-slate-400">{{ prices.yearly.regularPrice }}</span>
-                  </div>
-                  <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">{{ prices.yearly.tagline }}</p>
+                  <p class="text-2xl font-extrabold text-slate-800 dark:text-white mt-0.5">
+                    {{ prices.yearly.display }} <span class="text-sm font-normal text-slate-400">{{ prices.yearly.period }}</span>
+                  </p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">{{ prices.yearly.billedAs }}</p>
                 </div>
                 <svg class="w-5 h-5 shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
               </div>
@@ -114,36 +111,7 @@ import { PREMIUM_TEMPLATE_IDS } from '../../data/resume-templates.data';
                 <button class="w-full py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold transition text-sm shadow mt-1"
                         [disabled]="loading()"
                         (click)="subscribe('yearly')">
-                  {{ loading() === 'yearly' ? 'Opening...' : 'Get Yearly ₹699/yr' }}
-                </button>
-              }
-            </div>
-
-            <!-- Lifetime (one-time) -->
-            <div class="border-2 rounded-xl p-4 transition cursor-pointer relative"
-                 [class]="auth.currentPlan() === 'lifetime' ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' :
-                          (hoveredPlan() === 'lifetime' ? 'border-slate-800 dark:border-slate-300 ring-2 ring-slate-100 dark:ring-slate-800' : 'border-slate-300 dark:border-slate-600 hover:border-slate-500')"
-                 (mouseenter)="hoveredPlan.set('lifetime')" (mouseleave)="hoveredPlan.set(null)">
-              <div class="absolute -top-3 left-1/2 -translate-x-1/2">
-                <span class="bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px] font-extrabold px-3 py-1 rounded-full shadow whitespace-nowrap tracking-wide">ONE-TIME</span>
-              </div>
-              <div class="flex items-start justify-between mb-3 mt-1">
-                <div>
-                  <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Lifetime</p>
-                  <p class="text-2xl font-extrabold text-slate-800 dark:text-white mt-0.5">
-                    {{ prices.lifetime.display }} <span class="text-sm font-normal text-slate-400">{{ prices.lifetime.period }}</span>
-                  </p>
-                  <p class="text-[11px] text-slate-400 mt-0.5">{{ prices.lifetime.tagline }}</p>
-                </div>
-                <svg class="w-5 h-5 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-              </div>
-              @if (auth.currentPlan() === 'lifetime') {
-                <div class="text-center text-xs py-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-semibold">You own it!</div>
-              } @else {
-                <button class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 dark:bg-slate-200 dark:hover:bg-white text-white dark:text-slate-900 font-bold transition text-sm mt-1"
-                        [disabled]="loading()"
-                        (click)="subscribe('lifetime')">
-                  {{ loading() === 'lifetime' ? 'Opening...' : 'Buy Lifetime ₹1,499' }}
+                  {{ loading() === 'yearly' ? 'Opening...' : 'Get Yearly ' + prices.yearly.display + prices.yearly.period }}
                 </button>
               }
             </div>
@@ -186,11 +154,11 @@ import { PREMIUM_TEMPLATE_IDS } from '../../data/resume-templates.data';
           <!-- Pricing note + link -->
           <div class="text-center pb-2 px-5">
             <p class="text-[11px] text-slate-400 mb-1.5">
-              International resume platforms charge ₹500–₹1,333/mo for the same features
+              Cancel any time from your dashboard · Secure checkout via Razorpay
             </p>
-            <a routerLink="/resume-builder/pricing" (click)="close.emit()"
+            <a routerLink="/pricing" (click)="close.emit()"
                class="text-xs text-primary-500 dark:text-primary-400 hover:underline">
-              View full pricing including Lifetime plan →
+              Compare Free vs Pro in full →
             </a>
           </div>
 
@@ -245,16 +213,24 @@ export class UpgradeModalComponent implements OnInit {
   readonly prices       = PLAN_PRICES;
   readonly proHighlights = PRO_HIGHLIGHTS;
 
+  /**
+   * Shown at the moment of purchase, so every figure has to be the enforced
+   * one. The previous version was wrong in five places: it advertised 16 free
+   * / 30 total templates (really 55 / 77), 14 premium (really 22), "no
+   * watermark" on Free (premium templates DO carry one for non-Pro),
+   * "Unlimited" AI credits for Pro (really 50/day, enforced in
+   * ai.controller.js), and Job Tracker as Pro-only (no server-side gate
+   * exists — see the pricing audit notes in data/plan-features.ts).
+   */
   readonly comparisonRows = [
-    { label: 'Templates',       free: '16 free',    pro: 'All 30 ✓'        },
-    { label: 'Premium templates', free: '✗',        pro: '14 unlocked ✓'   },
-    { label: 'PDF watermark',   free: 'None',        pro: 'None ✓'          },
-    { label: 'Resumes',         free: 'Up to 2',     pro: 'Unlimited ✓'     },
-    { label: 'AI credits',      free: 'Limited',     pro: 'Unlimited ✓'     },
-    { label: 'ATS analysis',    free: 'Basic',       pro: 'Full + sub-scores ✓' },
-    { label: 'Cover Letter',    free: '✗',           pro: '✓ Full'          },
-    { label: 'Portfolio',       free: '✗',           pro: '✓ Public URL'    },
-    { label: 'Job Tracker',     free: '✗',           pro: '✓ Included'      },
+    { label: 'Templates',         free: '55 free',     pro: 'All 77 ✓'       },
+    { label: 'Premium templates', free: '—',           pro: '22 unlocked ✓'  },
+    { label: 'Watermark',         free: 'On premium',  pro: 'Never ✓'        },
+    { label: 'Resumes saved',     free: 'No limit',    pro: 'No limit ✓'     },
+    { label: 'AI requests',       free: '3 / day',     pro: '50 / day ✓'     },
+    { label: 'ATS scans',         free: '2 / day',     pro: '20 / day ✓'     },
+    { label: 'Cover Letter',      free: '—',           pro: '✓ Included'     },
+    { label: 'Portfolio',         free: '—',           pro: '✓ Public URL'   },
   ];
 
   ngOnInit(): void {

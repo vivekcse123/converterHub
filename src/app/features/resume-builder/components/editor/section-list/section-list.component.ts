@@ -73,7 +73,8 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
                     d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
             </svg>
             <p class="text-xs text-primary-700 dark:text-primary-300 font-medium leading-snug">
-              Drag sections to reorder · click <span class="font-bold">👁</span> to hide/show
+              Drag sections to reorder, or use the arrow buttons. Use the eye button to hide a
+              section without deleting it.
             </p>
           </div>
         }
@@ -131,8 +132,9 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
             <!-- Name + description -->
             <button
               type="button"
-              class="flex-1 text-left min-w-0 py-0.5"
+              class="flex-1 text-left min-w-0 py-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 "
               [class.cursor-default]="reorderMode()"
+              [attr.aria-expanded]="personalExpanded()"
               (click)="togglePersonal()">
               <span class="block text-sm font-semibold text-gray-700 dark:text-slate-200 truncate">Personal Info</span>
               @if (!reorderMode()) {
@@ -147,7 +149,10 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
               <!-- Expand chevron in normal mode -->
               <button
                 type="button"
-                class="shrink-0 p-2 rounded-xl transition-all duration-[250ms] text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-lavender dark:hover:bg-slate-800"
+                class="shrink-0 p-2 rounded-xl transition-all duration-[250ms] text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-lavender dark:hover:bg-slate-800
+                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 "
+                [attr.aria-expanded]="personalExpanded()"
+                aria-label="Toggle Personal Info section"
                 (click)="togglePersonal()">
                 <svg class="w-3.5 h-3.5 transition-transform duration-[250ms]" [class.rotate-180]="personalExpanded()"
                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -187,11 +192,43 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
 
                 <!-- Drag handle - always shown, more prominent in reorder mode -->
                 <span cdkDragHandle
+                      aria-hidden="true"
                       class="select-none shrink-0 mr-1 leading-none transition-colors duration-[250ms]"
                       [class]="reorderMode()
                         ? 'cursor-grab active:cursor-grabbing text-gray-400 dark:text-slate-500 hover:text-primary-500 dark:hover:text-primary-400 text-base'
                         : 'cursor-grab active:cursor-grabbing text-gray-300 dark:text-slate-600 hover:text-gray-500 dark:hover:text-slate-400 text-base'"
                       title="Drag to reorder">⠿</span>
+
+                <!-- Keyboard-operable equivalent of dragging. Dragging alone
+                     left reordering unreachable without a pointer. -->
+                @if (reorderMode()) {
+                  <span class="flex flex-col shrink-0 mr-1.5">
+                    <button
+                      type="button"
+                      class="p-0.5 rounded text-gray-400 dark:text-slate-500 enabled:hover:text-primary-600 dark:enabled:hover:text-primary-400
+                             disabled:opacity-30 disabled:cursor-not-allowed
+                             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                      [disabled]="i === 0"
+                      [attr.aria-label]="'Move ' + store.sectionLabel(r, section) + ' up'"
+                      (click)="moveUp(i)">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/>
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="p-0.5 rounded text-gray-400 dark:text-slate-500 enabled:hover:text-primary-600 dark:enabled:hover:text-primary-400
+                             disabled:opacity-30 disabled:cursor-not-allowed
+                             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                      [disabled]="i === r.sectionOrder.length - 1"
+                      [attr.aria-label]="'Move ' + store.sectionLabel(r, section) + ' down'"
+                      (click)="moveDown(i)">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                      </svg>
+                    </button>
+                  </span>
+                }
 
                 <!-- Colorful icon badge (normal mode only) -->
                 @if (!reorderMode()) {
@@ -207,8 +244,9 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
                 <!-- Section name + description - clickable only in normal mode -->
                 <button
                   type="button"
-                  class="flex-1 text-left min-w-0 py-0.5"
+                  class="flex-1 text-left min-w-0 py-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 "
                   [class.cursor-default]="reorderMode()"
+                  [attr.aria-expanded]="reorderMode() ? null : isExpanded(section)"
                   (click)="!reorderMode() && toggleExpanded(section)">
                   <span class="block text-sm font-semibold text-gray-700 dark:text-slate-200 truncate">
                     {{ store.sectionLabel(r, section) }}
@@ -224,11 +262,13 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
                 <!-- Show/hide toggle - always visible -->
                 <button
                   type="button"
-                  class="shrink-0 p-2 rounded-xl transition-all duration-[250ms]"
+                  class="shrink-0 p-2 rounded-xl transition-all duration-[250ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 "
                   [class]="isVisible(r, section)
                     ? 'text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-lavender dark:hover:bg-slate-800'
                     : 'text-gray-300 dark:text-slate-600 hover:text-gray-500 hover:bg-lavender dark:hover:bg-slate-800'"
                   (click)="store.toggleSectionVisibility(section)"
+                  [attr.aria-pressed]="!isVisible(r, section)"
+                  [attr.aria-label]="(isVisible(r, section) ? 'Hide ' : 'Show ') + store.sectionLabel(r, section) + ' on resume'"
                   [title]="isVisible(r, section) ? 'Hide from resume' : 'Show on resume'">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     @if (isVisible(r, section)) {
@@ -244,8 +284,10 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
                 @if (reorderMode() && section.startsWith('custom:')) {
                   <button
                     type="button"
-                    class="shrink-0 p-2 rounded-xl transition-all duration-[250ms] text-gray-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                    class="shrink-0 p-2 rounded-xl transition-all duration-[250ms] text-gray-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                     (click)="removeCustom(section)"
+                    [attr.aria-label]="'Delete ' + store.sectionLabel(r, section) + ' section'"
                     title="Delete section">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -258,7 +300,10 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
                 @if (!reorderMode()) {
                   <button
                     type="button"
-                    class="shrink-0 p-2 rounded-xl transition-all duration-[250ms] text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-lavender dark:hover:bg-slate-800"
+                    class="shrink-0 p-2 rounded-xl transition-all duration-[250ms] text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-lavender dark:hover:bg-slate-800
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 "
+                    [attr.aria-expanded]="isExpanded(section)"
+                    [attr.aria-label]="(isExpanded(section) ? 'Collapse ' : 'Expand ') + store.sectionLabel(r, section)"
                     (click)="toggleExpanded(section)">
                     <svg class="w-3.5 h-3.5 transition-transform duration-[250ms]" [class.rotate-180]="isExpanded(section)"
                          fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -1,107 +1,109 @@
-<!-- ── Compare floating bar ─────────────────────────────────────────────────── -->
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     OVERLAYS
+     Kept at the top of the template, outside the page root's flow, so none of
+     them inherit a stacking context from the sticky toolbar below.
+     Ladder: sticky toolbar z-30 · scrim z-40 · drawers/modals z-50.
+     ═══════════════════════════════════════════════════════════════════════ -->
+
+<!-- ── Compare tray ─────────────────────────────────────────────────────────── -->
 @if (compareIds().length > 0) {
-  <div class="fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 shadow-2xl">
+  <div class="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-elevated/95 backdrop-blur-xl shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.18)]">
     <div class="container-app py-3 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 flex-wrap">
-        <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Compare ({{ compareIds().length }}/3):</span>
+      <div class="flex items-center gap-2.5 flex-wrap min-w-0">
+        <span class="eyebrow">Compare {{ compareIds().length }}/3</span>
         @for (card of compareCards(); track card.meta.id) {
-          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-1.5">
-            <div class="w-3 h-3 rounded-sm bg-gradient-to-br shrink-0" [class]="card.meta.accent"></div>
-            <span class="text-xs font-medium text-slate-700 dark:text-slate-200">{{ card.meta.name }}</span>
-            <button (click)="toggleCompare(card.meta.id)" class="text-slate-400 hover:text-red-500 transition-colors ml-1">
-              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+          <span class="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-border bg-sunken pl-2 pr-1.5 py-1">
+            <span class="w-2.5 h-2.5 rounded-[3px] shrink-0"
+                  [style.background-image]="'linear-gradient(135deg,' + card.meta.accentFrom + ',' + card.meta.accentTo + ')'"></span>
+            <span class="text-xs font-medium text-content-primary">{{ card.meta.name }}</span>
+            <button type="button" (click)="toggleCompare(card.meta.id)"
+                    class="p-0.5 rounded text-content-muted hover:text-danger-fg transition-colors"
+                    [attr.aria-label]="'Remove ' + card.meta.name + ' from comparison'">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
-          </div>
+          </span>
         }
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button (click)="clearCompare()" class="btn btn-secondary btn-sm">Clear</button>
+        <button type="button" (click)="clearCompare()" class="btn btn-ghost btn-sm">Clear</button>
         @if (compareIds().length >= 2) {
-          <button (click)="openCompareTable()" class="btn btn-primary btn-sm">Compare Now</button>
+          <button type="button" (click)="openCompareTable()" class="btn btn-primary btn-sm">Compare now</button>
         } @else {
-          <span class="text-xs text-slate-400">Select {{ 2 - compareIds().length }} more</span>
+          <span class="text-xs text-content-muted">Pick {{ 2 - compareIds().length }} more</span>
         }
       </div>
     </div>
   </div>
 }
 
-<!-- ── Compare table modal ──────────────────────────────────────────────────── -->
+<!-- ── Compare table ────────────────────────────────────────────────────────── -->
 @if (showCompareTable()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" (click)="showCompareTable.set(false)">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-auto" (click)="$event.stopPropagation()">
-      <div class="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-700">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Template Comparison</h2>
-        <button (click)="showCompareTable.set(false)" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/70 backdrop-blur-sm"
+       role="dialog" aria-modal="true" aria-label="Template comparison" (click)="showCompareTable.set(false)">
+    <div class="bg-elevated rounded-[var(--radius-xl)] border border-border shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-auto" (click)="$event.stopPropagation()">
+      <div class="sticky top-0 bg-elevated flex items-center justify-between px-6 py-4 border-b border-border">
+        <h2 class="heading-3">Compare templates</h2>
+        <button type="button" (click)="showCompareTable.set(false)" class="btn-icon-sm btn-ghost" aria-label="Close comparison">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
+          <caption class="sr-only">Side-by-side comparison of the selected resume templates</caption>
           <thead>
-            <tr class="border-b border-slate-200 dark:border-slate-700">
-              <th class="text-left p-4 text-slate-500 dark:text-slate-400 font-medium w-36">Feature</th>
+            <tr class="border-b border-border">
+              <th scope="col" class="text-left p-4 text-content-muted font-medium w-36">Feature</th>
               @for (card of compareCards(); track card.meta.id) {
-                <th class="p-4 text-center">
+                <th scope="col" class="p-4 text-center align-bottom">
                   <div class="flex flex-col items-center gap-2">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center text-white text-sm font-bold shadow-md" [class]="card.meta.accent">Aa</div>
-                    <span class="font-semibold text-slate-800 dark:text-white">{{ card.meta.name }}</span>
-                    @if (card.meta.isPremium) {
-                      <span class="text-[10px] bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full font-semibold">Premium</span>
-                    } @else {
-                      <span class="text-[10px] bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full font-semibold">Free</span>
-                    }
+                    <div class="w-24 rounded-[var(--radius-sm)] overflow-hidden ring-1 ring-border shadow-sm">
+                      <app-template-thumb [meta]="card.meta" />
+                    </div>
+                    <span class="font-semibold text-content-primary">{{ card.meta.name }}</span>
+                    <span [class]="card.meta.isPremium ? 'badge-pro' : 'badge-success'">{{ card.meta.isPremium ? 'Premium' : 'Free' }}</span>
                   </div>
                 </th>
               }
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-slate-100 dark:border-slate-800">
-              <td class="p-4 text-slate-600 dark:text-slate-400 font-medium">ATS Score</td>
+            <tr class="border-b border-border-subtle">
+              <th scope="row" class="p-4 text-left text-content-secondary font-medium">ATS score</th>
               @for (card of compareCards(); track card.meta.id) {
-                <td class="p-4 text-center">
-                  <span class="inline-flex items-center gap-1 font-bold text-base"
-                    [class]="card.meta.atsScore >= 95 ? 'text-emerald-600 dark:text-emerald-400' : card.meta.atsScore >= 88 ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-amber-400'">
-                    {{ card.meta.atsScore }}%
-                  </span>
-                </td>
+                <td class="p-4 text-center"><span class="font-bold text-base numeric" [class]="card.atsCls">{{ card.meta.atsScore }}%</span></td>
               }
             </tr>
-            <tr class="border-b border-slate-100 dark:border-slate-800">
-              <td class="p-4 text-slate-600 dark:text-slate-400 font-medium">Category</td>
+            <tr class="border-b border-border-subtle">
+              <th scope="row" class="p-4 text-left text-content-secondary font-medium">Category</th>
               @for (card of compareCards(); track card.meta.id) {
-                <td class="p-4 text-center text-slate-700 dark:text-slate-300 text-xs">{{ card.meta.category }}</td>
+                <td class="p-4 text-center text-content-secondary text-xs">{{ card.meta.category }}</td>
               }
             </tr>
-            <tr class="border-b border-slate-100 dark:border-slate-800">
-              <td class="p-4 text-slate-600 dark:text-slate-400 font-medium">Sections</td>
+            <tr class="border-b border-border-subtle">
+              <th scope="row" class="p-4 text-left text-content-secondary font-medium">Layout</th>
               @for (card of compareCards(); track card.meta.id) {
-                <td class="p-4 text-center font-semibold text-slate-700 dark:text-slate-200">{{ card.meta.sections.length }}</td>
+                <td class="p-4 text-center text-content-secondary text-xs">{{ card.meta.pageCount }} page · {{ card.meta.sections.length }} sections</td>
               }
             </tr>
-            <tr class="border-b border-slate-100 dark:border-slate-800">
-              <td class="p-4 text-slate-600 dark:text-slate-400 font-medium">Rating</td>
+            <tr class="border-b border-border-subtle">
+              <th scope="row" class="p-4 text-left text-content-secondary font-medium">Rating</th>
               @for (card of compareCards(); track card.meta.id) {
-                <td class="p-4 text-center">
-                  <span class="font-semibold text-slate-700 dark:text-slate-200">{{ card.meta.rating }}</span>
-                  <span class="text-amber-400 ml-0.5" aria-hidden="true">★</span>
-                </td>
+                <td class="p-4 text-center font-semibold text-content-primary numeric">{{ card.meta.rating }}<span class="text-warning-fg ml-0.5" aria-hidden="true">★</span></td>
               }
             </tr>
-            <tr class="border-b border-slate-100 dark:border-slate-800">
-              <td class="p-4 text-slate-600 dark:text-slate-400 font-medium">Downloads</td>
+            <tr class="border-b border-border-subtle">
+              <th scope="row" class="p-4 text-left text-content-secondary font-medium">Downloads</th>
               @for (card of compareCards(); track card.meta.id) {
-                <td class="p-4 text-center text-slate-600 dark:text-slate-300">{{ formatDownloads(card.meta.downloads) }}</td>
+                <td class="p-4 text-center text-content-secondary numeric">{{ formatDownloads(card.meta.downloads) }}</td>
               }
             </tr>
-            <tr class="border-b border-slate-100 dark:border-slate-800">
-              <td class="p-4 text-slate-600 dark:text-slate-400 font-medium">Best For</td>
+            <tr class="border-b border-border-subtle">
+              <th scope="row" class="p-4 text-left text-content-secondary font-medium">Best for</th>
               @for (card of compareCards(); track card.meta.id) {
                 <td class="p-4 text-center">
                   <div class="flex flex-wrap justify-center gap-1">
                     @for (s of card.meta.suitableFor.slice(0, 2); track s) {
-                      <span class="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded px-1.5 py-0.5">{{ s }}</span>
+                      <span class="badge-neutral">{{ s }}</span>
                     }
                   </div>
                 </td>
@@ -112,9 +114,7 @@
               @for (card of compareCards(); track card.meta.id) {
                 <td class="p-4 text-center">
                   <a [routerLink]="['/resume-builder']" [queryParams]="{ template: card.meta.id }"
-                     class="btn btn-primary btn-sm w-full" (click)="showCompareTable.set(false)">
-                    Use Template
-                  </a>
+                     class="btn btn-primary btn-sm w-full" (click)="showCompareTable.set(false)">Use template</a>
                 </td>
               }
             </tr>
@@ -125,612 +125,561 @@
   </div>
 }
 
-<div class="container-app py-6 space-y-8" [class.pb-28]="compareIds().length > 0">
-
-  <app-breadcrumb [items]="breadcrumbs" />
-
-  <!-- ── Hero ─────────────────────────────────────────────────────────────────── -->
-  <header class="space-y-4">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-      <div class="space-y-2 max-w-2xl">
-        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-          Resume Templates - ATS-Friendly & Free
-        </h1>
-        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300">
-          {{ filteredCards().length }} templates with live previews. Browse, compare, and start building for free - no sign-up required.
-        </p>
-      </div>
-      <a routerLink="/resume-builder" class="btn btn-primary shrink-0">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-        </svg>
-        Build My Resume
-      </a>
-    </div>
-
-    <!-- Trust badges -->
-    <div class="flex flex-wrap gap-2">
-      <div class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-        <span>100% ATS Optimized</span>
-      </div>
-      <div class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-        <span>PDF Download</span>
-      </div>
-      <div class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 border-primary-200 dark:border-primary-800">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-        <span>Live Previews</span>
-      </div>
-      <div class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        <span>No Sign-up Required</span>
-      </div>
-    </div>
-  </header>
-
-  <app-ad-banner slot="horizontal" />
-
-  <!-- ── Search & Filters ──────────────────────────────────────────────────────── -->
-  <div class="sticky top-0 sm:static z-30 -mx-4 px-4 sm:mx-0 sm:px-0 bg-slate-50/95 dark:bg-slate-950/95 sm:bg-transparent backdrop-blur sm:backdrop-blur-none pt-2 sm:pt-0 pb-3 sm:pb-0">
-  <div class="card p-4 sm:p-5 space-y-4">
-    <!-- Search bar -->
-    <div class="flex gap-2">
-      <div class="relative flex-1">
-        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-        </svg>
-        <input
-          type="text"
-          placeholder='Search - "ATS", "Minimal", "Developer", "Fresher"…'
-          [ngModel]="searchInput()"
-          (ngModelChange)="onSearchInput($event)"
-          class="input pl-10 pr-10"
-        />
-        @if (searchInput()) {
-          <button (click)="clearSearch()"
-                  class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        }
-      </div>
-      <!-- Mobile-only "Filters" button — opens the same tag drawer used on desktop -->
-      <button (click)="showFilterDrawer.set(true)"
-              class="sm:hidden shrink-0 btn btn-secondary btn-sm flex items-center gap-1.5 relative">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h18M6 12h12M10 20h4"/></svg>
-        Filters
-        @if (activeTags().length > 0) {
-          <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-primary-600 text-white text-[9px] font-bold flex items-center justify-center">{{ activeTags().length }}</span>
-        }
-      </button>
-    </div>
-
-    <!-- Category chips -->
-    <div class="flex flex-wrap gap-1.5">
-      @for (cat of categories; track cat) {
-        <button
-          (click)="activeCategory.set(cat)"
-          class="text-xs px-3 py-1.5 rounded-full font-medium border transition-all duration-150"
-          [class]="activeCategory() === cat
-            ? 'bg-primary-600 text-white border-primary-600 shadow-sm'
-            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:border-primary-400 dark:hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400'"
-        >
-          {{ cat === 'all' ? 'All Categories' : cat }}
-        </button>
-      }
-    </div>
-
-    <!-- Industry chips -->
-    <div class="flex flex-wrap gap-1.5">
-      @for (ind of industries; track ind) {
-        <button
-          (click)="activeIndustry.set(ind)"
-          class="text-xs px-2.5 py-1 rounded-lg font-medium transition-all duration-150"
-          [class]="activeIndustry() === ind
-            ? 'bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm'
-            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
-        >
-          {{ ind === 'all' ? 'All Industries' : ind }}
-        </button>
-      }
-    </div>
-
-    <!-- Second row: ATS / Premium / Sort selects -->
-    <div class="flex flex-wrap items-center gap-2">
-      <!-- ATS Score filter -->
-      @for (opt of atsOptions; track opt.value) {
-        <button
-          (click)="activeAts.set(opt.value)"
-          class="text-xs px-2.5 py-1.5 rounded-lg font-medium border transition-all duration-150"
-          [class]="activeAts() === opt.value
-            ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-            : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 hover:border-emerald-400 hover:text-emerald-600'"
-        >{{ opt.label }}</button>
-      }
-
-      <div class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-1"></div>
-
-      <!-- Free / Premium -->
-      @for (opt of premiumOptions; track opt.value) {
-        <button
-          (click)="activePremium.set(opt.value)"
-          class="text-xs px-2.5 py-1.5 rounded-lg font-medium border transition-all duration-150"
-          [class]="activePremium() === opt.value
-            ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
-            : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 hover:border-amber-400 hover:text-amber-600'"
-        >{{ opt.label }}</button>
-      }
-
-      <div class="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-1"></div>
-
-      <!-- ATS Friendly / Photo Resume quick toggles -->
-      <button
-        (click)="atsFriendlyOnly.set(!atsFriendlyOnly())"
-        class="text-xs px-2.5 py-1.5 rounded-lg font-medium border transition-all duration-150"
-        [class]="atsFriendlyOnly()
-          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-          : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 hover:border-emerald-400 hover:text-emerald-600'"
-      >ATS Friendly</button>
-      <button
-        (click)="photoResumeOnly.set(!photoResumeOnly())"
-        class="text-xs px-2.5 py-1.5 rounded-lg font-medium border transition-all duration-150"
-        [class]="photoResumeOnly()
-          ? 'border-primary-500 bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300'
-          : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 hover:border-primary-400 hover:text-primary-600'"
-      >Photo Resume</button>
-
-      <!-- More Filters (tag drawer) — desktop -->
-      <button (click)="showFilterDrawer.set(true)"
-              class="hidden sm:flex text-xs px-2.5 py-1.5 rounded-lg font-medium border transition-all duration-150 items-center gap-1.5"
-              [class]="activeTags().length > 0
-                ? 'border-primary-500 bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300'
-                : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 hover:border-primary-400 hover:text-primary-600'">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h18M6 12h12M10 20h4"/></svg>
-        More Filters
-        @if (activeTags().length > 0) { <span>({{ activeTags().length }})</span> }
-      </button>
-
-      <!-- Sort (pushed to right) -->
-      <div class="flex items-center gap-1.5 ml-auto">
-        <span class="text-xs text-slate-400 dark:text-slate-500 font-medium">Sort:</span>
-        @for (opt of sortOptions; track opt.value) {
-          <button
-            (click)="activeSort.set(opt.value)"
-            class="text-xs px-2.5 py-1.5 rounded-lg font-medium border transition-all duration-150"
-            [class]="activeSort() === opt.value
-              ? 'border-primary-500 bg-primary-50 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300'
-              : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 hover:border-primary-400 hover:text-primary-600'"
-          >{{ opt.label }}</button>
-        }
-      </div>
-    </div>
-
-    <!-- Active filters bar -->
-    @if (hasActiveFilters()) {
-      <div class="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-700/50">
-        <span class="text-xs text-slate-500 dark:text-slate-400">
-          <span class="font-semibold text-slate-700 dark:text-slate-200">{{ filteredCards().length }}</span> template{{ filteredCards().length !== 1 ? 's' : '' }} match your filters
-        </span>
-        <button (click)="resetFilters()" class="text-xs text-primary-600 dark:text-primary-400 hover:underline font-medium">
-          Clear all filters
+<!-- ── Filter drawer — the single home for every refinement, all breakpoints ─── -->
+@if (showFilterDrawer()) {
+  <div class="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-navy-950/60 backdrop-blur-sm"
+       role="dialog" aria-modal="true" aria-label="Filter templates" (click)="showFilterDrawer.set(false)">
+    <div class="bg-elevated w-full sm:w-[26rem] sm:h-full max-h-[88vh] sm:max-h-none rounded-t-[var(--radius-xl)] sm:rounded-none shadow-2xl overflow-y-auto flex flex-col" (click)="$event.stopPropagation()">
+      <div class="sticky top-0 bg-elevated flex items-center justify-between px-5 py-4 border-b border-border z-10">
+        <h2 class="heading-3">Filters</h2>
+        <button type="button" (click)="showFilterDrawer.set(false)" class="btn-icon-sm btn-ghost" aria-label="Close filters">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-    }
-  </div>
-  </div>
 
-  <!-- ── More Filters drawer (tag taxonomy) — slide-over on desktop, bottom sheet on mobile ── -->
-  @if (showFilterDrawer()) {
-    <div class="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-black/50 backdrop-blur-sm" (click)="showFilterDrawer.set(false)">
-      <div class="bg-white dark:bg-slate-900 w-full sm:w-96 sm:h-full max-h-[85vh] sm:max-h-none rounded-t-2xl sm:rounded-none shadow-2xl overflow-y-auto" (click)="$event.stopPropagation()">
-        <div class="sticky top-0 bg-white dark:bg-slate-900 flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700 z-10">
-          <h2 class="text-sm font-bold text-slate-900 dark:text-white">More Filters</h2>
-          <button (click)="showFilterDrawer.set(false)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <div class="p-4 space-y-5">
-          @for (group of tagGroups; track group.label) {
-            <div class="space-y-2">
-              <h3 class="text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">{{ group.label }}</h3>
-              <div class="flex flex-wrap gap-1.5">
-                @for (tag of group.tags; track tag) {
-                  <button
-                    (click)="toggleTag(tag)"
-                    class="text-xs px-2.5 py-1.5 rounded-full font-medium border transition-all duration-150"
-                    [class]="isTagActive(tag)
-                      ? 'bg-primary-600 text-white border-primary-600 shadow-sm'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:border-primary-400 hover:text-primary-600'"
-                  >{{ tag }}</button>
-                }
-              </div>
-            </div>
-          }
-        </div>
-        <div class="sticky bottom-0 bg-white dark:bg-slate-900 p-4 border-t border-slate-200 dark:border-slate-700 flex gap-2">
-          <button (click)="activeTags.set([])" class="btn btn-secondary btn-sm flex-1">Clear tags</button>
-          <button (click)="showFilterDrawer.set(false)" class="btn btn-primary btn-sm flex-1">Show {{ filteredCards().length }} results</button>
-        </div>
-      </div>
-    </div>
-  }
+      <div class="px-5 py-5 space-y-6 flex-1">
+        <fieldset class="space-y-2.5">
+          <legend class="eyebrow mb-2.5">Sort by</legend>
+          <div class="flex flex-wrap gap-1.5">
+            @for (opt of sortOptions; track opt.value) {
+              <button type="button" (click)="activeSort.set(opt.value)"
+                      [attr.aria-pressed]="activeSort() === opt.value"
+                      class="text-xs px-3 py-1.5 rounded-full font-medium border transition-colors duration-fast"
+                      [class]="activeSort() === opt.value
+                        ? 'bg-primary-600 text-white border-primary-700/60'
+                        : 'border-border-strong text-content-secondary bg-elevated hover:border-primary-400 hover:text-primary-600'"
+              >{{ opt.label }}</button>
+            }
+          </div>
+        </fieldset>
 
-  <!-- ── Editor's Choice ───────────────────────────────────────────────────────── -->
-  @if (!hasActiveFilters()) {
-    <section class="space-y-3">
-      <div class="flex items-center gap-2">
-        <svg class="w-5 h-5 text-amber-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-        <h2 class="text-base font-bold text-slate-900 dark:text-white">Editor's Choice</h2>
-      </div>
-      <div class="grid sm:grid-cols-3 gap-4">
-        @for (card of editorChoiceCards(); track card.meta.id) {
-          <a [routerLink]="['/resume-templates', card.meta.slug]"
-             class="group card p-4 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 cursor-pointer block border-2 border-transparent hover:border-primary-200 dark:hover:border-primary-800">
-            <div class="flex items-start gap-3">
-              <!-- Color swatch -->
-              <div class="w-12 h-14 rounded-xl bg-gradient-to-br flex flex-col justify-between p-1.5 shrink-0 shadow-md group-hover:scale-105 transition-transform duration-300"
-                   [class]="card.meta.accent">
-                <div class="w-full h-1 bg-white/30 rounded-full"></div>
-                <div class="space-y-0.5">
-                  <div class="w-full h-0.5 bg-white/30 rounded-full"></div>
-                  <div class="w-3/4 h-0.5 bg-white/20 rounded-full"></div>
-                </div>
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <h3 class="text-sm font-bold text-slate-800 dark:text-white truncate">{{ card.meta.name }}</h3>
-                  @if (card.meta.isPremium) {
-                    <span class="text-[10px] bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-full font-bold shrink-0">PRO</span>
-                  }
-                </div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">{{ card.meta.description }}</p>
-                <div class="flex items-center gap-2 mt-2">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                    [class]="card.meta.atsScore >= 95
-                      ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'">
-                    ATS {{ card.meta.atsScore }}%
-                  </span>
-                  <span class="text-[10px] text-amber-500 font-semibold">{{ card.meta.rating }}★</span>
-                </div>
-              </div>
-            </div>
-          </a>
-        }
-      </div>
-    </section>
+        <fieldset class="space-y-2.5">
+          <legend class="eyebrow mb-2.5">Price</legend>
+          <div class="flex flex-wrap gap-1.5">
+            @for (opt of premiumOptions; track opt.value) {
+              <button type="button" (click)="activePremium.set(opt.value)"
+                      [attr.aria-pressed]="activePremium() === opt.value"
+                      class="text-xs px-3 py-1.5 rounded-full font-medium border transition-colors duration-fast"
+                      [class]="activePremium() === opt.value
+                        ? 'bg-warning-100 text-warning-700 border-warning-300 dark:bg-warning-950/60 dark:text-warning-300 dark:border-warning-800/70'
+                        : 'border-border-strong text-content-secondary bg-elevated hover:border-warning-400'"
+              >{{ opt.label }}</button>
+            }
+          </div>
+        </fieldset>
 
-    <!-- ── Trending This Week ──────────────────────────────────────────────────── -->
-    <section class="space-y-3">
-      <div class="flex items-center gap-2">
-        <svg class="w-5 h-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-        <h2 class="text-base font-bold text-slate-900 dark:text-white">Trending This Week</h2>
-      </div>
-      <div class="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4">
-        @for (card of trendingCards(); track card.meta.id) {
-          <a [routerLink]="['/resume-templates', card.meta.slug]"
-             class="group card p-3.5 min-w-[180px] hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 cursor-pointer block shrink-0">
-            <!-- Mini template visual -->
-            <div class="w-full h-20 rounded-xl bg-gradient-to-br mb-3 relative overflow-hidden shadow-sm group-hover:scale-[1.02] transition-transform duration-300"
-                 [class]="card.meta.accent">
-              <!-- Fake resume lines -->
-              <div class="absolute inset-0 p-2.5 flex flex-col gap-1.5">
-                <div class="flex items-center gap-1.5">
-                  <div class="w-6 h-6 rounded-full bg-white/20"></div>
-                  <div class="flex-1 space-y-0.5">
-                    <div class="h-1.5 bg-white/50 rounded w-3/4"></div>
-                    <div class="h-1 bg-white/30 rounded w-1/2"></div>
-                  </div>
-                </div>
-                <div class="space-y-1 mt-0.5">
-                  <div class="h-1 bg-white/25 rounded w-full"></div>
-                  <div class="h-1 bg-white/20 rounded w-5/6"></div>
-                  <div class="h-1 bg-white/15 rounded w-4/5"></div>
-                </div>
-              </div>
-            </div>
-            <p class="text-xs font-bold text-slate-700 dark:text-slate-200">{{ card.meta.name }}</p>
-            <div class="flex items-center justify-between mt-1">
-              <p class="text-[10px] text-slate-400">{{ formatDownloads(card.meta.downloads) }} downloads</p>
-              @if (card.meta.isPremium) {
-                <span class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">₹29</span>
-              } @else {
-                <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Free</span>
+        <fieldset class="space-y-2.5">
+          <legend class="eyebrow mb-2.5">ATS score</legend>
+          <div class="flex flex-wrap gap-1.5">
+            @for (opt of atsOptions; track opt.value) {
+              <button type="button" (click)="activeAts.set(opt.value)"
+                      [attr.aria-pressed]="activeAts() === opt.value"
+                      class="text-xs px-3 py-1.5 rounded-full font-medium border transition-colors duration-fast"
+                      [class]="activeAts() === opt.value
+                        ? 'bg-success-50 text-success-700 border-success-300 dark:bg-success-950/50 dark:text-success-300 dark:border-success-800/60'
+                        : 'border-border-strong text-content-secondary bg-elevated hover:border-success-400'"
+              >{{ opt.label }}</button>
+            }
+            <button type="button" (click)="atsFriendlyOnly.set(!atsFriendlyOnly())"
+                    [attr.aria-pressed]="atsFriendlyOnly()"
+                    class="text-xs px-3 py-1.5 rounded-full font-medium border transition-colors duration-fast"
+                    [class]="atsFriendlyOnly()
+                      ? 'bg-success-50 text-success-700 border-success-300 dark:bg-success-950/50 dark:text-success-300 dark:border-success-800/60'
+                      : 'border-border-strong text-content-secondary bg-elevated hover:border-success-400'"
+            >ATS friendly only</button>
+            <button type="button" (click)="photoResumeOnly.set(!photoResumeOnly())"
+                    [attr.aria-pressed]="photoResumeOnly()"
+                    class="text-xs px-3 py-1.5 rounded-full font-medium border transition-colors duration-fast"
+                    [class]="photoResumeOnly()
+                      ? 'bg-primary-50 text-primary-700 border-primary-300 dark:bg-primary-950/50 dark:text-primary-300 dark:border-primary-800/70'
+                      : 'border-border-strong text-content-secondary bg-elevated hover:border-primary-400'"
+            >Photo resume</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="space-y-2.5">
+          <legend class="eyebrow mb-2.5">Industry</legend>
+          <div class="flex flex-wrap gap-1.5">
+            @for (ind of industries; track ind) {
+              <button type="button" (click)="activeIndustry.set(ind)"
+                      [attr.aria-pressed]="activeIndustry() === ind"
+                      class="text-xs px-3 py-1.5 rounded-full font-medium border transition-colors duration-fast"
+                      [class]="activeIndustry() === ind
+                        ? 'bg-navy-900 text-white border-navy-900 dark:bg-white dark:text-navy-900 dark:border-white'
+                        : 'border-border-strong text-content-secondary bg-elevated hover:border-navy-400'"
+              >{{ ind === 'all' ? 'All industries' : ind }}</button>
+            }
+          </div>
+        </fieldset>
+
+        @for (group of tagGroups; track group.label) {
+          <fieldset class="space-y-2.5">
+            <legend class="eyebrow mb-2.5">{{ group.label }}</legend>
+            <div class="flex flex-wrap gap-1.5">
+              @for (tag of group.tags; track tag) {
+                <button type="button" (click)="toggleTag(tag)"
+                        [attr.aria-pressed]="isTagActive(tag)"
+                        class="text-xs px-3 py-1.5 rounded-full font-medium border transition-colors duration-fast"
+                        [class]="isTagActive(tag)
+                          ? 'bg-primary-600 text-white border-primary-700/60'
+                          : 'border-border-strong text-content-secondary bg-elevated hover:border-primary-400 hover:text-primary-600'"
+                >{{ tag }}</button>
               }
             </div>
-          </a>
+          </fieldset>
         }
       </div>
-    </section>
-  }
 
-  <!-- ── Main Template Grid ────────────────────────────────────────────────────── -->
-  <section class="space-y-4">
-    <div class="flex items-center gap-2 flex-wrap">
-      <h2 class="text-base font-bold text-slate-900 dark:text-white">
-        {{ hasActiveFilters() ? 'Search Results' : 'All Templates' }}
-      </h2>
-      <span class="text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-full px-2.5 py-0.5 font-medium">{{ filteredCards().length }}</span>
+      <div class="sticky bottom-0 bg-elevated px-5 py-4 border-t border-border flex gap-2">
+        <button type="button" (click)="resetFilters()" class="btn btn-secondary btn-sm flex-1">Clear all</button>
+        <button type="button" (click)="showFilterDrawer.set(false)" class="btn btn-primary btn-sm flex-1">
+          Show {{ filteredCards().length }} template{{ filteredCards().length === 1 ? '' : 's' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
 
-      @if (!hasActiveFilters()) {
-        <button
-          (click)="compareMode.set(!compareMode())"
-          class="ml-auto text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all duration-150 flex items-center gap-1.5"
-          [class]="compareMode()
-            ? 'border-primary-600 text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-950/40'
-            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:border-primary-400 hover:text-primary-600'"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+<!-- ── Quick preview ────────────────────────────────────────────────────────── -->
+@if (quickPreviewId()) {
+  <app-template-preview-modal
+    [templates]="previewNavigationList()"
+    [initialTemplateId]="quickPreviewId()!"
+    (closed)="closeQuickPreview()"
+  />
+}
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     PAGE
+     This root element must stay free of transform / filter / opacity so the
+     quick-preview modal's fixed positioning is not trapped inside it.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div [class.pb-24]="compareIds().length > 0">
+
+  <!-- ── Hero ───────────────────────────────────────────────────────────────── -->
+  <section class="lp-band">
+    <div class="container-app pt-5 pb-8 sm:pt-6 sm:pb-10">
+      <app-breadcrumb [items]="breadcrumbs" />
+
+      <div class="mt-5">
+        <div class="max-w-2xl">
+          <p class="eyebrow">Resume templates</p>
+          <h1 class="heading-1 mt-2">
+            {{ totalCount }} resume templates, every one a live render
+          </h1>
+          <p class="section-subtitle mt-3">
+            What you see on each card is the real template, typeset at full size and scaled down —
+            not a mockup. Filter by role, layout or ATS score, preview in full, then start editing.
+            No sign-up, no watermark on free templates.
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            <a routerLink="/resume-builder" class="btn btn-primary">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Start building free
+            </a>
+            <a routerLink="/resume-examples" class="btn btn-secondary">Browse examples</a>
+          </div>
+        </div>
+
+        <!-- Facts, not decoration: each number is read off the template data. -->
+        <dl class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 sm:gap-x-8">
+          <div class="flex items-baseline gap-2">
+            <dd class="text-2xl font-bold text-content-primary numeric">{{ totalCount }}</dd>
+            <dt class="text-sm text-content-secondary">templates</dt>
+          </div>
+          <div class="hidden sm:block w-px h-7 bg-border" aria-hidden="true"></div>
+          <div class="flex items-baseline gap-2">
+            <dd class="text-2xl font-bold text-success-fg numeric">{{ freeCount }}</dd>
+            <dt class="text-sm text-content-secondary">free</dt>
+          </div>
+          <div class="hidden sm:block w-px h-7 bg-border" aria-hidden="true"></div>
+          <div class="flex items-baseline gap-2">
+            <dd class="text-2xl font-bold text-warning-fg numeric">{{ premiumCount }}</dd>
+            <dt class="text-sm text-content-secondary">premium</dt>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Sticky toolbar ───────────────────────────────────────────────────────
+       --app-header-h (tokens.css) is the site header's measured height, h-16
+       plus its 1px bottom rule,
+       so the two sticky bars sit flush instead of overlapping. z-30 keeps it
+       below the header's z-50 and below every overlay above. -->
+  <div class="sticky top-[var(--app-header-h)] z-30 border-b border-border bg-elevated/95 backdrop-blur-xl">
+    <div class="container-app py-3">
+      <div class="flex items-center gap-2">
+
+        <!-- Search -->
+        <div class="relative flex-1 min-w-0">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-muted pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
           </svg>
-          @if (compareMode()) {
-            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
-            Exit Compare
-          } @else {
-            Compare Templates
-          }
-        </button>
-      }
-    </div>
-
-    @if (compareMode()) {
-      <div class="text-xs text-slate-500 dark:text-slate-400 bg-primary-50 dark:bg-primary-950/30 border border-primary-200 dark:border-primary-800 rounded-xl px-4 py-2.5">
-        Select up to 3 templates to compare side-by-side.
-        @if (compareIds().length > 0) { <span class="font-semibold text-primary-700 dark:text-primary-300">{{ compareIds().length }}/3 selected.</span> }
-      </div>
-    }
-
-    <!-- No results -->
-    @if (filteredCards().length === 0) {
-      <div class="card p-12 text-center space-y-3">
-        <div class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600" aria-hidden="true">
-          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-full h-full"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        </div>
-        <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200">No templates match your filters</h3>
-        <p class="text-xs text-slate-400">Try adjusting the search or clearing some filters.</p>
-        <button (click)="resetFilters()" class="btn btn-secondary btn-sm">Clear Filters</button>
-      </div>
-    }
-
-    <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
-      @for (card of visibleCards(); track card.meta.id) {
-        <div class="group card overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative flex flex-col"
-             [class]="isInCompare(card.meta.id) ? 'ring-2 ring-primary-500 dark:ring-primary-400' : ''">
-
-          <!-- Compare checkbox overlay -->
-          @if (compareMode()) {
-            <button
-              (click)="toggleCompare(card.meta.id)"
-              class="absolute top-3 left-3 z-20 w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all shadow-sm"
-              [class]="isInCompare(card.meta.id)
-                ? 'bg-primary-600 border-primary-600 text-white'
-                : compareIds().length >= 3
-                  ? 'bg-white/80 dark:bg-slate-800/80 border-slate-300 dark:border-slate-600 cursor-not-allowed opacity-50'
-                  : 'bg-white/90 dark:bg-slate-800/90 border-slate-300 dark:border-slate-600 hover:border-primary-400'"
-              [disabled]="!isInCompare(card.meta.id) && compareIds().length >= 3"
-            >
-              @if (isInCompare(card.meta.id)) {
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
-                </svg>
-              }
+          <label for="tpl-search" class="sr-only">Search resume templates</label>
+          <input id="tpl-search" type="search"
+                 placeholder="Search by name, role or style…"
+                 [ngModel]="searchInput()" (ngModelChange)="onSearchInput($event)"
+                 class="input input-sm pl-9 pr-9 h-9" />
+          @if (searchInput()) {
+            <button type="button" (click)="clearSearch()" aria-label="Clear search"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-content-muted hover:text-content-primary transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           }
-
-          <!-- Badges -->
-          <div class="absolute top-3 right-3 z-10 flex flex-col items-end gap-1">
-            @if (card.meta.isEditorChoice) {
-              <span class="inline-flex items-center gap-0.5 text-[10px] bg-primary-600 text-white px-2 py-0.5 rounded-full font-bold shadow-sm">
-                <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                Editor's
-              </span>
-            }
-            @if (card.meta.isNew) {
-              <span class="text-[10px] bg-fuchsia-600 text-white px-2 py-0.5 rounded-full font-bold shadow-sm">New</span>
-            }
-            @if (card.meta.isPopular) {
-              <span class="text-[10px] bg-primary-600 text-white px-2 py-0.5 rounded-full font-bold shadow-sm">Popular</span>
-            }
-            @if (card.meta.isTrending) {
-              <span class="inline-flex items-center gap-0.5 text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-bold shadow-sm">
-                <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                Trending
-              </span>
-            }
-            @if (isAtsFriendly(card.meta)) {
-              <span class="inline-flex items-center gap-0.5 text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold shadow-sm">
-                <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                ATS Friendly
-              </span>
-            }
-          </div>
-
-          <!-- Template visual thumbnail — 410px tall, template rendered at 36% scale.
-               content-visibility keeps offscreen cards cheap as the grid grows toward 80-100 items. -->
-          <div class="relative overflow-hidden bg-white" style="height:410px;content-visibility:auto;contain-intrinsic-size:0 410px">
-            <!-- Real template rendered at scale — deferred until idle for performance -->
-            <div class="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
-              @defer (on idle; on viewport) {
-                <div [attr.style]="'position:absolute;top:0;left:50%;transform-origin:top left;transform:scale(0.36) translateX(-50%);width:794px;min-height:1123px;' + getTplDesignVars(card.meta)">
-                  <ng-container *ngComponentOutlet="card.meta.component; inputs: { resume: card.sample }" />
-                </div>
-              } @placeholder {
-                <!-- Skeleton shimmer — mimics a header block + text lines while the real template idles in -->
-                <div class="w-full h-full p-5 space-y-3 animate-pulse">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700"></div>
-                    <div class="flex-1 space-y-2">
-                      <div class="h-3 bg-slate-200 dark:bg-slate-700 rounded w-2/3"></div>
-                      <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded w-1/2"></div>
-                    </div>
-                  </div>
-                  <div class="space-y-2 pt-2">
-                    <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded w-full"></div>
-                    <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded w-11/12"></div>
-                    <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded w-5/6"></div>
-                  </div>
-                  <div class="space-y-2 pt-3">
-                    <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded w-full"></div>
-                    <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded w-4/5"></div>
-                  </div>
-                </div>
-              }
-            </div>
-
-            <!-- Hover: Quick Preview + Use Template overlay -->
-            <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/0 group-hover:bg-black/30 transition-all duration-300 pointer-events-none">
-              <button (click)="openQuickPreview(card.meta.id)"
-                 class="pointer-events-auto opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-slate-200 dark:border-slate-700 flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                </svg>
-                Quick Preview
-              </button>
-              <a [routerLink]="['/resume-builder']" [queryParams]="{ template: card.meta.id }"
-                 class="pointer-events-auto opacity-0 group-hover:opacity-100 transition-all duration-300 delay-[30ms] translate-y-2 group-hover:translate-y-0 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                Use Template
-              </a>
-            </div>
-          </div>
-
-          <!-- Card body -->
-          <div class="p-4 flex flex-col gap-3 flex-1">
-            <!-- Name + price + page-count badges -->
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ card.meta.name }}</h3>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed line-clamp-1">{{ card.meta.bestFor }}</p>
-              </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                @if (card.meta.isPremium) {
-                  <span class="text-[10px] bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 px-2 py-1 rounded-lg font-bold border border-amber-200 dark:border-amber-700">₹29</span>
-                } @else {
-                  <span class="text-[10px] bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded-lg font-bold border border-emerald-200 dark:border-emerald-700">Free</span>
-                }
-                <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">{{ card.meta.pageCount }}-Page</span>
-              </div>
-            </div>
-
-            <!-- ATS + rating + downloads -->
-            <div class="flex items-center gap-2.5 text-[11px]">
-              <div class="flex items-center gap-1 font-bold"
-                [class]="card.meta.atsScore >= 95 ? 'text-emerald-600 dark:text-emerald-400' : card.meta.atsScore >= 88 ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-amber-400'">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0114 0z"/>
-                </svg>
-                ATS {{ card.meta.atsScore }}%
-              </div>
-              <span class="text-slate-200 dark:text-slate-700">|</span>
-              <span class="text-amber-500 font-semibold">{{ card.meta.rating }}<span aria-hidden="true">★</span></span>
-              <span class="text-slate-200 dark:text-slate-700">|</span>
-              <span class="text-slate-400 dark:text-slate-500">{{ formatDownloads(card.meta.downloads) }}</span>
-            </div>
-
-            <!-- Tags -->
-            <div class="flex flex-wrap gap-1">
-              <span class="text-[10px] bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 px-2 py-0.5 rounded font-medium">
-                {{ card.meta.category }}
-              </span>
-              @for (ind of card.meta.industries.slice(0, 2); track ind) {
-                @if (ind !== 'All Industries') {
-                  <span class="text-[10px] bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 px-2 py-0.5 rounded">{{ ind }}</span>
-                }
-              }
-            </div>
-
-            <!-- Action buttons -->
-            <div class="flex gap-2 mt-auto pt-1">
-              <a [routerLink]="['/resume-templates', card.meta.slug]"
-                 class="btn btn-secondary btn-sm flex-1 text-center justify-center">
-                Details
-              </a>
-              <a [routerLink]="['/resume-builder']" [queryParams]="{ template: card.meta.id }"
-                 class="btn btn-primary btn-sm flex-1 text-center justify-center">
-                Use Template
-              </a>
-            </div>
-          </div>
         </div>
-      }
-    </div>
 
-    <!-- Infinite scroll: the sentinel below is watched by an IntersectionObserver in the
-         component (see resume-templates.component.ts) which calls loadMore() automatically;
-         the button is both the visible affordance and a no-JS/no-observer fallback. -->
-    @if (hasMore()) {
-      <div #loadMoreSentinel class="flex justify-center pt-2">
-        <button (click)="loadMore()" class="btn btn-secondary btn-sm">
-          Show more templates ({{ filteredCards().length - visibleCards().length }} remaining)
+        <!-- Sort — a native select, not five buttons competing with the chips -->
+        <div class="relative shrink-0 hidden sm:block">
+          <label for="tpl-sort" class="sr-only">Sort templates</label>
+          <select id="tpl-sort" [ngModel]="activeSort()" (ngModelChange)="activeSort.set($event)"
+                  class="input input-sm h-9 w-auto pr-8 appearance-none cursor-pointer font-medium">
+            @for (opt of sortOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-content-muted pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+
+        <!-- Filters -->
+        <button type="button" (click)="showFilterDrawer.set(true)"
+                class="btn btn-secondary btn-sm h-9 shrink-0 relative"
+                [attr.aria-label]="'Open filters' + (drawerFilterCount() ? ', ' + drawerFilterCount() + ' active' : '')">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h18M6 12h12M10 20h4"/></svg>
+          <span class="hidden sm:inline">Filters</span>
+          @if (drawerFilterCount() > 0) {
+            <span class="absolute -top-1.5 -right-1.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-primary-600 text-white text-[0.625rem] font-bold flex items-center justify-center">{{ drawerFilterCount() }}</span>
+          }
         </button>
       </div>
-    }
-  </section>
 
-  <!-- ── Quick Preview modal ───────────────────────────────────────────────────── -->
-  @if (quickPreviewId()) {
-    <app-template-preview-modal
-      [templates]="previewNavigationList()"
-      [initialTemplateId]="quickPreviewId()!"
-      (closed)="closeQuickPreview()"
-    />
-  }
-
-  <!-- ── Premium CTA Banner ─────────────────────────────────────────────────── -->
-  <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-600 via-primary-700 to-indigo-800 p-8 text-white">
-    <div class="absolute top-0 right-0 w-72 h-72 bg-white/5 rounded-full -translate-y-1/3 translate-x-1/4 pointer-events-none"></div>
-    <div class="absolute bottom-0 left-8 w-40 h-40 bg-white/5 rounded-full translate-y-1/2 pointer-events-none"></div>
-
-    <div class="relative grid md:grid-cols-2 gap-8 items-center">
-      <div class="space-y-4">
-        <div class="inline-flex items-center gap-2 bg-white/15 rounded-full px-3 py-1.5 text-sm font-semibold">
-          ✦ ApnaConverter Pro
-        </div>
-        <h2 class="text-2xl font-bold leading-snug">Unlock All Premium Templates</h2>
-        <p class="text-primary-100 text-sm leading-relaxed">
-          Get unlimited resumes, all 3 premium templates, no watermarks, cover letter builder, job tracker, and priority support - from just ₹149/month.
-        </p>
-        <a routerLink="/resume-builder/pricing"
-           class="inline-flex items-center gap-2 bg-white text-primary-700 font-bold px-5 py-2.5 rounded-xl hover:bg-primary-50 transition-colors shadow-lg text-sm">
-          View Pro Plans
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-          </svg>
-        </a>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        @for (benefit of [
-          'All Premium Templates',
-          'No Watermark',
-          'Unlimited Resumes',
-          'Cover Letter Builder',
-          'Job Application Tracker',
-          'Portfolio Builder'
-        ]; track benefit) {
-          <div class="flex items-center gap-2 bg-white/10 hover:bg-white/15 transition-colors rounded-xl px-3 py-2.5">
-            <span class="text-emerald-300 font-bold text-sm" aria-hidden="true">✓</span>
-            <span class="text-white text-xs font-medium">{{ benefit }}</span>
-          </div>
+      <!-- Category chips — one scrolling row on mobile, wrapped above sm -->
+      <div class="mt-2.5 flex gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible -mx-1 px-1 pb-0.5 sm:pb-0" style="scrollbar-width:none">
+        @for (cat of categories; track cat) {
+          <button type="button" (click)="activeCategory.set(cat)"
+                  [attr.aria-pressed]="activeCategory() === cat"
+                  class="shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-full font-medium border transition-colors duration-fast"
+                  [class]="activeCategory() === cat
+                    ? 'bg-navy-900 text-white border-navy-900 dark:bg-white dark:text-navy-900 dark:border-white'
+                    : 'border-border-strong text-content-secondary bg-elevated hover:border-navy-400 hover:text-content-primary'"
+          >{{ cat === 'all' ? 'All categories' : cat }}</button>
         }
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- ── Bottom CTA ────────────────────────────────────────────────────────────── -->
-  <section class="card p-8 text-center space-y-3">
-    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Not sure which template to pick?</h2>
-    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-      Start with any template - you can switch between all of them anytime while editing without losing your content.
-    </p>
-    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-      <a routerLink="/resume-builder" class="btn btn-primary">Start Building for Free</a>
-      <a routerLink="/resume-examples" class="btn btn-secondary">Browse Resume Examples</a>
-    </div>
-  </section>
+  <div class="container-app py-8 space-y-10">
 
+    <app-ad-banner slot="horizontal" />
+
+    <!-- ── Curated rails — only when the user has not started filtering ─────── -->
+    @if (!hasActiveFilters()) {
+      <section class="space-y-4">
+        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <h2 class="heading-2">Editor's choice</h2>
+          <p class="text-sm text-content-muted">Our picks for most roles</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          @for (card of editorChoiceCards(); track card.meta.id) {
+            <a [routerLink]="['/resume-templates', card.meta.slug]"
+               class="group lp-card-hover p-4 flex items-start gap-4">
+              <div class="w-[4.5rem] shrink-0 rounded-[var(--radius-sm)] overflow-hidden ring-1 ring-border shadow-sm">
+                <app-template-thumb [meta]="card.meta" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-sm font-semibold text-content-primary truncate group-hover:text-primary-600 transition-colors">{{ card.meta.name }}</h3>
+                  @if (card.meta.isPremium) { <span class="badge-pro shrink-0">Pro</span> }
+                </div>
+                <p class="text-xs text-content-muted line-clamp-2 leading-relaxed mt-1">{{ card.meta.description }}</p>
+                <div class="flex items-center gap-2 mt-2 text-xs">
+                  <span class="font-semibold numeric" [class]="card.atsCls">ATS {{ card.meta.atsScore }}%</span>
+                  <span class="text-border-strong" aria-hidden="true">·</span>
+                  <span class="text-content-muted numeric">{{ card.meta.rating }}<span class="text-warning-fg" aria-hidden="true">★</span></span>
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+      </section>
+
+      <section class="space-y-4">
+        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <h2 class="heading-2">Trending this week</h2>
+          <p class="text-sm text-content-muted">Most downloaded right now</p>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          @for (card of trendingCards(); track card.meta.id) {
+            <a [routerLink]="['/resume-templates', card.meta.slug]" class="group lp-card-hover overflow-hidden flex flex-col">
+              <div class="bg-sunken p-2.5 pb-0">
+                <div class="rounded-t-[var(--radius-sm)] overflow-hidden ring-1 ring-border shadow-sm">
+                  <app-template-thumb [meta]="card.meta" fit="top" [cropHeight]="150" />
+                </div>
+              </div>
+              <div class="p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-content-primary truncate group-hover:text-primary-600 transition-colors">{{ card.meta.name }}</p>
+                  <p class="text-xs text-content-muted numeric mt-0.5">{{ formatDownloads(card.meta.downloads) }} downloads</p>
+                </div>
+                <span class="shrink-0" [class]="card.meta.isPremium ? 'badge-pro' : 'badge-success'">{{ card.meta.isPremium ? '₹29' : 'Free' }}</span>
+              </div>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- ── Grid ─────────────────────────────────────────────────────────────── -->
+    <section class="space-y-5 scroll-mt-36">
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 class="heading-2">{{ hasActiveFilters() ? 'Matching templates' : 'All templates' }}</h2>
+        <span class="badge-neutral numeric">{{ filteredCards().length }}</span>
+
+        <button type="button" (click)="compareMode.set(!compareMode())"
+                [attr.aria-pressed]="compareMode()"
+                class="ml-auto btn btn-sm"
+                [class]="compareMode() ? 'btn-outline' : 'btn-ghost'">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          {{ compareMode() ? 'Exit compare' : 'Compare' }}
+        </button>
+      </div>
+
+      <!-- Active filters, each individually removable -->
+      @if (hasActiveFilters()) {
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-content-muted mr-0.5">Filtered by</span>
+          @for (chip of activeFilterChips(); track chip.kind + chip.label) {
+            <button type="button" (click)="removeChip(chip)"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border border-primary-200 bg-primary-50 text-primary-700 hover:border-primary-400 transition-colors dark:border-primary-800/70 dark:bg-primary-950/50 dark:text-primary-300"
+                    [attr.aria-label]="'Remove filter ' + chip.label">
+              {{ chip.label }}
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          }
+          <button type="button" (click)="resetFilters()" class="text-xs font-medium text-content-muted hover:text-content-primary underline underline-offset-2 ml-1">Clear all</button>
+        </div>
+      }
+
+      @if (compareMode()) {
+        <p class="text-xs text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-950/40 border border-primary-200 dark:border-primary-800/70 rounded-[var(--radius-md)] px-4 py-2.5">
+          Pick up to 3 templates to compare side by side.
+          @if (compareIds().length > 0) { <span class="font-semibold">{{ compareIds().length }}/3 selected.</span> }
+        </p>
+      }
+
+      @if (filteredCards().length === 0) {
+        <div class="card p-12 text-center">
+          <svg class="w-10 h-10 mx-auto text-content-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <h3 class="heading-3 mt-4">No templates match those filters</h3>
+          <p class="text-sm text-content-muted mt-1.5">Try a broader search, or clear a filter or two.</p>
+          <button type="button" (click)="resetFilters()" class="btn btn-secondary btn-sm mt-5">Clear all filters</button>
+        </div>
+      }
+
+      <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+        @for (card of visibleCards(); track card.meta.id) {
+          <article class="group relative flex flex-col rounded-[var(--radius-lg)] border bg-elevated overflow-hidden
+                          transition-[box-shadow,border-color,transform] duration-base ease-standard
+                          hover:-translate-y-0.5"
+                   [class]="isInCompare(card.meta.id)
+                     ? 'border-primary-500 ring-1 ring-primary-500'
+                     : 'border-border hover:border-border-strong'"
+                   [style.box-shadow]="'var(--shadow-card), var(--inset-highlight)'">
+
+            <!-- Preview: the page sits on a tinted mat so a white template still
+                 reads as a sheet of paper rather than a hole in the card. -->
+            <div class="relative bg-sunken px-4 pt-3">
+
+              <!-- Label strip. Fixed height whether or not a badge is present,
+                   so every sheet in a row starts at the same y. -->
+              <div class="flex items-start justify-between gap-2 h-6 mb-2">
+                @if (card.badge) {
+                  <span class="text-[0.625rem] font-bold tracking-wide uppercase px-2 py-1 rounded-[var(--radius-sm)] leading-none"
+                        [class]="card.badge.cls">{{ card.badge.label }}</span>
+                } @else {
+                  <span></span>
+                }
+
+                @if (compareMode()) {
+                  <button type="button" (click)="toggleCompare(card.meta.id)"
+                          [disabled]="!isInCompare(card.meta.id) && compareIds().length >= 3"
+                          [attr.aria-pressed]="isInCompare(card.meta.id)"
+                          [attr.aria-label]="(isInCompare(card.meta.id) ? 'Remove ' : 'Add ') + card.meta.name + (isInCompare(card.meta.id) ? ' from' : ' to') + ' comparison'"
+                          class="shrink-0 w-6 h-6 rounded-[var(--radius-sm)] border-2 flex items-center justify-center transition-colors"
+                          [class]="isInCompare(card.meta.id)
+                            ? 'bg-primary-600 border-primary-600 text-white'
+                            : 'bg-elevated border-border-strong hover:border-primary-400 disabled:opacity-45'">
+                    @if (isInCompare(card.meta.id)) {
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    }
+                  </button>
+                }
+              </div>
+
+              <div class="relative overflow-hidden rounded-t-[var(--radius-sm)] ring-1 ring-border bg-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.18)]"
+                   style="height:360px;content-visibility:auto;contain-intrinsic-size:0 360px">
+
+                <div class="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
+                  @defer (on idle; on viewport) {
+                    <app-template-thumb [meta]="card.meta" fit="top" [cropHeight]="360" />
+                  } @placeholder {
+                    <div class="w-full h-full p-5 space-y-3">
+                      <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full skeleton"></div>
+                        <div class="flex-1 space-y-2">
+                          <div class="h-3 skeleton w-2/3"></div>
+                          <div class="h-2 skeleton w-1/2"></div>
+                        </div>
+                      </div>
+                      <div class="space-y-2 pt-2">
+                        <div class="h-2 skeleton w-full"></div>
+                        <div class="h-2 skeleton w-11/12"></div>
+                        <div class="h-2 skeleton w-5/6"></div>
+                      </div>
+                      <div class="space-y-2 pt-3">
+                        <div class="h-2 skeleton w-full"></div>
+                        <div class="h-2 skeleton w-4/5"></div>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <!-- Hover actions. A bottom scrim instead of a full dim, so the
+                     template stays legible while the buttons are up. Keyboard
+                     users reach the same two actions in the card body below. -->
+                <div class="absolute inset-x-0 bottom-0 h-28 flex items-end justify-center gap-2 p-3
+                            bg-gradient-to-t from-navy-950/75 via-navy-950/35 to-transparent
+                            opacity-0 group-hover:opacity-100 transition-opacity duration-base pointer-events-none">
+                  <button type="button" (click)="openQuickPreview(card.meta.id)"
+                          class="pointer-events-auto btn btn-sm bg-white text-navy-900 border border-white/80 hover:bg-navy-50 shadow-lg">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                    Preview
+                  </button>
+                  <a [routerLink]="['/resume-builder']" [queryParams]="{ template: card.meta.id }"
+                     class="pointer-events-auto btn btn-primary btn-sm shadow-lg" tabindex="-1" aria-hidden="true">
+                    Use template
+                  </a>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 flex flex-col gap-3 flex-1 border-t border-border">
+
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-[0.9375rem] font-semibold leading-snug truncate">
+                    <a [routerLink]="['/resume-templates', card.meta.slug]"
+                       class="text-content-primary hover:text-primary-600 transition-colors focus-visible:outline-none focus-visible:underline">
+                      {{ card.meta.name }}
+                    </a>
+                  </h3>
+                  <p class="text-xs text-content-muted leading-relaxed line-clamp-1 mt-0.5">{{ card.meta.bestFor }}</p>
+                </div>
+                <span class="shrink-0" [class]="card.meta.isPremium ? 'badge-pro' : 'badge-success'">
+                  {{ card.meta.isPremium ? '₹29' : 'Free' }}
+                </span>
+              </div>
+
+              <!-- The three facts that actually decide a pick -->
+              <div class="flex items-center gap-3 text-xs">
+                <span class="inline-flex items-center gap-1 font-semibold numeric" [class]="card.atsCls">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  ATS {{ card.meta.atsScore }}%
+                </span>
+                <span class="text-border-strong" aria-hidden="true">·</span>
+                <span class="text-content-secondary numeric">{{ card.meta.pageCount }} page</span>
+                <span class="text-border-strong" aria-hidden="true">·</span>
+                <span class="text-content-muted numeric">{{ card.meta.rating }}<span class="text-warning-fg" aria-hidden="true">★</span> ({{ formatDownloads(card.meta.downloads) }})</span>
+              </div>
+
+              <div class="flex flex-wrap gap-1">
+                <span class="badge-neutral">{{ card.meta.category }}</span>
+                @for (ind of card.meta.industries.slice(0, 2); track ind) {
+                  @if (ind !== 'All Industries') {
+                    <span class="badge-neutral">{{ ind }}</span>
+                  }
+                }
+              </div>
+
+              <div class="flex gap-2 mt-auto pt-1">
+                <button type="button" (click)="openQuickPreview(card.meta.id)" class="btn btn-secondary btn-sm flex-1">
+                  Preview
+                </button>
+                <a [routerLink]="['/resume-builder']" [queryParams]="{ template: card.meta.id }"
+                   class="btn btn-primary btn-sm flex-1">
+                  Use template
+                </a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Infinite scroll: the sentinel is watched by an IntersectionObserver in
+           the component, which calls loadMore(); the button is both the visible
+           affordance and the no-JS / no-observer fallback. -->
+      @if (hasMore()) {
+        <div #loadMoreSentinel class="flex justify-center pt-3">
+          <button type="button" (click)="loadMore()" class="btn btn-secondary">
+            Show more — {{ filteredCards().length - visibleCards().length }} left
+          </button>
+        </div>
+      }
+    </section>
+
+    <!-- ── Pro ──────────────────────────────────────────────────────────────── -->
+    <section class="rounded-[var(--radius-xl)] bg-navy-900 dark:bg-navy-950 border border-navy-800 p-8 sm:p-10">
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <p class="eyebrow text-primary-300">ApnaConverter Pro</p>
+          <h2 class="text-2xl font-bold text-white leading-snug mt-2.5">Unlock all {{ premiumCount }} premium templates</h2>
+          <p class="text-sm text-navy-300 leading-relaxed mt-3">
+            Unlimited resumes, every premium design, no watermark, plus the cover letter builder,
+            job tracker and portfolio builder — from {{ monthlyPrice }}/month.
+          </p>
+          <a routerLink="/pricing" class="btn bg-white text-navy-900 hover:bg-navy-100 mt-5">
+            View Pro plans
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <ul class="grid grid-cols-2 gap-2">
+          @for (benefit of proBenefits; track benefit) {
+            <li class="flex items-center gap-2 rounded-[var(--radius-md)] bg-white/[0.07] px-3 py-2.5">
+              <svg class="w-3.5 h-3.5 text-success-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-xs font-medium text-white">{{ benefit }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- ── Bottom CTA ───────────────────────────────────────────────────────── -->
+    <section class="card p-8 text-center">
+      <h2 class="heading-2">Not sure which one to pick?</h2>
+      <p class="text-sm text-content-secondary max-w-md mx-auto mt-2 leading-relaxed">
+        Start with any of them. You can switch templates at any point while editing,
+        and your content comes with you.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+        <a routerLink="/resume-builder" class="btn btn-primary">Start building free</a>
+        <a routerLink="/resume-examples" class="btn btn-secondary">Browse resume examples</a>
+      </div>
+    </section>
+  </div>
 </div>

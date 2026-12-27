@@ -34,13 +34,16 @@ export class ConverterService {
 
   downloadResult(res: ConversionResult): void {
     if (!this.isBrowser) return;
-    const token = this.auth.token();
     // Direct link: avoids async blob-fetch that loses user-gesture context on
-    // iOS Safari / Android Chrome. Backend /outputs already accepts ?token= for
-    // exactly this case (token in URL is short-lived JWT, only exists briefly).
-    const href = token
-      ? `${res.downloadUrl}?token=${encodeURIComponent(token)}`
-      : res.downloadUrl;
+    // iOS Safari / Android Chrome.
+    // The backend now signs every download URL with a per-file `dl` token, so
+    // guests and signed-in users alike can download with no extra credential.
+    // The JWT fallback stays for any URL minted before that change.
+    const token = this.auth.token();
+    const alreadySigned = /[?&]dl=/.test(res.downloadUrl);
+    const href = alreadySigned || !token
+      ? res.downloadUrl
+      : `${res.downloadUrl}${res.downloadUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
     const a = document.createElement('a');
     a.href     = href;
     a.download = res.fileName;
@@ -211,7 +214,10 @@ export class ConverterService {
   }
 
   gifToPdf(files: File[]): Observable<ConversionResult> {
-    return this.doUpload('convert/gif-to-pdf', files, {}, true);
+    // Single file: the backend expands one GIF's animation frames into pages,
+    // so it reads the `file` field (multer .single). Sending `files` made
+    // multer reject the upload outright with "Unexpected field".
+    return this.doUpload('convert/gif-to-pdf', files, {}, false);
   }
 
   markdownToPdf(file: File): Observable<ConversionResult> {

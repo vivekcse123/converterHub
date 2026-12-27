@@ -17,29 +17,45 @@ type ViewState = 'upload' | 'analyzing' | 'report';
   host: { class: 'block' },
   imports: [RouterLink, CommonModule, AtsUploadComponent, AtsAnalyzingComponent, AtsReportComponent],
   template: `
-    <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white py-20">
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.08),transparent_60%)] pointer-events-none"></div>
-      <div class="container-app relative text-center max-w-3xl mx-auto">
-        <span class="inline-flex items-center gap-2 mb-5 px-4 py-1.5 bg-white/10 backdrop-blur rounded-full text-sm font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-          Real AI Analysis · Instant · No Signup Required
+    <!-- Hero.
+         Was a three-stop emerald -> teal -> cyan gradient with a second
+         yellow/amber gradient on the headline and emoji in the buttons:
+         five hues on one band, none of them the brand. It now uses the same
+         navy + hairline-grid treatment as the homepage hero, the closing CTA
+         and the pricing header, so the product reads as one site. -->
+    <section class="relative overflow-hidden bg-navy-900 dark:bg-navy-950">
+      <div class="pointer-events-none absolute inset-0 bg-pattern-grid bg-[length:64px_64px] opacity-[0.07]
+                  [mask-image:radial-gradient(ellipse_70%_70%_at_50%_30%,#000_30%,transparent_100%)]
+                  [-webkit-mask-image:radial-gradient(ellipse_70%_70%_at_50%_30%,#000_30%,transparent_100%)]"
+           aria-hidden="true"></div>
+      <div class="pointer-events-none absolute left-1/2 top-0 h-[22rem] w-[48rem] -translate-x-1/2
+                  rounded-full bg-primary-600/20 blur-3xl" aria-hidden="true"></div>
+
+      <div class="container-app relative mx-auto max-w-3xl py-16 text-center sm:py-20">
+        <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10
+                     px-3 py-1 text-[0.75rem] font-medium text-navy-100">
+          <span class="h-1.5 w-1.5 rounded-full bg-success-500"></span>
+          Real AI analysis · Instant · No signup required
         </span>
-        <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight mb-5">
-          AI-Powered ATS Resume Checker<br>
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-300">A Real Deep Analysis, Not a Guess</span>
+
+        <h1 class="mt-6 text-[2rem] font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-[2.75rem]">
+          AI-powered ATS resume checker
+          <span class="mt-1 block text-primary-300">A real deep analysis, not a guess</span>
         </h1>
-        <p class="text-lg text-emerald-100 max-w-2xl mx-auto mb-8 leading-relaxed">
-          Our AI reviews your resume the way a recruiter, an ATS parser, and a professional editor would — grammar, achievements, formatting, and ATS compatibility, with a section-by-section score and exact fixes.
+
+        <p class="mx-auto mt-5 max-w-2xl text-[0.9375rem] leading-relaxed text-navy-300 sm:text-base">
+          Our AI reviews your resume the way a recruiter, an ATS parser and a professional editor
+          would — grammar, achievements, formatting and ATS compatibility, with a section-by-section
+          score and exact fixes.
         </p>
-        <div class="flex flex-col sm:flex-row gap-3 justify-center">
-          <button (click)="scrollToChecker()"
-             class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-white text-emerald-700 font-bold hover:bg-emerald-50 shadow-xl transition text-base">
-            🎯 Check My ATS Score - Free
+
+        <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+          <button (click)="scrollToChecker()" class="btn-primary btn-lg">
+            Check my ATS score — free
           </button>
           <a routerLink="/resume-builder"
-             class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl border-2 border-white/40 text-white font-semibold hover:bg-white/10 transition text-base">
-            📄 Build ATS Resume
+             class="btn btn-lg border border-white/20 bg-white/5 text-white hover:border-white/35 hover:bg-white/10">
+            Build an ATS resume
           </a>
         </div>
       </div>
@@ -47,14 +63,14 @@ type ViewState = 'upload' | 'analyzing' | 'report';
 
     <!-- Live ATS Checker Tool -->
     <section id="ats-checker" class="container-app py-12" [class]="viewState() === 'report' ? 'max-w-5xl' : 'max-w-3xl'">
-      <div class="mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
-          <h2 class="text-base font-bold text-slate-800 dark:text-white">Check Your ATS Score</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Upload a PDF/DOCX/TXT file or paste your resume text for a real, deep AI analysis.</p>
+      <div class="card mx-auto overflow-hidden">
+        <div class="border-b border-border px-6 pb-4 pt-5">
+          <h2 class="heading-3">Check your ATS score</h2>
+          <p class="mt-1 text-xs text-content-secondary">Upload a PDF/DOCX/TXT file or paste your resume text for a real, deep AI analysis.</p>
         </div>
 
         @if (errorMessage()) {
-          <div class="mx-6 mt-4 p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-sm text-red-600 dark:text-red-400">
+          <div class="mx-6 mt-4 rounded-[var(--radius-md)] border border-danger-200 bg-danger-50 p-3 text-[0.875rem] text-danger-fg dark:border-danger-800/60 dark:bg-danger-950/30">
             {{ errorMessage() }}
           </div>
         }
@@ -79,17 +95,17 @@ type ViewState = 'upload' | 'analyzing' | 'report';
     <section class="container-app py-16 max-w-4xl mx-auto">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-4">What is ATS and Why Does It Matter?</h2>
-          <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+          <h2 class="heading-1 mb-4">What is ATS and Why Does It Matter?</h2>
+          <p class="mb-4 leading-relaxed text-content-secondary">
             An <strong>Applicant Tracking System (ATS)</strong> is software used by 98% of Fortune 500 companies and most Indian MNCs to automatically filter resumes before a human even reads them.
           </p>
-          <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+          <p class="mb-6 leading-relaxed text-content-secondary">
             If your resume doesn't pass ATS screening, it gets rejected automatically - even if you're perfectly qualified. Our AI analyzes your resume the same way a recruiter and an ATS parser would.
           </p>
           <div class="flex flex-col gap-3">
             @for (check of atsChecks; track $index) {
               <div class="flex items-start gap-3">
-                <span class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm shrink-0 mt-0.5">✓</span>
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success-100 text-[0.625rem] text-success-fg dark:bg-success-950/50">✓</span>
                 <p class="text-sm text-slate-600 dark:text-slate-300">{{ check }}</p>
               </div>
             }

@@ -1,8 +1,8 @@
 import { Component, ElementRef, Injector, OnDestroy, PLATFORM_ID, ViewChild, afterNextRender, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { ToolShellComponent } from '../../shared/components/tool-shell/tool-shell.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { FileUploadComponent } from '../../shared/components/file-upload/file-upload.component';
-import { AdBannerComponent } from '../../shared/components/ad-banner/ad-banner.component';
-import { ToolInfoSectionComponent } from '../../shared/components/tool-info-section/tool-info-section.component';
 import { NotificationService } from '../../core/services/notification.service';
 
 type BgMode = 'transparent' | 'color' | 'gradient' | 'image';
@@ -30,7 +30,7 @@ const FULL_CROP: CropRect = { x: 0, y: 0, w: 1, h: 1 };
 @Component({
   selector: 'app-bg-remover',
   standalone: true,
-  imports: [FileUploadComponent, AdBannerComponent, ToolInfoSectionComponent],
+  imports: [FileUploadComponent, ToolShellComponent, IconComponent],
   templateUrl: './bg-remover.component.html',
   styles: [`
     .checker {

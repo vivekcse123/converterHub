@@ -1,26 +1,19 @@
-<div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white py-14">
-  <div class="container-app text-center">
-    <div class="w-16 h-16 mx-auto mb-5 bg-white/20 rounded-2xl flex items-center justify-center text-3xl">🎨</div>
-    <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Image Editor</h1>
-    <p class="text-pink-100 text-lg max-w-md mx-auto">Resize, compress, or convert your images.</p>
-  </div>
-</div>
-
-<div class="container-app py-12 max-w-2xl">
+<app-tool-shell toolId="image-editor" width="3xl">
 
   <!-- Action Tabs -->
-  <div class="flex gap-2 mb-8 p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl">
+  <div role="tablist" aria-label="Editing mode" class="segmented mb-5 flex w-full">
     @for (a of actions; track a.id) {
-    <button (click)="setAction(a.id)"
-      [class]="action() === a.id
-        ? 'flex-1 py-2.5 px-4 rounded-xl bg-white dark:bg-slate-700 shadow text-sm font-semibold text-primary-600 transition-all'
-        : 'flex-1 py-2.5 px-4 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors'">
-      {{ a.icon }} {{ a.label }}
+    <button type="button" role="tab" [attr.aria-selected]="action() === a.id" (click)="setAction(a.id)"
+      [class]="action() === a.id ? 'segmented-item-active flex-1' : 'segmented-item flex-1'">
+      <span class="inline-flex items-center justify-center gap-1.5">
+        <app-icon [name]="a.icon" [size]="16" />
+        {{ a.label }}
+      </span>
     </button>
     }
   </div>
 
-  <div class="card p-6 md:p-8">
+  <div class="card p-5 sm:p-7">
     <!-- Upload -->
     <app-file-upload accept="image/jpeg,image/png,image/webp,image/gif,image/bmp"
       [multiple]="false" [maxSizeMB]="50" label="Drop an image here"
@@ -34,15 +27,15 @@
       @if (action() === 'resize') {
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Width (px)</label>
+          <label class="label">Width (px)</label>
           <input [(ngModel)]="width" type="number" min="1" placeholder="e.g. 1920" class="input">
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Height (px)</label>
+          <label class="label">Height (px)</label>
           <input [(ngModel)]="height" type="number" min="1" placeholder="e.g. 1080" class="input">
         </div>
         <div class="col-span-2">
-          <label class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Fit Mode</label>
+          <label class="label">Fit Mode</label>
           <select [(ngModel)]="fit" class="input">
             <option value="inside">Fit inside (preserve aspect ratio)</option>
             <option value="cover">Cover (crop to fill)</option>
@@ -55,11 +48,11 @@
       <!-- Compress Options -->
       @if (action() === 'compress') {
       <div>
-        <label class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">
+        <label class="label">
           Quality: {{ quality }}%
         </label>
         <input type="range" [(ngModel)]="quality" min="10" max="100" class="w-full accent-primary-600 mb-4">
-        <label class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Output Format</label>
+        <label class="label">Output Format</label>
         <select [(ngModel)]="format" class="input">
           @for (f of formats; track f) {
           <option [value]="f">{{ f.toUpperCase() }}</option>
@@ -71,7 +64,7 @@
       <!-- Convert Options -->
       @if (action() === 'convert') {
       <div>
-        <label class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1">Convert to</label>
+        <label class="label">Convert to</label>
         <select [(ngModel)]="targetFormat" class="input">
           @for (f of formats; track f) {
           <option [value]="f">{{ f.toUpperCase() }}</option>
@@ -93,15 +86,9 @@
 
   <!-- Result -->
   @if (result()) {
-  <div class="card p-8 text-center mt-6 animate-bounce-in">
-    <div class="text-5xl mb-4">✅</div>
-    <h2 class="text-xl font-bold mb-4 text-slate-800 dark:text-white">Image processed!</h2>
-    <div class="flex gap-3 justify-center">
-      <a [href]="result()!.downloadUrl" [download]="result()!.fileName" class="btn btn-primary">⬇️ Download</a>
-      <button (click)="reset()" class="btn btn-secondary">🔄 Edit Another</button>
-    </div>
+  <div class="card p-5 sm:p-7 mt-5">
+    <app-tool-result [result]="result()!" heading="Image processed"
+      downloadLabel="Download image" restartLabel="Edit another" (restart)="reset()" />
   </div>
-  <app-ad-banner slot="rectangle" />
   }
-</div>
-<app-tool-info-section toolId="image-editor" />
+</app-tool-shell>

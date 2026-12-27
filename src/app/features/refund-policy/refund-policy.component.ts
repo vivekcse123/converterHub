@@ -1,17 +1,16 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-refund-policy',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, PageHeaderComponent],
   template: `
-    <div class="bg-gradient-to-r from-slate-700 to-slate-900 text-white py-14">
-      <div class="container-app text-center">
-        <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Refund Policy</h1>
-        <p class="text-slate-300 text-lg max-w-md mx-auto">Last updated: June 2026</p>
-      </div>
-    </div>
+    <app-page-header
+      heading="Refund Policy"
+      subheading="When and how you can request a refund on a paid plan or template."
+      meta="Last updated: June 2026" />
 
     <div class="container-app max-w-3xl py-14">
       <div class="prose prose-slate dark:prose-invert max-w-none space-y-10 text-slate-700 dark:text-slate-300">
@@ -33,14 +32,14 @@ import { RouterLink } from '@angular/router';
         <section>
           <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-3">3. Pro Subscription Plans</h2>
           <p class="leading-relaxed mb-4">
-            ApnaConverter Pro is available as a monthly, annual, or lifetime subscription. Pro unlocks all premium resume templates, removes download limits, and grants access to cover letter and portfolio features.
+            ApnaConverter Pro is available as a monthly or annual subscription. Pro unlocks all premium resume templates, removes download limits, and grants access to cover letter and portfolio features. The Lifetime plan was withdrawn from sale on 27 December 2026 and is no longer offered to new customers; customers who already hold it keep their access and the refund terms below.
           </p>
 
           <h3 class="text-base font-semibold text-slate-800 dark:text-white mb-2">Eligibility for Refund</h3>
           <ul class="list-disc pl-5 space-y-2 mb-4">
             <li><strong>Monthly plan:</strong> Refund requests submitted within <strong>7 days</strong> of the initial purchase or renewal date are eligible for a full refund, provided you have not downloaded more than 3 Pro-exclusive resources during that period.</li>
             <li><strong>Annual plan:</strong> Refund requests submitted within <strong>14 days</strong> of purchase are eligible for a full refund, provided Pro features have not been used extensively (fewer than 5 premium template downloads).</li>
-            <li><strong>Lifetime plan:</strong> Refund requests submitted within <strong>30 days</strong> of purchase are eligible for a full refund if you have not substantially used Pro features.</li>
+            <li><strong>Lifetime plan (withdrawn from sale, existing holders only):</strong> Refund requests submitted within <strong>30 days</strong> of the original purchase are eligible for a full refund if you have not substantially used Pro features.</li>
           </ul>
 
           <h3 class="text-base font-semibold text-slate-800 dark:text-white mb-2">Non-Refundable Circumstances</h3>

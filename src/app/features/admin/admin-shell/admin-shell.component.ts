@@ -39,6 +39,12 @@ export class AdminShellComponent {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       this.commandPalette.toggle();
+      return;
+    }
+    // The mobile nav was dismissable only by clicking the scrim, leaving
+    // keyboard users with no way out of the overlay.
+    if (event.key === 'Escape' && this.mobileNavOpen()) {
+      this.mobileNavOpen.set(false);
     }
   }
 }

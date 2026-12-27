@@ -1,10 +1,12 @@
 import { Component, Input, OnDestroy, inject, signal } from '@angular/core';
 import { TOOL_CONTENT, ToolContent } from '../../data/tool-content.data';
 import { ToolSeoService } from '../../../core/services/tool-seo.service';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-tool-info-section',
   standalone: true,
+  imports: [IconComponent],
   template: `
     @if (content) {
     <div class="bg-slate-50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-700/50 mt-8">
@@ -21,8 +23,9 @@ import { ToolSeoService } from '../../../core/services/tool-seo.service';
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
             @for (step of content.steps; track $index) {
             <div class="text-center">
-              <div class="w-14 h-14 bg-primary-100 dark:bg-primary-900/40 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
-                {{ step.icon }}
+              <div class="w-11 h-11 bg-primary-50 dark:bg-primary-950/50 ring-1 ring-primary-100 dark:ring-primary-900/60 rounded-xl flex items-center justify-center mx-auto mb-4 text-base font-bold text-primary-600 dark:text-primary-400"
+                aria-hidden="true">
+                {{ $index + 1 }}
               </div>
               <h3 class="font-semibold text-slate-800 dark:text-white mb-2">{{ step.title }}</h3>
               <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{{ step.desc }}</p>
@@ -37,7 +40,7 @@ import { ToolSeoService } from '../../../core/services/tool-seo.service';
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             @for (point of content.benefits; track $index) {
             <li class="flex items-start gap-3 p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm">
-              <span class="text-emerald-500 text-lg leading-none mt-0.5 shrink-0">✓</span>
+              <app-icon name="check" [size]="16" class="text-emerald-500 mt-0.5 shrink-0" />
               <span class="text-sm text-slate-700 dark:text-slate-300">{{ point }}</span>
             </li>
             }

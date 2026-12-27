@@ -9,7 +9,7 @@ import { JsonLdService } from '../../core/services/json-ld.service';
   imports: [RouterLink],
   template: `
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-rose-600 via-pink-600 to-red-700 text-white py-20">
+    <section class="relative overflow-hidden bg-navy-900 dark:bg-navy-950 text-white py-20">
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.08),transparent_60%)] pointer-events-none"></div>
       <div class="container-app relative text-center max-w-3xl mx-auto">
         <span class="inline-flex items-center gap-2 mb-5 px-4 py-1.5 bg-white/10 backdrop-blur rounded-full text-sm font-medium">
@@ -150,7 +150,7 @@ export class MarriageBiodataMakerComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.seo.setPage({
       title: 'Free Marriage Biodata Maker - Beautiful PDF in Minutes | ApnaConverter',
-      description: 'Create a beautiful marriage biodata in minutes. Multiple templates, photo support, instant PDF download. Used by 5,000+ families. 100% free - no watermark.',
+      description: 'Create a beautiful marriage biodata in minutes. Multiple templates, photo support, instant PDF download. 100% free - no watermark.',
       keywords: 'marriage biodata maker, shaadi biodata, vivah biodata, marriage biodata format, free biodata maker India, biodata PDF download',
     });
     this.jsonLd.setJsonLd('faq', {

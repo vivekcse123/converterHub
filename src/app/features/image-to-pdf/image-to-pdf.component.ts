@@ -2,17 +2,17 @@ import { Component, signal, ChangeDetectionStrategy, inject } from '@angular/cor
 import { DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FileUploadComponent } from '../../shared/components/file-upload/file-upload.component';
+import { ToolShellComponent } from '../../shared/components/tool-shell/tool-shell.component';
+import { ToolResultComponent } from '../../shared/components/tool-result/tool-result.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { ConverterService } from '../../core/services/converter.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { ConversionResult } from '../../core/models/conversion.model';
-import { AdBannerComponent } from '../../shared/components/ad-banner/ad-banner.component';
-import { ToolInfoSectionComponent } from '../../shared/components/tool-info-section/tool-info-section.component';
 
 @Component({
   selector: 'app-image-to-pdf',
   standalone: true,
-  imports: [FormsModule, FileUploadComponent, ProgressBarComponent, AdBannerComponent, ToolInfoSectionComponent],
+  imports: [FormsModule, FileUploadComponent, ProgressBarComponent, ToolShellComponent, ToolResultComponent],
   templateUrl: './image-to-pdf.component.html',
   styleUrls: ['./image-to-pdf.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,11 +82,6 @@ export class ImageToPdfComponent {
       });
   }
 
-  downloadFile(): void {
-    const res = this.result();
-    if (res) this.converter.downloadResult(res);
-  }
-
   reset(): void {
     this.files.set([]);
     this.result.set(null);
@@ -95,8 +90,4 @@ export class ImageToPdfComponent {
     this.converter.isConverting.set(false);
   }
 
-  formatSize(bytes: number): string {
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  }
 }

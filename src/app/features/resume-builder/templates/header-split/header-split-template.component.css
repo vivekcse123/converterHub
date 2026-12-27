@@ -15,7 +15,7 @@
   justify-content: center;
 }
 .hs-name { font-size: 19pt; font-weight: 700; line-height: 1.1; }
-.hs-title { font-size: 10pt; opacity: 0.85; margin-top: 3px; font-weight: 300; }
+.hs-title { font-size: 10pt; color: rgba(255,255,255,0.85); margin-top: 3px; font-weight: 300; }
 
 .hs-right {
   background: #f8fafc;

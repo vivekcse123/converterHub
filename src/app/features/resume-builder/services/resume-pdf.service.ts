@@ -1,4 +1,4 @@
-import { EnvironmentInjector, Injectable, PLATFORM_ID, createComponent, inject } from '@angular/core';
+import { EnvironmentInjector, Injectable, PLATFORM_ID, createComponent, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ResumeData } from '../models/resume.model';
 import { PREMIUM_TEMPLATE_IDS, getTemplateMeta } from '../data/resume-templates.data';
@@ -14,6 +14,33 @@ const GOOGLE_FONTS_URL =
 
 function slugify(value: string): string {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'resume';
+}
+
+/** Fields that cannot change how the resume is laid out or paginated. */
+const NON_RENDERING_FIELDS = new Set(['updatedAt', 'versions', 'atsScore', 'publicSlug']);
+
+/** Key-order-independent serialisation, so re-saving a resume whose fields were
+ *  written in a different order doesn't look like a content change. */
+function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([k]) => !NON_RENDERING_FIELDS.has(k))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(',')}}`;
+}
+
+/** FNV-1a over everything that reaches the renderer. Everything except an
+ *  explicit non-rendering denylist is included, so a field added to ResumeData
+ *  later is covered by default rather than silently keeping a stale count. */
+function renderFingerprint(resume: ResumeData): string {
+  const s = stableStringify(resume);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(36) + ':' + s.length.toString(36);
 }
 
 export type DownloadMethod = 'direct' | 'print-dialog';
@@ -35,6 +62,19 @@ export class ResumePdfService {
   // a watermark (only for paid templates the user hasn't unlocked).
   private _downloadTemplateId = '';
   private _downloadPaperSize: 'a4' | 'letter' = 'a4';
+
+  // Page count reported by the server for the PDF it actually produced, paired
+  // with a fingerprint of the resume that produced it. Only Chromium knows the
+  // real pagination, so this is the one trustworthy number — and it is valid
+  // only for that exact configuration.
+  private readonly _confirmed = signal<{ fingerprint: string; pages: number } | null>(null);
+
+  /** Confirmed page count for `resume`, or null if nothing affecting layout has
+   *  been exported yet — or if anything has changed since. */
+  confirmedPageCount(resume: ResumeData): number | null {
+    const c = this._confirmed();
+    return c && c.fingerprint === renderFingerprint(resume) ? c.pages : null;
+  }
 
   get premiumTemplateIds(): string[] { return PREMIUM_TEMPLATE_IDS; }
   isPremiumTemplate(templateId: string): boolean {
@@ -65,7 +105,7 @@ export class ResumePdfService {
 
     try {
       if (captureEl) {
-        return await this._downloadWithFallback(captureEl, filename, isPro);
+        return await this._downloadWithFallback(captureEl, filename, isPro, resume);
       }
       return await this._downloadOffScreen(resume, filename, isPro);
     } catch (err) {
@@ -123,12 +163,13 @@ export class ResumePdfService {
     pageHost: HTMLElement,
     filename: string,
     _isPro: boolean,
+    resume: ResumeData,
   ): Promise<DownloadMethod> {
-    await this._downloadViaBackend(pageHost, filename);
+    await this._downloadViaBackend(pageHost, filename, resume);
     return 'direct';
   }
 
-  private async _downloadViaBackend(pageHost: HTMLElement, filename: string): Promise<void> {
+  private async _downloadViaBackend(pageHost: HTMLElement, filename: string, resume: ResumeData): Promise<void> {
     const token = this.auth.token();
     if (!token) throw new Error('Please log in to download your resume.');
 
@@ -151,7 +192,39 @@ export class ResumePdfService {
     // relative to what the live preview shows. Detected by computed padding
     // rather than a maintained template-id list so it never goes stale.
     const resumePageEl = (pageHost.matches?.('.resume-page') ? pageHost : pageHost.querySelector<HTMLElement>('.resume-page')) ?? pageHost;
-    const selfMargined = parseFloat(window.getComputedStyle(resumePageEl).paddingLeft || '0') < 5;
+    const pageStyle = window.getComputedStyle(resumePageEl);
+    const selfMargined = parseFloat(pageStyle.paddingLeft || '0') < 5;
+
+    // The template's own page margin, in mm. The backend strips this padding
+    // and reapplies it as the page.pdf() margin so it repeats on every physical
+    // page rather than only the first and last — but it has to know the real
+    // numbers to do that. It used to assume print.css's 14mm/16mm, which is
+    // wrong for every template that overrides it (boxed-cv uses 8mm/10mm,
+    // left-stripe reserves calc(16mm + 9pt) on the left for its accent bar), and
+    // those exported with margins the preview never showed. Computed values are
+    // layout px, unaffected by the preview's CSS `transform: scale(zoom)`.
+    const PX_PER_MM = 96 / 25.4;
+    const toMm = (v: string) => Math.round((parseFloat(v || '0') / PX_PER_MM) * 1000) / 1000;
+    const pagePadding = {
+      top:    toMm(pageStyle.paddingTop),
+      right:  toMm(pageStyle.paddingRight),
+      bottom: toMm(pageStyle.paddingBottom),
+      left:   toMm(pageStyle.paddingLeft),
+    };
+
+    // Sidebar templates paint their full-height panel as a background strip on
+    // the page element. That element is exactly as tall as its content, so on
+    // the final page the panel stops where the text does. Forwarding the strip
+    // lets the backend also paint it on the export document's root element,
+    // whose background covers every page box in paged media — including the
+    // last one. Templates without a strip send nothing and are unaffected.
+    const pageBackground = pageStyle.backgroundImage && pageStyle.backgroundImage !== 'none'
+      ? {
+          image:    pageStyle.backgroundImage,
+          size:     pageStyle.backgroundSize,
+          position: pageStyle.backgroundPosition,
+        }
+      : null;
 
     const clone = pageHost.cloneNode(true) as HTMLElement;
     CSS_VAR_NAMES.forEach(v => clone.style.setProperty(v, cs.getPropertyValue(v)));
@@ -175,7 +248,7 @@ export class ResumePdfService {
           'Content-Type':  'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ html: clone.outerHTML, inlineStyles: allStyles, cssVarsCss, filename, templateId: this._downloadTemplateId, paperSize: this._downloadPaperSize, selfMargined }),
+        body: JSON.stringify({ html: clone.outerHTML, inlineStyles: allStyles, cssVarsCss, filename, templateId: this._downloadTemplateId, paperSize: this._downloadPaperSize, selfMargined, pagePadding, pageBackground }),
         signal: AbortSignal.timeout(90_000),
       });
     } catch {
@@ -190,6 +263,15 @@ export class ResumePdfService {
       try { const body = await resp.json(); if (body?.message) msg = body.message; } catch {}
       throw new Error(msg);
     }
+
+    // Confirmed page count for exactly this PDF. Absent or unparseable means we
+    // keep showing the editor's estimate rather than inventing a number.
+    const headerCount = Number(resp.headers.get('X-Resume-Page-Count'));
+    this._confirmed.set(
+      Number.isInteger(headerCount) && headerCount > 0
+        ? { fingerprint: renderFingerprint(resume), pages: headerCount }
+        : null,
+    );
 
     const blob = await resp.blob();
     const url  = URL.createObjectURL(blob);
@@ -336,7 +418,7 @@ export class ResumePdfService {
     ref.changeDetectorRef.detectChanges();
 
     try {
-      return await this._downloadWithFallback(wrapper, filename, isPro);
+      return await this._downloadWithFallback(wrapper, filename, isPro, resume);
     } finally {
       ref.destroy();
       try { document.body.removeChild(wrapper); } catch {}

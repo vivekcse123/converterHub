@@ -15,6 +15,12 @@ import { filter } from 'rxjs/operators';
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule, RouterOutlet, HeaderComponent, FooterComponent, ToastContainerComponent, ConfirmDialogComponent],
+  // <app-header> is a plain block that wraps the header exactly, so the
+  // `position: sticky` on the <header> inside it had only its own 65px of
+  // parent box to travel in and scrolled away immediately. `display: contents`
+  // drops that wrapper box so the <header> becomes a direct child of the
+  // full-height shell below and actually sticks.
+  styles: [`app-header { display: contents; }`],
   template: `
     <a href="#main-content"
        class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:rounded-lg focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg">

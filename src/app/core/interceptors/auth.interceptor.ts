@@ -28,7 +28,7 @@ function showRateLimitToast(isPro: boolean) {
   } else {
     msg.innerHTML = '⚡ <strong>Limit reached.</strong> Upgrade to Pro for higher limits.';
     const btn = document.createElement('a');
-    btn.href        = '/resume-builder/pricing';
+    btn.href        = '/pricing';
     btn.textContent = 'Upgrade →';
     btn.style.cssText = 'color:#a78bfa;font-weight:700;white-space:nowrap;text-decoration:none;';
     el.appendChild(msg);

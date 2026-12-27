@@ -7,10 +7,10 @@
   text-align: center;
 }
 .gh-name { font-size: 22pt; font-weight: 700; letter-spacing: 0.02em; }
-.gh-title { font-size: 11pt; opacity: 0.85; margin-top: 3px; font-weight: 300; letter-spacing: 0.05em; }
+.gh-title { font-size: 11pt; color: rgba(255,255,255,0.85); margin-top: 3px; font-weight: 300; letter-spacing: 0.05em; }
 .gh-contacts { margin-top: 4mm; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
-.gh-contact { font-size: 8.5pt; opacity: 0.9; }
-.gh-pipe { font-size: 8.5pt; opacity: 0.45; margin: 0 2px; }
+.gh-contact { font-size: 8.5pt; color: rgba(255,255,255,0.9); }
+.gh-pipe { font-size: 8.5pt; color: rgba(255,255,255,0.45); margin: 0 2px; }
 
 .gh-body { padding: 8mm 14mm; }
 .gh-section { margin-bottom: 5mm; }

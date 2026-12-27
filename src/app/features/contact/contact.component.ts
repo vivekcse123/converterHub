@@ -1,20 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
+import type { IconName } from '../../shared/data/icon-paths.data';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, PageHeaderComponent, IconComponent],
   template: `
-    <div class="bg-gradient-to-br from-primary-600 via-primary-700 to-indigo-800 text-white py-20">
-      <div class="container-app text-center max-w-2xl mx-auto">
-        <div class="w-20 h-20 bg-white/10 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-6">✉️</div>
-        <h1 class="text-3xl md:text-5xl font-extrabold mb-4">Contact Us</h1>
-        <p class="text-primary-100 text-lg leading-relaxed">
-          Questions, bug reports, or feedback - we read every message and reply within 1-2 business days.
-        </p>
-      </div>
-    </div>
+    <app-page-header heading="Contact Us" subheading="Questions, bug reports or feedback — we read every message and reply within 1–2 business days." />
 
     <div class="container-app max-w-3xl py-16 space-y-14 text-slate-700 dark:text-slate-300">
 
@@ -25,7 +20,9 @@ import { RouterLink } from '@angular/router';
           <a [href]="channel.href"
              class="flex items-start gap-4 p-5 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700
                     hover:border-primary-300 dark:hover:border-primary-600 hover:shadow-md transition-all">
-            <div class="text-2xl shrink-0">{{ channel.icon }}</div>
+            <div class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center bg-primary-50 text-primary-600 dark:bg-primary-950/50 dark:text-primary-400">
+              <app-icon [name]="channel.icon" [size]="20" />
+            </div>
             <div>
               <h3 class="font-semibold text-slate-800 dark:text-white mb-1">{{ channel.title }}</h3>
               <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{{ channel.desc }}</p>
@@ -74,30 +71,30 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class ContactComponent {
-  readonly channels = [
+  readonly channels: { icon: IconName; title: string; desc: string; value: string; href: string }[] = [
     {
-      icon: '📧',
+      icon: 'mail',
       title: 'General Support',
       desc: 'Questions about a tool, your account, or anything else.',
       value: 'support@apnaconverter.com',
       href: 'mailto:support@apnaconverter.com',
     },
     {
-      icon: '🐞',
+      icon: 'alert-circle',
       title: 'Report a Bug',
       desc: 'Found a tool that isn’t working as expected? Let us know so we can fix it fast.',
       value: 'support@apnaconverter.com',
       href: 'mailto:support@apnaconverter.com?subject=Bug%20Report',
     },
     {
-      icon: '🔒',
+      icon: 'lock',
       title: 'Privacy & Data Requests',
       desc: 'Request deletion of your account data or ask how your files are handled.',
       value: 'support@apnaconverter.com',
       href: 'mailto:support@apnaconverter.com?subject=Privacy%20Request',
     },
     {
-      icon: '🤝',
+      icon: 'users',
       title: 'Business & Partnerships',
       desc: 'Advertising, integrations, or collaboration inquiries - visit ApnaInsights.',
       value: 'apnainsights.com',

@@ -9,7 +9,9 @@ const VARIANT_CLASS: Record<BadgeVariant, string> = {
   danger: 'badge-danger',
   info: 'badge-info',
   pro: 'badge-pro',
-  neutral: 'badge bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300',
+  // was hand-rolled slate classes, bypassing the shared .badge-neutral
+  // definition (which carries the border and the navy tokens)
+  neutral: 'badge-neutral',
 };
 
 @Component({

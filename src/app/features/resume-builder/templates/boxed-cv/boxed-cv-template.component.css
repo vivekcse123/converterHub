@@ -9,9 +9,9 @@
   text-align: center;
 }
 .bx-name { font-size: 20pt; font-weight: 700; }
-.bx-title { font-size: 10.5pt; opacity: 0.8; margin-top: 2px; }
-.bx-contacts { font-size: 8.5pt; opacity: 0.7; margin-top: 3mm; }
-.bx-sep { opacity: 0.4; margin: 0 3px; }
+.bx-title { font-size: 10.5pt; color: rgba(255,255,255,0.8); margin-top: 2px; }
+.bx-contacts { font-size: 8.5pt; color: rgba(255,255,255,0.7); margin-top: 3mm; }
+.bx-sep { color: rgba(255,255,255,0.4); margin: 0 3px; }
 
 /* Card-like boxes for each section */
 .bx-card {

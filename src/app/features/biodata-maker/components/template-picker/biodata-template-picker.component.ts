@@ -47,7 +47,8 @@ import { BiodataTemplateId, BiodataType } from '../../models/biodata.model';
                 (click)="setTemplate(tmpl.id)"
               >
                 <!-- Gradient preview strip -->
-                <div class="h-10 bg-gradient-to-r" [ngClass]="tmpl.gradient"></div>
+                <div class="h-10"
+                     [style.background-image]="'linear-gradient(90deg,' + tmpl.gradientFrom + ',' + tmpl.gradientTo + ')'"></div>
                 <div class="p-3">
                   <div class="flex items-start justify-between gap-2 mb-0.5">
                     <span class="font-semibold text-slate-800 dark:text-slate-100 text-sm">{{ tmpl.name }}</span>

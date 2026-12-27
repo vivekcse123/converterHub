@@ -36,7 +36,7 @@
               @for (proj of resume().projects; track proj.id; let i = $index) {
                 <div class="resume-entry bg-card" [class]="'bg-card-' + (i % 3)">
                   <p class="font-bold text-[10.5pt]">{{ proj.name }}</p>
-                  @if (proj.techStack) { <p class="text-[8.5pt] opacity-80 mt-0.5">{{ proj.techStack }}</p> }
+                  @if (proj.techStack) { <p class="text-[8.5pt] bg-tech mt-0.5">{{ proj.techStack }}</p> }
                   @if (proj.bullets.length) {
                     <ul class="list-disc pl-4 mt-1 space-y-0.5">
                       @for (bullet of proj.bullets; track $index) {

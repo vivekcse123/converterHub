@@ -8,7 +8,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent),
     title: 'ApnaConverter: Resume Builder, ATS Checker, Biodata & Career Tools',
-    data: { description: 'Create ATS-friendly resumes, biodata, cover letters, and portfolios with ApnaConverter. Professional templates, AI-powered tools, and instant PDF downloads. Plus 40+ free file converter tools.' },
+    data: { description: 'Create ATS-friendly resumes, biodata, cover letters, and portfolios with ApnaConverter. Professional templates, AI-powered tools, and instant PDF downloads. Plus 38 free file converter tools.' },
   },
 
   // ── Tools directory ─────────────────────────────────────────────────────────
@@ -16,7 +16,7 @@ export const routes: Routes = [
     path: 'tools',
     loadComponent: () => import('./features/tools/tools.component').then(m => m.ToolsComponent),
     title: 'All Tools | ApnaConverter',
-    data: { description: 'Browse 37+ free online tools: PDF converters, image editors, resume builder, biodata maker and more. No sign-up required.' },
+    data: { description: 'Browse 38 free online tools: PDF converters, image editors, resume builder, biodata maker and more. No sign-up required.' },
   },
 
   // ── Auth ────────────────────────────────────────────────────────────────────
@@ -33,6 +33,14 @@ export const routes: Routes = [
   // ── Admin (lazy) ────────────────────────────────────────────────────────────
   { path: 'admin', loadChildren: () => import('./features/admin/admin.routes').then(m => m.adminRoutes), canActivate: [adminGuard], data: { hideShell: true, noPreload: true } },
 
+  // ── Pricing (canonical public route) ────────────────────────────────────────
+  {
+    path: 'pricing',
+    loadComponent: () => import('./features/resume-builder/pages/pricing/resume-pricing.component').then(m => m.ResumePricingComponent),
+    title: 'Pricing - Resume Builder, Portfolio & Career Tools | ApnaConverter',
+    data: { description: 'Compare the free and Pro plans. Unlimited resumes, all premium templates, cover letters, portfolios and the job tracker from \u20b949/month.' },
+  },
+
   // ── Resume Builder ──────────────────────────────────────────────────────────
   { path: 'resume-builder', loadChildren: () => import('./features/resume-builder/resume-builder.routes').then(m => m.resumeBuilderRoutes) },
 
@@ -42,7 +50,7 @@ export const routes: Routes = [
     path: 'resume-templates',
     loadComponent: () => import('./features/resume-builder/pages/templates-gallery/resume-templates.component').then(m => m.ResumeTemplatesComponent),
     title: 'Resume Templates, Biodata Templates & CV Designs | ApnaConverter',
-    data: { description: 'Browse 30+ ATS-friendly resume templates with live previews. Free and premium designs for every role. Pick one and build your resume online for free.' },
+    data: { description: 'Browse 77 ATS-friendly resume templates with live previews. Free and premium designs for every role. Pick one and build your resume online for free.' },
   },
   {
     path: 'resume-templates/:slug',
@@ -131,7 +139,7 @@ export const routes: Routes = [
   { path: 'privacy-policy', loadComponent: () => import('./features/privacy-policy/privacy-policy.component').then(m => m.PrivacyPolicyComponent), title: 'Privacy Policy | ApnaConverter', data: { description: 'Learn how ApnaConverter handles your files and personal data. Your files are auto-deleted within 2 hours and never shared.' } },
   { path: 'terms',          loadComponent: () => import('./features/terms/terms.component').then(m => m.TermsComponent),                          title: 'Terms of Service | ApnaConverter', data: { description: 'Read the Terms of Service for ApnaConverter. Understand your rights and responsibilities when using our free file conversion tools.' } },
   { path: 'refund-policy',  loadComponent: () => import('./features/refund-policy/refund-policy.component').then(m => m.RefundPolicyComponent),   title: 'Refund Policy | ApnaConverter', data: { description: 'ApnaConverter refund policy for Pro subscriptions and premium template purchases. Learn how to request a refund and our eligibility windows.' } },
-  { path: 'about',          loadComponent: () => import('./features/about/about.component').then(m => m.AboutComponent),                          title: 'About ApnaConverter | Free Online File Converter', data: { description: 'Learn about ApnaConverter | 37+ free file conversion tools with no sign-up required. Built by ApnaInsights.' } },
+  { path: 'about',          loadComponent: () => import('./features/about/about.component').then(m => m.AboutComponent),                          title: 'About ApnaConverter | Free Online File Converter', data: { description: 'Learn about ApnaConverter | 38 free file conversion tools with no sign-up required. Built by ApnaInsights.' } },
   { path: 'contact',        loadComponent: () => import('./features/contact/contact.component').then(m => m.ContactComponent),                      title: 'Contact Us | ApnaConverter', data: { description: 'Get in touch with the ApnaConverter team for support, bug reports, or business inquiries. We reply within 1-2 business days.' } },
 
   // ── Public shared resume ─────────────────────────────────────────────────────

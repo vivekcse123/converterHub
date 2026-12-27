@@ -13,18 +13,23 @@ import { IconName } from '../../data/icon-paths.data';
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex flex-col items-center justify-center text-center py-6 px-4">
-      <div
-        class="w-10 h-10 rounded-[var(--radius-md)] flex items-center justify-center mb-3 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400"
-        aria-hidden="true"
-      >
+    <!-- Composition note (2026 redesign): the icon sat on a solid brand tint,
+         which made an EMPTY panel the most saturated thing on the dashboard —
+         four of them at once read as four alerts. The marker is now a quiet
+         dashed well, and the whole state sits on a dashed boundary so it is
+         legible as "a container with nothing in it" rather than as content. -->
+    <div class="flex flex-col items-center justify-center rounded-[var(--radius-lg)]
+                border border-dashed border-border-strong bg-sunken px-4 py-8 text-center">
+      <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)]
+                  border border-border bg-elevated text-content-muted"
+           aria-hidden="true">
         <app-icon [name]="icon()" [size]="18" />
       </div>
-      <p class="text-sm font-semibold text-content-primary">{{ title() }}</p>
+      <p class="text-[0.875rem] font-semibold text-content-primary">{{ title() }}</p>
       @if (description()) {
-        <p class="text-xs text-content-secondary mt-1 max-w-xs">{{ description() }}</p>
+        <p class="mt-1 max-w-xs text-xs leading-relaxed text-content-secondary">{{ description() }}</p>
       }
-      <div class="mt-3">
+      <div class="mt-4 empty:hidden">
         <ng-content />
       </div>
     </div>

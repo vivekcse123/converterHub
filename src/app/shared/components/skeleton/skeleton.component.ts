@@ -13,9 +13,12 @@ const VARIANT_RADIUS: Record<SkeletonVariant, string> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <!-- One bound class string rather than a static class attribute plus a
+         class binding: Angular does merge the two, but the merge order is
+         not obvious to a reader, and the radius here intentionally overrides
+         the one baked into .skeleton. -->
     <span
-      class="skeleton block"
-      [class]="VARIANT_RADIUS[variant()]"
+      [class]="classes()"
       [style.width]="width()"
       [style.height]="height()"
       aria-hidden="true"
@@ -27,5 +30,7 @@ export class SkeletonComponent {
   width = input<string>('100%');
   height = input<string>('1rem');
 
-  readonly VARIANT_RADIUS = VARIANT_RADIUS;
+  classes(): string {
+    return `skeleton block ${VARIANT_RADIUS[this.variant()]}`;
+  }
 }

@@ -1,4 +1,6 @@
-import { Component, ChangeDetectionStrategy, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { AdminService } from '../../../core/services/admin.service';
@@ -17,8 +19,8 @@ import { PortfolioDetailDrawerComponent } from './portfolio-detail-drawer.compon
   template: `
     <div class="max-w-7xl mx-auto space-y-5">
       <div>
-        <h1 class="text-2xl font-bold text-content-primary">Portfolios</h1>
-        <p class="text-sm text-content-muted mt-1">{{ total() }} total</p>
+        <h1 class="heading-1">Portfolios</h1>
+        <p class="mt-1 text-[0.8125rem] text-content-muted">{{ total() }} total</p>
       </div>
 
       <div class="card-elevated p-4 flex flex-wrap items-center gap-2.5">
@@ -38,45 +40,45 @@ import { PortfolioDetailDrawerComponent } from './portfolio-detail-drawer.compon
         </select>
       </div>
 
-      <div class="card-elevated overflow-hidden">
+      <div class="card-bordered overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-elevated border-b border-border">
-              <tr class="text-left text-xs font-semibold uppercase tracking-wide text-content-muted">
-                <th class="px-4 py-3">Portfolio</th>
-                <th class="px-4 py-3">Owner</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3">Views</th>
-                <th class="px-4 py-3">Flags</th>
-                <th class="px-4 py-3">Updated</th>
-                <th class="px-4 py-3"></th>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Portfolio</th>
+                <th>Owner</th>
+                <th>Status</th>
+                <th>Views</th>
+                <th>Flags</th>
+                <th>Updated</th>
+                <th></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               @if (loading()) {
                 @for (i of [1,2,3,4,5]; track i) {
-                  <tr><td colspan="7" class="px-4 py-3"><div class="h-6 rounded bg-slate-100 dark:bg-slate-800 animate-pulse"></div></td></tr>
+                  <tr><td colspan="7" class="px-4 py-3"><div class="skeleton h-6"></div></td></tr>
                 }
               } @else if (portfolios().length === 0) {
-                <tr><td colspan="7" class="px-4 py-10 text-center text-content-muted">No portfolios match these filters.</td></tr>
+                <tr><td colspan="7" class="py-10 text-center text-content-muted">No portfolios match these filters.</td></tr>
               } @else {
                 @for (p of portfolios(); track p._id) {
-                  <tr class="hover:bg-elevated transition-colors cursor-pointer" (click)="openDetail(p._id)">
-                    <td class="px-4 py-2.5">
+                  <tr class="cursor-pointer" (click)="openDetail(p._id)">
+                    <td>
                       <p class="font-medium text-content-primary">{{ p.displayName || p.username }}</p>
                       <p class="text-xs text-content-muted">/{{ p.username }}</p>
                     </td>
-                    <td class="px-4 py-2.5 text-content-secondary">{{ ownerLabel(p) }}</td>
-                    <td class="px-4 py-2.5"><app-badge [variant]="p.status === 'published' ? 'success' : 'neutral'" size="sm">{{ p.status | titlecase }}</app-badge></td>
-                    <td class="px-4 py-2.5 text-content-secondary tabular-nums">{{ p.views }}</td>
-                    <td class="px-4 py-2.5">
+                    <td class="text-content-secondary">{{ ownerLabel(p) }}</td>
+                    <td><app-badge [variant]="p.status === 'published' ? 'success' : 'neutral'" size="sm">{{ p.status | titlecase }}</app-badge></td>
+                    <td class="text-content-secondary tabular-nums">{{ p.views }}</td>
+                    <td>
                       <div class="flex gap-1">
                         @if (p.featured) { <app-badge variant="pro" size="sm">Featured</app-badge> }
                         @if (p.isHidden) { <app-badge variant="danger" size="sm">Hidden</app-badge> }
                       </div>
                     </td>
-                    <td class="px-4 py-2.5 text-content-muted">{{ p.updatedAt | date: 'mediumDate' }}</td>
-                    <td class="px-4 py-2.5 text-right"><app-icon name="arrow-left" [size]="14" class="rotate-180 text-content-muted" /></td>
+                    <td class="text-content-muted">{{ p.updatedAt | date: 'mediumDate' }}</td>
+                    <td class="text-right"><app-icon name="chevron-right" [size]="14" class="text-content-muted" /></td>
                   </tr>
                 }
               }
@@ -102,6 +104,8 @@ import { PortfolioDetailDrawerComponent } from './portfolio-detail-drawer.compon
 export class PortfoliosListComponent implements OnInit {
   private adminService = inject(AdminService);
   private notify = inject(NotificationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   readonly perms = inject(AdminPermissionService);
 
   readonly portfolios = signal<AdminPortfolio[]>([]);
@@ -118,7 +122,22 @@ export class PortfoliosListComponent implements OnInit {
   readonly detailId = signal<string | null>(null);
   private filterDebounce?: ReturnType<typeof setTimeout>;
 
-  ngOnInit(): void { this.load(); }
+  /**
+   * Query-string driven so a command-palette deep link lands on the view it
+   * names. Subscribed, not snapshotted: the router reuses this component
+   * between two links to the same page.
+   */
+  ngOnInit(): void {
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((q) => {
+        this.search = q.get('search') ?? '';
+        this.statusFilter = q.get('status') ?? '';
+        this.featuredFilter = q.get('featured') ?? '';
+        this.page.set(1);
+        this.load();
+      });
+  }
 
   onFilterChange(): void {
     clearTimeout(this.filterDebounce);

@@ -1,4 +1,4 @@
-.sr-tpl { padding: 0; }
+.sr-tpl { padding: 0; display: flex; flex-direction: column; }
 
 .sr-header {
   background-color: var(--r-accent, #1e40af);
@@ -12,28 +12,27 @@
 }
 .sr-title {
   font-size: 10.5pt;
-  opacity: 0.85;
+  color: rgba(255,255,255,0.85);
   margin-top: 2px;
 }
 
 .sr-body {
   display: flex;
   gap: 0;
-  min-height: calc(297mm - 44mm);
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* MAIN CONTENT — left 65% */
 .sr-main {
   flex: 0 0 65%;
   padding: 8mm 6mm 8mm 14mm;
-  border-right: 1px solid #e2e8f0;
 }
 
 /* SIDEBAR — right 35% */
 .sr-sidebar {
   flex: 0 0 35%;
   padding: 8mm 10mm 8mm 8mm;
-  background: #f8fafc;
 }
 
 .sr-section { margin-bottom: 5mm; }
@@ -76,3 +75,16 @@
 .sr-skill-item { font-size: 8.5pt; color: #334155; margin-bottom: 1px; }
 .sr-cert { font-size: 8.5pt; color: #334155; margin-bottom: 1.5mm; }
 .sr-cert-name { font-weight: 600; }
+
+/* Full-height sidebar panel. The fill is painted on the page root, not on the
+   sidebar element: a background on the sidebar stops where its content ends,
+   leaving a half-coloured panel on short resumes and on the last page of long
+   ones. The root fragments across pages, so Chromium repeats this strip on
+   every exported page. The divider is the first pixel of the strip, so it can
+   never drift out of alignment with the column edge. */
+.sr-tpl {
+  background-image: linear-gradient(to right, #e2e8f0 0 1px, #f8fafc 1px 100%);
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: 35% 100%;
+}

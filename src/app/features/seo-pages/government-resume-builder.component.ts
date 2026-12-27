@@ -9,7 +9,7 @@ import { JsonLdService } from '../../core/services/json-ld.service';
   imports: [RouterLink],
   template: `
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-slate-800 via-slate-700 to-indigo-900 text-white py-20">
+    <section class="relative overflow-hidden bg-navy-900 dark:bg-navy-950 text-white py-20">
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.15),transparent_60%)] pointer-events-none"></div>
       <div class="container-app relative text-center max-w-3xl mx-auto">
         <span class="inline-flex items-center gap-2 mb-5 px-4 py-1.5 bg-white/10 backdrop-blur rounded-full text-sm font-medium">

@@ -1,46 +1,27 @@
-import { Component, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ConverterToolComponent, ConvertFn } from '../../shared/components/converter-tool/converter-tool.component';
 import { ConverterService } from '../../core/services/converter.service';
-import { NotificationService } from '../../core/services/notification.service';
-import { ConversionResult } from '../../core/models/conversion.model';
-import { AdBannerComponent } from '../../shared/components/ad-banner/ad-banner.component';
-import { ToolInfoSectionComponent } from '../../shared/components/tool-info-section/tool-info-section.component';
 
 @Component({
   selector: 'app-svg-to-pdf',
   standalone: true,
-  imports: [AdBannerComponent, ToolInfoSectionComponent],
+  imports: [ConverterToolComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="max-w-2xl mx-auto px-4 py-10">
-      <h1 class="text-2xl font-bold text-slate-800 dark:text-white mb-1">SVG to PDF</h1>
-      <p class="text-slate-500 text-sm mb-6">Convert scalable vector graphics to a high-quality PDF.</p>
-      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 space-y-4">
-        <div (click)="fi.click()" class="border-2 border-dashed border-slate-200 dark:border-slate-600 rounded-xl p-8 text-center cursor-pointer hover:border-indigo-400 transition-colors">
-          <p class="text-slate-500 text-sm">{{ file() ? file()!.name : 'Drop file or click to browse' }}</p>
-          <input #fi type="file" accept=".svg" class="hidden" (change)="onFile($event)" />
-        </div>
-        @if (c.isConverting()) {
-        <div>
-          <div class="flex justify-between text-xs text-slate-500 mb-1"><span>Converting...</span><span>{{ c.uploadProgress() }}%</span></div>
-          <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2"><div class="bg-indigo-500 h-2 rounded-full" [style.width.%]="c.uploadProgress()"></div></div>
-        </div>
-        }
-        <button (click)="go()" [disabled]="!file()||c.isConverting()" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Convert</button>
-        @if (result()) {
-        <div class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl text-center">
-          <p class="text-emerald-700 dark:text-emerald-400 text-sm mb-2">Done!</p>
-          <button type="button" (click)="c.downloadResult(result()!)" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm hover:bg-emerald-700">Download PDF</button>
-        </div>
-        }
-      </div>
-      <app-ad-banner slot="horizontal" class="mt-6" />
-    </div>
-    <app-tool-info-section toolId="svg-to-pdf" />
+    <app-converter-tool
+      toolId="svg-to-pdf"
+      accept=".svg,image/svg+xml"
+      [multiple]="false"
+      [maxSizeMB]="50"
+      uploadLabel="Drop your SVG file here or click to browse"
+      uploadSublabel="Vector paths stay sharp at any print size"
+      actionLabel="Convert to PDF"
+      downloadLabel="Download PDF"
+      [convert]="convert" />
   `,
 })
 export class SvgToPdfComponent {
-  readonly file = signal<File | null>(null);
-  readonly result = signal<ConversionResult | null>(null);
-  constructor(public c: ConverterService, private n: NotificationService) {}
-  onFile(e: Event): void { const f = (e.target as HTMLInputElement).files?.[0]; if (f) this.file.set(f); }
-  go(): void { if (!this.file()) return; this.result.set(null); this.c.svgToPdf(this.file()!).subscribe({ next: r => this.result.set(r), error: err => this.n.error(err?.error?.message || 'Conversion failed') }); }
+  private readonly converter = inject(ConverterService);
+
+  readonly convert: ConvertFn = files => this.converter.svgToPdf(files[0]);
 }

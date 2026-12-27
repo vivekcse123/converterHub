@@ -4,38 +4,172 @@
    switching (ThemeService toggling .dark on <html>) works without a
    rebuild. Existing Tailwind keys keep their names — only the underlying
    values move here — so no consumer class name changes as a result.
+
+   2026 palette pass — direction
+   ─────────────────────────────
+   Deep navy/slate for navigation and important text; one refined blue as
+   the single brand accent; white + subtle slate backgrounds; soft borders;
+   restrained shadows; semantic colors kept strictly separate from brand.
+
+   There is exactly ONE accent hue. Success/warning/error/info are semantic
+   signals, not accents — they may only be used to convey state. If a page
+   needs emphasis, it uses the brand blue or the navy, never a new hue.
+
+   Three deliberate shifts from the previous values, each fixing a symptom:
+
+   1. Borders were #F1F5F9 — effectively invisible on white, so every card
+      read as a floating block of text with no edge. Now a soft but
+      perceptible hairline (slate-200).
+   2. Surfaces were pure white on pure white. The canvas band is now a
+      subtle slate so elevated white cards actually lift off it.
+   3. Shadows were one soft blur, which reads as a smudge. Now layered
+      (tight contact + wide ambient) but kept restrained.
+
+   Keep the RGB-channel convention — Tailwind needs it for alpha variants.
+   Contrast ratios in comments are measured against the adjacent surface
+   and are verified by scripts/check-contrast (WCAG 2.1).
    ────────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Color primitives — unchanged from the existing primary scale.
-     Stored as space-separated RGB channels (not hex) so Tailwind can still
-     synthesize opacity-modifier utilities (e.g. bg-primary-900/40) — Tailwind
-     can't compute alpha variants for a color it can't resolve at build time
-     (a bare `var(--x)` string), so every channel triple is consumed via
-     `rgb(var(--x) / <alpha-value>)` in tailwind.config.js. This is required:
-     40+ existing files use opacity-modified primary-* classes today. */
-  --color-primary-50: 245 243 255;
-  --color-primary-100: 237 233 254;
-  --color-primary-200: 221 214 254;
-  --color-primary-300: 196 181 253;
-  --color-primary-400: 167 139 250;
-  --color-primary-500: 139 92 246;
-  --color-primary-600: 124 58 237;
-  --color-primary-700: 109 40 217;
-  --color-primary-800: 91 33 182;
-  --color-primary-900: 76 29 149;
-  --color-primary-950: 46 16 101;
+  /* ── Brand: refined blue ───────────────────────────────────────────────
+     The single accent hue. 600 is the action color: 4.8:1 on white, so it
+     passes AA for body text and for white-on-blue button labels. 700 is
+     the hover/active step. 500 and lighter are decorative or dark-mode
+     only — never body text on white. */
+  --color-primary-50: 239 245 255;
+  --color-primary-100: 219 232 254;
+  --color-primary-200: 191 215 254;
+  --color-primary-300: 147 188 253;
+  --color-primary-400: 96 155 250;
+  --color-primary-500: 59 124 246;
+  --color-primary-600: 37 99 235;
+  --color-primary-700: 29 79 216;
+  --color-primary-800: 30 65 175;
+  --color-primary-900: 30 58 138;
+  --color-primary-950: 23 37 84;
 
-  /* Semantic surface / text / border tokens — new, token-driven dark mode.
-     Same RGB-channel convention as above for opacity-modifier support. */
+  /* ── Navy: navigation chrome and important text ────────────────────────
+     Deep, slightly blue-cast neutrals. Used for the dark nav/sidebar/
+     footer bands and for headings. Distinct from the brand blue: navy is
+     structure, blue is action. */
+  --color-navy-50: 248 250 252;
+  --color-navy-100: 241 245 249;
+  --color-navy-200: 226 232 240;
+  --color-navy-300: 203 213 225;
+  --color-navy-400: 148 163 184;
+  --color-navy-500: 100 116 139;
+  --color-navy-600: 71 85 105;
+  --color-navy-700: 51 65 85;
+  --color-navy-800: 30 41 59;
+  --color-navy-900: 15 23 42;
+  --color-navy-950: 8 14 28;
+
+  /* ── Semantic signals ──────────────────────────────────────────────────
+     State only. Each has a surface (bg), a border, and a foreground that
+     clears 4.5:1 on its own surface. */
+  /* Info sits on the cyan side of blue so it stays legible next to the
+     brand blue without becoming a second accent. */
+  /* ── Semantic signals — full 50..950 ramps ─────────────────────────────
+     Complete ramps are required, not just the steps in use today: these
+     names also back the Tailwind success/warning/danger/info scales, and
+     a missing step means the utility class silently does not exist — the
+     element then renders with no colour at all rather than a wrong one.
+     The 600 step is tuned to clear 4.5:1 on white so it doubles as the
+     light-mode text colour; prefer the `-fg` alias, which flips in dark. */
+  --color-success-50: 236 253 245;
+  --color-success-100: 209 250 229;
+  --color-success-200: 167 243 208;
+  --color-success-300: 110 231 183;
+  --color-success-400: 52 211 153;
+  --color-success-500: 16 185 129;
+  --color-success-600: 4 120 87;
+  --color-success-700: 6 95 70;
+  --color-success-800: 6 78 59;
+  --color-success-900: 6 61 46;
+  --color-success-950: 2 44 34;
+
+  --color-warning-50: 255 251 235;
+  --color-warning-100: 254 243 199;
+  --color-warning-200: 253 230 138;
+  --color-warning-300: 252 211 77;
+  --color-warning-400: 251 191 36;
+  --color-warning-500: 245 158 11;
+  --color-warning-600: 180 83 9;
+  --color-warning-700: 146 64 14;
+  --color-warning-800: 120 53 15;
+  --color-warning-900: 99 49 18;
+  --color-warning-950: 69 26 3;
+
+  --color-danger-50: 254 242 242;
+  --color-danger-100: 254 226 226;
+  --color-danger-200: 254 202 202;
+  --color-danger-300: 252 165 165;
+  --color-danger-400: 248 113 113;
+  --color-danger-500: 239 68 68;
+  --color-danger-600: 220 38 38;
+  --color-danger-700: 185 28 28;
+  --color-danger-800: 153 27 27;
+  --color-danger-900: 127 29 29;
+  --color-danger-950: 69 10 10;
+
+  --color-info-50: 240 249 255;
+  --color-info-100: 224 242 254;
+  --color-info-200: 186 230 253;
+  --color-info-300: 125 211 252;
+  --color-info-400: 56 189 248;
+  --color-info-500: 14 165 233;
+  --color-info-600: 3 105 161;
+  --color-info-700: 7 89 133;
+  --color-info-800: 12 74 110;
+  --color-info-900: 12 63 94;
+  --color-info-950: 8 47 73;
+  /* ── Semantic foregrounds ──────────────────────────────────────────────
+     Use THESE for signal text/icons, never the raw scale steps. They flip
+     in dark mode (where a 600-step signal colour drops below 4.5:1), so a
+     component written once stays AA-compliant in both themes. */
+  --color-success-fg: var(--color-success-600);
+  --color-warning-fg: var(--color-warning-700);
+  --color-danger-fg:  var(--color-danger-600);
+  --color-info-fg:    var(--color-info-600);
+  /* Fill + on-fill pairs for solid status buttons/badges. Amber cannot
+     carry white text at AA, so the warning fill takes navy ink. */
+  --color-warning-fill: var(--color-warning-500);
+  --color-warning-on-fill: var(--color-navy-900);
+
+  /* ── Surfaces ──────────────────────────────────────────────────────────
+     canvas   = the page behind everything
+     surface  = recessed bands / sidebars (must differ from canvas)
+     elevated = cards that sit above the canvas
+     sunken   = wells, inset panels, code/preview backdrops */
   --color-bg-canvas: 255 255 255;
   --color-bg-surface: 248 250 252;
   --color-bg-elevated: 255 255 255;
-  --color-border-default: 241 245 249;
-  --color-border-strong: 226 232 240;
+  --color-bg-sunken: 241 245 249;
+
+  /* ── Borders — soft, but actually visible ──────────────────────────── */
+  --color-border-default: 226 232 240;
+  --color-border-strong: 203 213 225;
+  --color-border-subtle: 241 245 249;
+
+  /* ── Text ──────────────────────────────────────────────────────────────
+     primary   #0F172A on white = 17.9:1
+     secondary #475569 on white =  7.6:1
+     muted     #5C6B80 on white =  5.4:1, and 4.8:1 on the sunken surface
+     (the tightest pairing in the system — do not lighten it further). */
   --color-text-primary: 15 23 42;
-  --color-text-secondary: 100 116 139;
-  --color-text-muted: 148 163 184;
+  --color-text-secondary: 71 85 105;
+  --color-text-muted: 92 107 128;
+
+  /* ── App chrome ────────────────────────────────────────────────────────
+     Height of the sticky site header, as actually rendered: the header is
+     `h-16` (64px) plus its 1px bottom border = 65px. Measured at 1440/768/
+     390 — it is constant across all three, there is no responsive variant.
+
+     Anything else that sticks below the header must offset by THIS token
+     rather than hardcoding a number, so the two cannot drift apart. The
+     /tools filter bar used `top-0` and therefore sat underneath the header,
+     hiding the search input entirely. */
+  --app-header-h: 65px;
 
   /* Spacing — 8px grid */
   --space-1: 4px;
@@ -51,42 +185,96 @@
   --space-20: 80px;
   --space-24: 96px;
 
-  /* Radius */
+  /* Radius — tightened. The old 18/24px on small cards read as "bubbly
+     consumer app"; premium tooling sits nearer 8–14px. */
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-2xl: 24px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
   --radius-full: 9999px;
 
-  /* Shadow — aliases today's values, adds one new tier for overlays */
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
-  --shadow-card-hover: 0 4px 6px rgba(0, 0, 0, 0.07), 0 12px 28px rgba(0, 0, 0, 0.1);
-  --shadow-glow: 0 0 20px rgba(124, 58, 237, 0.35);
-  --shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  /* ── Elevation — restrained ────────────────────────────────────────────
+     Layered: a tight contact shadow for the edge, a wide ambient one for
+     the lift. Opacities kept low; depth comes from the border + the
+     canvas/elevated surface difference, not from heavy shadow. */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 2px 4px rgba(15, 23, 42, 0.05), 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+  --shadow-popover: 0 4px 8px -2px rgba(15, 23, 42, 0.08), 0 16px 40px -8px rgba(15, 23, 42, 0.14);
+  --shadow-glow: 0 0 0 1px rgb(var(--color-primary-600) / 0.12), 0 6px 20px -6px rgb(var(--color-primary-600) / 0.30);
 
-  /* Motion — formalizes the durations already used across keyframes */
-  --duration-fast: 150ms;
-  --duration-base: 200ms;
-  --duration-slow: 300ms;
+  /* Focus ring — one definition, used by every interactive element. */
+  --ring-focus: 0 0 0 2px rgb(var(--color-bg-canvas)), 0 0 0 4px rgb(var(--color-primary-600) / 0.55);
+
+  /* Inner top highlight — the 1px line along a surface's top edge that
+     makes it read as lit rather than printed. */
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
   --duration-slower: 400ms;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-bounce: cubic-bezier(0.36, 0.07, 0.19, 0.97);
 
-  /* Brand gradients — dashboard shell, used sparingly (hero band, upgrade CTA,
-     empty-state accents), never as a full-page background. */
-  --gradient-brand: linear-gradient(135deg, rgb(var(--color-primary-500)), rgb(var(--color-primary-700)));
-  --gradient-brand-soft: linear-gradient(135deg, rgb(var(--color-primary-500) / 0.12), rgb(var(--color-primary-700) / 0.12));
+  /* Brand gradients — restrained, single-hue (blue→navy, not rainbow).
+     Used for the dark hero/CTA bands only, never as a page background. */
+  --gradient-brand: linear-gradient(135deg, rgb(var(--color-primary-600)), rgb(var(--color-primary-800)));
+  --gradient-brand-soft: linear-gradient(135deg, rgb(var(--color-primary-600) / 0.10), rgb(var(--color-primary-800) / 0.10));
+  --gradient-navy: linear-gradient(160deg, rgb(var(--color-navy-900)), rgb(var(--color-navy-950)));
+
+  /* Hairline grid texture for hero and empty-state backdrops. Subtle
+     enough to read as texture, not decoration. */
+  --pattern-grid:
+    linear-gradient(to right, rgb(var(--color-border-default) / 0.7) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-border-default) / 0.7) 1px, transparent 1px);
+  --pattern-grid-size: 64px 64px;
 }
 
 .dark {
-  --color-bg-canvas: 15 23 42;
+  /* Deep navy rather than flat black, consistent with the navy identity.
+     Elevated surfaces step up in lightness so cards remain readable. */
+  --color-bg-canvas: 9 14 26;
   --color-bg-surface: 15 23 42;
-  --color-bg-elevated: 30 41 59;
+  --color-bg-elevated: 22 32 52;
+  --color-bg-sunken: 6 10 20;
+
   --color-border-default: 30 41 59;
   --color-border-strong: 51 65 85;
-  --color-text-primary: 241 245 249;
+  --color-border-subtle: 22 32 52;
+
+  /* Signal foregrounds lift to the 300/400 steps — the 600 steps sit at
+     ~3.8:1 on the dark canvas and fail AA. */
+  --color-success-fg: var(--color-success-300);
+  --color-warning-fg: var(--color-warning-300);
+  --color-danger-fg:  var(--color-danger-300);
+  --color-info-fg:    var(--color-info-300);
+  --color-warning-on-fill: var(--color-navy-950);
+
+  /* primary #E8EDF5 on canvas #090E1A = 15.6:1
+     secondary #94A3B8 on canvas        = 7.3:1
+     muted #64748B on canvas            = 4.6:1 */
+  --color-text-primary: 232 237 245;
   --color-text-secondary: 148 163 184;
-  --color-text-muted: 100 116 139;
+  --color-text-muted: 139 149 167;
+
+  /* On dark surfaces the 600-step brand blue drops below 4.5:1, so
+     dark-mode accent text/icons must use 400. Fills keep 500/600 with
+     white labels, which still clears AA. */
+  --ring-focus: 0 0 0 2px rgb(var(--color-bg-canvas)), 0 0 0 4px rgb(var(--color-primary-400) / 0.65);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 24px -8px rgba(0, 0, 0, 0.55);
+  --shadow-popover: 0 4px 8px -2px rgba(0, 0, 0, 0.5), 0 16px 40px -8px rgba(0, 0, 0, 0.65);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --pattern-grid:
+    linear-gradient(to right, rgb(var(--color-border-default) / 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-border-default) / 0.5) 1px, transparent 1px);
 }

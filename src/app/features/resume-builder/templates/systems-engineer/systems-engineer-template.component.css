@@ -1,16 +1,18 @@
 .se3-tpl {
+  display: flex;
+  flex-direction: column;
   font-family: var(--r-font, 'Inter', Arial, sans-serif);
 }
 
 .se3-body {
   display: flex;
-  min-height: calc(297mm - 20mm);
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .se3-main {
   flex: 0 0 68%;
   padding: 10mm 5mm 8mm 10mm;
-  border-right: 1px solid #e2e8f0;
 }
 
 .se3-title {
@@ -20,7 +22,6 @@
 .se3-sidebar {
   flex: 0 0 32%;
   padding: 10mm 8mm 8mm 5mm;
-  background: #f8fafc;
 }
 
 .se3-heading {
@@ -67,4 +68,17 @@
   border-radius: 3px;
   padding: 1.5pt 6pt;
   font-size: 0.72em;
+}
+
+/* Full-height sidebar panel. The fill is painted on the page root, not on the
+   sidebar element: a background on the sidebar stops where its content ends,
+   leaving a half-coloured panel on short resumes and on the last page of long
+   ones. The root fragments across pages, so Chromium repeats this strip on
+   every exported page. The divider is the first pixel of the strip, so it can
+   never drift out of alignment with the column edge. */
+.se3-tpl {
+  background-image: linear-gradient(to right, #e2e8f0 0 1px, #f8fafc 1px 100%);
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: 32% 100%;
 }

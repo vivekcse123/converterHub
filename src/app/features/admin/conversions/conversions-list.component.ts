@@ -1,4 +1,6 @@
-import { Component, ChangeDetectionStrategy, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, TitleCasePipe, DecimalPipe } from '@angular/common';
 import { AdminService } from '../../../core/services/admin.service';
@@ -21,7 +23,7 @@ type ConvTab = 'history' | 'queue';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="max-w-7xl mx-auto space-y-5">
-      <h1 class="text-2xl font-bold text-content-primary">File Conversions</h1>
+      <h1 class="heading-1">File Conversions</h1>
 
       <div class="flex gap-1 border-b border-border">
         <button type="button" class="px-4 py-2.5 text-sm font-medium border-b-2 transition-colors"
@@ -43,35 +45,35 @@ type ConvTab = 'history' | 'queue';
           <input class="input w-auto" placeholder="Filter by tool…" [(ngModel)]="toolFilter" (ngModelChange)="onFilterChange()">
         </div>
 
-        <div class="card-elevated overflow-hidden">
+        <div class="card-bordered overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="bg-elevated border-b border-border">
-                <tr class="text-left text-xs font-semibold uppercase tracking-wide text-content-muted">
-                  <th class="px-4 py-3">Tool</th>
-                  <th class="px-4 py-3">User</th>
-                  <th class="px-4 py-3">Status</th>
-                  <th class="px-4 py-3">Size</th>
-                  <th class="px-4 py-3">Time</th>
-                  <th class="px-4 py-3">Date</th>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tool</th>
+                  <th>User</th>
+                  <th>Status</th>
+                  <th>Size</th>
+                  <th>Time</th>
+                  <th>Date</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-border">
+              <tbody>
                 @if (loading()) {
                   @for (i of [1,2,3,4,5]; track i) {
-                    <tr><td colspan="6" class="px-4 py-3"><div class="h-6 rounded bg-slate-100 dark:bg-slate-800 animate-pulse"></div></td></tr>
+                    <tr><td colspan="6" class="px-4 py-3"><div class="skeleton h-6"></div></td></tr>
                   }
                 } @else if (conversions().length === 0) {
-                  <tr><td colspan="6" class="px-4 py-10 text-center text-content-muted">No conversions match these filters.</td></tr>
+                  <tr><td colspan="6" class="py-10 text-center text-content-muted">No conversions match these filters.</td></tr>
                 } @else {
                   @for (c of conversions(); track c._id) {
-                    <tr class="hover:bg-elevated transition-colors" [title]="c.errorMessage || ''">
-                      <td class="px-4 py-2.5 font-medium text-content-primary">{{ c.tool }}</td>
-                      <td class="px-4 py-2.5 text-content-secondary">{{ c.user?.email || 'Guest' }}</td>
-                      <td class="px-4 py-2.5"><app-badge [variant]="c.status === 'completed' ? 'success' : c.status === 'failed' ? 'danger' : 'warning'" size="sm">{{ c.status | titlecase }}</app-badge></td>
-                      <td class="px-4 py-2.5 text-content-muted">{{ formatBytes(c.inputSizeBytes) }}</td>
-                      <td class="px-4 py-2.5 text-content-muted">{{ c.processingTimeMs ? (c.processingTimeMs / 1000 | number: '1.1-1') + 's' : '—' }}</td>
-                      <td class="px-4 py-2.5 text-content-muted">{{ c.createdAt | date: 'short' }}</td>
+                    <tr> [title]="c.errorMessage || ''">
+                      <td class="font-medium text-content-primary">{{ c.tool }}</td>
+                      <td class="text-content-secondary">{{ c.user?.email || 'Guest' }}</td>
+                      <td><app-badge [variant]="c.status === 'completed' ? 'success' : c.status === 'failed' ? 'danger' : 'warning'" size="sm">{{ c.status | titlecase }}</app-badge></td>
+                      <td class="text-content-muted">{{ formatBytes(c.inputSizeBytes) }}</td>
+                      <td class="text-content-muted">{{ c.processingTimeMs ? (c.processingTimeMs / 1000 | number: '1.1-1') + 's' : '—' }}</td>
+                      <td class="text-content-muted">{{ c.createdAt | date: 'short' }}</td>
                     </tr>
                   }
                 }
@@ -95,9 +97,9 @@ type ConvTab = 'history' | 'queue';
           <app-admin-stat-tile label="Delayed" [loading]="queueLoading()" [value]="queue()?.delayed ?? '—'" />
         </div>
 
-        <div class="card-elevated overflow-hidden">
+        <div class="card-bordered overflow-hidden">
           <div class="px-4 py-3 border-b border-border flex items-center justify-between">
-            <h2 class="text-sm font-bold text-content-primary">Failed jobs</h2>
+            <h2 class="heading-3">Failed jobs</h2>
             <button type="button" class="btn-secondary btn-xs" (click)="loadQueue()">Refresh</button>
           </div>
           @if (queueLoading()) {
@@ -130,6 +132,8 @@ type ConvTab = 'history' | 'queue';
 export class ConversionsListComponent implements OnInit {
   private adminService = inject(AdminService);
   private notify = inject(NotificationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   readonly perms = inject(AdminPermissionService);
 
   readonly tab = signal<ConvTab>('history');
@@ -149,7 +153,23 @@ export class ConversionsListComponent implements OnInit {
   readonly queueLoading = signal(false);
   private queueLoaded = false;
 
-  ngOnInit(): void { this.load(); }
+  /**
+   * Query-string driven so a command-palette deep link lands on the view it
+   * names. Subscribed, not snapshotted: the router reuses this component
+   * between two links to the same page.
+   */
+  ngOnInit(): void {
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((q) => {
+        this.tab.set(q.get('tab') === 'queue' ? 'queue' : 'history');
+        this.statusFilter = q.get('status') ?? '';
+        this.toolFilter = q.get('tool') ?? '';
+        this.page.set(1);
+        this.load();
+        if (this.tab() === 'queue') this.loadQueue();
+      });
+  }
 
   onFilterChange(): void {
     clearTimeout(this.filterDebounce);

@@ -1,19 +1,21 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FileUploadComponent } from '../../shared/components/file-upload/file-upload.component';
+import { ToolShellComponent } from '../../shared/components/tool-shell/tool-shell.component';
+import { ToolResultComponent } from '../../shared/components/tool-result/tool-result.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
+import type { IconName } from '../../shared/data/icon-paths.data';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { ConverterService } from '../../core/services/converter.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { ConversionResult } from '../../core/models/conversion.model';
-import { AdBannerComponent } from '../../shared/components/ad-banner/ad-banner.component';
-import { ToolInfoSectionComponent } from '../../shared/components/tool-info-section/tool-info-section.component';
 
 type ImageAction = 'resize' | 'compress' | 'convert';
 
 @Component({
   selector: 'app-image-editor',
   standalone: true,
-  imports: [FormsModule, FileUploadComponent, ProgressBarComponent, AdBannerComponent, ToolInfoSectionComponent],
+  imports: [FormsModule, FileUploadComponent, ProgressBarComponent, ToolShellComponent, ToolResultComponent, IconComponent],
   templateUrl: './image-editor.component.html',
 })
 export class ImageEditorComponent {
@@ -34,9 +36,9 @@ export class ImageEditorComponent {
   targetFormat = 'jpeg';
 
   readonly actions = [
-    { id: 'resize'   as ImageAction, label: 'Resize',   icon: '↔️' },
-    { id: 'compress' as ImageAction, label: 'Compress', icon: '🗜️' },
-    { id: 'convert'  as ImageAction, label: 'Convert',  icon: '🔄' },
+    { id: 'resize'   as ImageAction, label: 'Resize',   icon: 'maximize' as IconName },
+    { id: 'compress' as ImageAction, label: 'Compress', icon: 'archive'  as IconName },
+    { id: 'convert'  as ImageAction, label: 'Convert',  icon: 'refresh'  as IconName },
   ];
 
   readonly formats = ['jpeg', 'png', 'webp', 'bmp'];

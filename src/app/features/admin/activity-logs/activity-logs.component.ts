@@ -13,8 +13,8 @@ import { ActivityLogEntry } from '../../../core/models/admin.model';
   template: `
     <div class="max-w-7xl mx-auto space-y-5">
       <div>
-        <h1 class="text-2xl font-bold text-content-primary">Activity Logs</h1>
-        <p class="text-sm text-content-muted mt-1">Audit trail of admin actions — this log starts tracking from when it shipped, no historical backfill.</p>
+        <h1 class="heading-1">Activity Logs</h1>
+        <p class="mt-1 text-[0.8125rem] text-content-muted">Audit trail of admin actions — this log starts tracking from when it shipped, no historical backfill.</p>
       </div>
 
       <div class="card-elevated p-4 flex flex-wrap items-center gap-2.5">

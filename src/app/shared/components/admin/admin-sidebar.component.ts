@@ -20,7 +20,7 @@ import { AdminPermissionService } from '../../../core/services/admin-permission.
       "
     >
       <div class="flex items-center gap-2.5 h-16 px-4 shrink-0">
-        <a routerLink="/" class="flex items-center gap-2.5 min-w-0" (click)="closeMobile.emit()">
+        <a routerLink="/" class="flex items-center gap-2.5 min-w-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" (click)="closeMobile.emit()">
           <img src="assets/web-app-manifest-192x192.png" alt="ApnaConverter logo" class="w-8 h-8 object-contain shrink-0" width="32" height="32" />
           <span class="min-w-0">
             <span class="block font-bold text-content-primary truncate tracking-tight leading-tight">
@@ -29,7 +29,7 @@ import { AdminPermissionService } from '../../../core/services/admin-permission.
             <span class="block text-[10px] font-semibold uppercase tracking-widest text-content-muted">Admin</span>
           </span>
         </a>
-        <button type="button" class="ml-auto lg:hidden text-content-muted hover:text-content-primary p-1" (click)="closeMobile.emit()" aria-label="Close navigation">
+        <button type="button" class="ml-auto lg:hidden text-content-muted hover:text-content-primary p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" (click)="closeMobile.emit()" aria-label="Close navigation">
           <app-icon name="close" [size]="18" />
         </button>
       </div>
@@ -39,7 +39,9 @@ import { AdminPermissionService } from '../../../core/services/admin-permission.
           <a
             [routerLink]="'/admin/' + item.route"
             routerLinkActive="dash-nav-item-active"
-            class="dash-nav-item mb-0.5"
+            #rla="routerLinkActive"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+            class="dash-nav-item mb-0.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             (click)="closeMobile.emit()"
           >
             <app-icon [name]="item.icon" [size]="18" class="shrink-0" />
@@ -49,7 +51,7 @@ import { AdminPermissionService } from '../../../core/services/admin-permission.
       </nav>
 
       <div class="p-2.5 border-t border-border shrink-0 space-y-1.5">
-        <a routerLink="/dashboard" class="dash-nav-item" (click)="closeMobile.emit()">
+        <a routerLink="/dashboard" class="dash-nav-item rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" (click)="closeMobile.emit()">
           <app-icon name="arrow-left" [size]="18" class="shrink-0" />
           <span class="truncate">Back to Dashboard</span>
         </a>

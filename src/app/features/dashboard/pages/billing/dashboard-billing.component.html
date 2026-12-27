@@ -1,10 +1,10 @@
 <div class="max-w-7xl space-y-6">
-  <h1 class="text-xl font-bold text-content-primary">Billing</h1>
+  <h1 class="heading-1">Billing</h1>
 
   <div class="grid lg:grid-cols-3 gap-6">
     <!-- Current plan -->
     <section class="lg:col-span-1 card-elevated p-5 sm:p-6">
-      <h2 class="text-sm font-semibold text-content-primary mb-4">Current plan</h2>
+      <h2 class="heading-3 mb-4">Current plan</h2>
       <div class="flex items-center justify-between">
         <span class="text-sm text-content-secondary">Plan</span>
         <app-badge [variant]="auth.isPro() ? 'pro' : 'neutral'">{{ auth.currentPlan() | titlecase }}</app-badge>
@@ -23,7 +23,7 @@
       }
 
       @if (!auth.isPro()) {
-        <a routerLink="/resume-builder/pricing" class="btn-primary w-full mt-4">
+        <a routerLink="/pricing" class="btn-primary w-full mt-4">
           <app-icon name="zap" [size]="15" /> Upgrade to Pro
         </a>
       } @else if (!auth.user()?.subscription?.cancelAtPeriodEnd && auth.currentPlan() !== 'lifetime') {
@@ -35,7 +35,7 @@
 
     <!-- Payment history -->
     <section class="lg:col-span-2 card-elevated p-5 sm:p-6">
-      <h2 class="text-sm font-semibold text-content-primary mb-4">Payment history</h2>
+      <h2 class="heading-3 mb-4">Payment history</h2>
 
       @if (paymentsLoading()) {
         <div class="space-y-3">

@@ -11,7 +11,6 @@ import { DASHBOARD_QUICK_ACTIONS } from '../../../../shared/data/dashboard-nav.d
 import { formatBytes, formatRelativeTime } from '../../../../shared/utils/format.util';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
-import { StatTileComponent } from '../../../../shared/components/stat-tile/stat-tile.component';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 
@@ -36,7 +35,6 @@ interface HistoryResponse {
     TitleCasePipe,
     BadgeComponent,
     IconComponent,
-    StatTileComponent,
     EmptyStateComponent,
     SkeletonComponent,
   ],
@@ -52,6 +50,22 @@ export class DashboardHomeComponent implements OnInit {
   private readonly api = inject(ApiService);
 
   readonly quickActions = DASHBOARD_QUICK_ACTIONS;
+
+  /**
+   * The four usage figures, as data rather than four hand-written template
+   * tiles. Keeping them in one array is what lets the strip render as a
+   * single hairline-split grid; it also means a new figure is one entry
+   * here instead of another copy of the markup.
+   */
+  readonly usageStats = computed(() => {
+    const u = this.auth.user()?.usage;
+    return [
+      { label: 'Conversions today', icon: 'refresh'     as const, value: (u?.conversionsToday ?? 0).toString() },
+      { label: 'Total conversions', icon: 'bar-chart-2' as const, value: (u?.totalConversions ?? 0).toString() },
+      { label: 'AI requests today', icon: 'sparkles'    as const, value: (u?.aiRequestsToday ?? 0).toString() },
+      { label: 'Storage used',      icon: 'database'    as const, value: formatBytes(u?.totalStorageUsed) },
+    ];
+  });
   readonly formatBytes = formatBytes;
   readonly formatRelativeTime = formatRelativeTime;
 

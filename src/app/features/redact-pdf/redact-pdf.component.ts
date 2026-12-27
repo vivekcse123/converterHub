@@ -1,97 +1,111 @@
-import { Component, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ConverterToolComponent, ConvertFn } from '../../shared/components/converter-tool/converter-tool.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ConverterService } from '../../core/services/converter.service';
-import { NotificationService } from '../../core/services/notification.service';
-import { ConversionResult } from '../../core/models/conversion.model';
-import { AdBannerComponent } from '../../shared/components/ad-banner/ad-banner.component';
-import { ToolInfoSectionComponent } from '../../shared/components/tool-info-section/tool-info-section.component';
+
+interface RedactRegion { page: number; x: number; y: number; width: number; height: number; }
+
+const newRegion = (): RedactRegion => ({ page: 1, x: 50, y: 50, width: 200, height: 30 });
 
 @Component({
   selector: 'app-redact-pdf',
   standalone: true,
-  imports: [FormsModule, AdBannerComponent, ToolInfoSectionComponent],
+  imports: [FormsModule, ConverterToolComponent, IconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="max-w-2xl mx-auto px-4 py-10">
-      <h1 class="text-2xl font-bold text-slate-800 dark:text-white mb-1">Redact PDF</h1>
-      <p class="text-slate-500 text-sm mb-6">Permanently black-out regions on specified pages.</p>
+    <app-converter-tool
+      toolId="redact-pdf"
+      accept="application/pdf,.pdf"
+      width="4xl"
+      uploadLabel="Drop your PDF here or click to browse"
+      uploadSublabel="Redacted areas are permanently removed, not just hidden"
+      actionLabel="Redact PDF"
+      downloadLabel="Download redacted PDF"
+      [canRun]="regions().length > 0"
+      blockedReason="Add at least one region to redact"
+      privacyNote="Redaction is applied server-side; the uploaded file is deleted within 2 hours."
+      [convert]="convert">
 
-      <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 space-y-4">
-        <div (click)="fileInput.click()" (dragover)="$event.preventDefault()" (drop)="onDrop($event)"
-             class="border-2 border-dashed border-slate-200 dark:border-slate-600 rounded-xl p-8 text-center cursor-pointer hover:border-indigo-400 transition-colors">
-          <div class="text-3xl mb-2">🖊️</div>
-          <p class="text-slate-500 text-sm">{{ file() ? file()!.name : 'Drop PDF here or click to browse' }}</p>
-          <input #fileInput type="file" accept=".pdf" class="hidden" (change)="onFileChange($event)" />
-        </div>
-
-        <!-- Regions -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="text-xs text-slate-500">Redaction Regions</label>
-            <button (click)="addRegion()" class="text-xs text-indigo-500 hover:text-indigo-700">+ Add Region</button>
+      <div toolOptions>
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="label mb-0.5">Redaction areas</p>
+            <p class="text-xs text-content-muted">
+              Measured in points from the bottom-left of the page (72 pt = 1 inch).
+            </p>
           </div>
-          @for (r of regions; track $index) {
-          <div class="grid grid-cols-6 gap-2 mb-2 items-center">
-            <input type="number" [(ngModel)]="r.page" placeholder="Page" min="1"
-                   class="col-span-1 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-xs" />
-            <input type="number" [(ngModel)]="r.x" placeholder="X"
-                   class="col-span-1 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-xs" />
-            <input type="number" [(ngModel)]="r.y" placeholder="Y"
-                   class="col-span-1 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-xs" />
-            <input type="number" [(ngModel)]="r.width" placeholder="W"
-                   class="col-span-1 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-xs" />
-            <input type="number" [(ngModel)]="r.height" placeholder="H"
-                   class="col-span-1 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-white text-xs" />
-            <button (click)="removeRegion($index)" class="text-xs text-red-400 hover:text-red-600">✕</button>
-          </div>
+          <button type="button" (click)="addRegion()" class="btn-secondary btn-sm shrink-0">
+            <app-icon name="plus" [size]="15" />
+            Add area
+          </button>
+        </div>
+
+        <div class="mt-3 space-y-2.5">
+          @for (r of regions(); track $index) {
+            <div class="rounded-xl border border-border-strong bg-slate-50 dark:bg-slate-800/60 p-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-content-secondary">Area {{ $index + 1 }}</span>
+                @if (regions().length > 1) {
+                  <button type="button" (click)="removeRegion($index)"
+                          [attr.aria-label]="'Remove area ' + ($index + 1)"
+                          class="rounded-lg p-1 text-content-muted hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/30 transition-colors">
+                    <app-icon name="trash-2" [size]="15" />
+                  </button>
+                }
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <label class="block">
+                  <span class="block text-[11px] font-medium text-content-muted mb-1">Page</span>
+                  <input type="number" min="1" class="input !py-1.5 text-sm"
+                         [ngModel]="r.page" (ngModelChange)="patch($index, 'page', $event)" />
+                </label>
+                <label class="block">
+                  <span class="block text-[11px] font-medium text-content-muted mb-1">X</span>
+                  <input type="number" min="0" class="input !py-1.5 text-sm"
+                         [ngModel]="r.x" (ngModelChange)="patch($index, 'x', $event)" />
+                </label>
+                <label class="block">
+                  <span class="block text-[11px] font-medium text-content-muted mb-1">Y</span>
+                  <input type="number" min="0" class="input !py-1.5 text-sm"
+                         [ngModel]="r.y" (ngModelChange)="patch($index, 'y', $event)" />
+                </label>
+                <label class="block">
+                  <span class="block text-[11px] font-medium text-content-muted mb-1">Width</span>
+                  <input type="number" min="1" class="input !py-1.5 text-sm"
+                         [ngModel]="r.width" (ngModelChange)="patch($index, 'width', $event)" />
+                </label>
+                <label class="block">
+                  <span class="block text-[11px] font-medium text-content-muted mb-1">Height</span>
+                  <input type="number" min="1" class="input !py-1.5 text-sm"
+                         [ngModel]="r.height" (ngModelChange)="patch($index, 'height', $event)" />
+                </label>
+              </div>
+            </div>
           }
-          @if (!regions.length) {
-          <p class="text-xs text-slate-400">Add at least one region to redact.</p>
-          }
         </div>
-
-        @if (converter.isConverting()) {
-        <div>
-          <div class="flex justify-between text-xs text-slate-500 mb-1"><span>Redacting...</span><span>{{ converter.uploadProgress() }}%</span></div>
-          <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2"><div class="bg-indigo-500 h-2 rounded-full transition-all" [style.width.%]="converter.uploadProgress()"></div></div>
-        </div>
-        }
-
-        <button (click)="convert()" [disabled]="!file() || !regions.length || converter.isConverting()"
-                class="w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-          Redact PDF
-        </button>
-
-        @if (result()) {
-        <div class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl text-center">
-          <p class="text-emerald-700 dark:text-emerald-400 text-sm font-medium mb-2">Redacted!</p>
-          <button type="button" (click)="converter.downloadResult(result()!)" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm hover:bg-emerald-700">⬇ Download</button>
-        </div>
-        }
       </div>
-      <app-ad-banner slot="horizontal" class="mt-6" />
-    </div>
-    <app-tool-info-section toolId="redact-pdf" />
+    </app-converter-tool>
   `,
 })
 export class RedactPdfComponent {
-  readonly file   = signal<File | null>(null);
-  readonly result = signal<ConversionResult | null>(null);
-  regions: { page: number; x: number; y: number; width: number; height: number }[] = [{ page: 1, x: 50, y: 50, width: 200, height: 30 }];
+  private readonly converter = inject(ConverterService);
 
-  constructor(public converter: ConverterService, private notify: NotificationService) {}
+  readonly regions = signal<RedactRegion[]>([newRegion()]);
 
-  onFileChange(e: Event): void { const f = (e.target as HTMLInputElement).files?.[0]; if (f) this.file.set(f); }
-  onDrop(e: DragEvent): void { e.preventDefault(); const f = e.dataTransfer?.files?.[0]; if (f) this.file.set(f); }
-  addRegion(): void { this.regions.push({ page: 1, x: 50, y: 50, width: 200, height: 30 }); }
-  removeRegion(i: number): void { this.regions.splice(i, 1); }
-
-  convert(): void {
-    if (!this.file() || !this.regions.length) return;
-    this.result.set(null);
-    const opts = { regions: JSON.stringify(this.regions) };
-    this.converter.redactPdf(this.file()!, opts).subscribe({
-      next: (r) => this.result.set(r),
-      error: (err) => this.notify.error(err?.error?.message || 'Redaction failed'),
-    });
+  addRegion(): void {
+    this.regions.update(rs => [...rs, newRegion()]);
   }
+
+  removeRegion(i: number): void {
+    this.regions.update(rs => rs.filter((_, idx) => idx !== i));
+  }
+
+  patch(i: number, key: keyof RedactRegion, value: unknown): void {
+    const n = Number(value);
+    this.regions.update(rs => rs.map((r, idx) => (idx === i ? { ...r, [key]: Number.isFinite(n) ? n : r[key] } : r)));
+  }
+
+  readonly convert: ConvertFn = files =>
+    this.converter.redactPdf(files[0], { regions: JSON.stringify(this.regions()) });
 }

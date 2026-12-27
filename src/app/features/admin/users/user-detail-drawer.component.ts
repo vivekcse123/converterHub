@@ -18,16 +18,17 @@ type Tab = 'account' | 'subscription' | 'usage' | 'sessions' | 'billing';
   imports: [FormsModule, DatePipe, TitleCasePipe, IconComponent, BadgeComponent, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="fixed inset-0 z-50 flex justify-end">
-      <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" (click)="close.emit()"></div>
+    <div class="fixed inset-0 z-[60] flex justify-end">
+      <div class="absolute inset-0 bg-navy-950/50 backdrop-blur-[2px] animate-fade-in" (click)="close.emit()"></div>
 
-      <div class="relative w-full max-w-lg h-full bg-white dark:bg-slate-900 shadow-2xl overflow-y-auto">
+      <div class="relative flex h-full w-full max-w-lg flex-col overflow-hidden border-l border-border
+                  bg-elevated shadow-popover">
         @if (createMode()) {
-          <div class="p-5 border-b border-border flex items-center justify-between">
-            <h2 class="text-base font-bold text-content-primary">New user</h2>
-            <button type="button" class="text-content-muted hover:text-content-primary" (click)="close.emit()"><app-icon name="close" [size]="18" /></button>
+          <div class="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
+            <h2 class="heading-3">New user</h2>
+            <button type="button" class="btn-icon-sm btn-ghost shrink-0" aria-label="Close" (click)="close.emit()"><app-icon name="close" [size]="18" /></button>
           </div>
-          <form class="p-5 space-y-4" (ngSubmit)="submitCreate()">
+          <form class="flex-1 space-y-4 overflow-y-auto p-5" (ngSubmit)="submitCreate()">
             <div><label class="label">Name</label><input class="input" [(ngModel)]="createForm.name" name="name" required></div>
             <div><label class="label">Email</label><input class="input" type="email" [(ngModel)]="createForm.email" name="email" required></div>
             <div><label class="label">Password</label><input class="input" type="password" [(ngModel)]="createForm.password" name="password" required minlength="8"></div>
@@ -47,32 +48,34 @@ type Tab = 'account' | 'subscription' | 'usage' | 'sessions' | 'billing';
             <button type="submit" class="btn-primary w-full" [disabled]="busy()">{{ busy() ? 'Creating…' : 'Create user' }}</button>
           </form>
         } @else if (loading()) {
-          <div class="p-8 flex justify-center"><div class="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin"></div></div>
+          <div class="flex flex-1 items-center justify-center p-8"><div class="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin"></div></div>
         } @else {
           @if (user(); as u) {
-          <div class="p-5 border-b border-border flex items-start gap-3">
+          <div class="flex shrink-0 items-start gap-3 border-b border-border px-5 py-4">
             <app-avatar [name]="u.name" size="lg" />
             <div class="min-w-0 flex-1">
-              <p class="font-bold text-content-primary truncate">{{ u.name }}</p>
-              <p class="text-sm text-content-muted truncate">{{ u.email }}</p>
+              <p class="truncate text-[0.9375rem] font-semibold text-content-primary">{{ u.name }}</p>
+              <p class="truncate text-[0.8125rem] text-content-muted">{{ u.email }}</p>
               <div class="flex items-center gap-1.5 mt-1.5">
                 <app-badge [variant]="u.role === 'user' ? 'neutral' : 'danger'" size="sm">{{ u.role | titlecase }}</app-badge>
                 @if (u.isBanned) { <app-badge variant="danger" size="sm">Banned</app-badge> }
                 @if (u.isSuspended) { <app-badge variant="warning" size="sm">Suspended</app-badge> }
               </div>
             </div>
-            <button type="button" class="text-content-muted hover:text-content-primary" (click)="close.emit()"><app-icon name="close" [size]="18" /></button>
+            <button type="button" class="btn-icon-sm btn-ghost shrink-0" aria-label="Close" (click)="close.emit()"><app-icon name="close" [size]="18" /></button>
           </div>
 
-          <div class="flex border-b border-border px-2 overflow-x-auto">
+          <div class="flex shrink-0 overflow-x-auto border-b border-border px-2">
             @for (t of tabs; track t) {
-              <button type="button" class="px-3 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors"
+              <button type="button" class="whitespace-nowrap border-b-2 px-3 py-2.5 text-[0.8125rem] font-medium transition-colors"
                 [class]="tab() === t ? 'border-primary-600 text-primary-600 dark:text-primary-400' : 'border-transparent text-content-muted hover:text-content-primary'"
                 (click)="tab.set(t)">{{ t | titlecase }}</button>
             }
           </div>
 
-          <div class="p-5">
+          <!-- Only this region scrolls, so the identity header and the tab
+               strip stay reachable in a long drawer. -->
+          <div class="min-h-0 flex-1 overflow-y-auto p-5">
             @switch (tab()) {
               @case ('account') {
                 <div class="space-y-4">

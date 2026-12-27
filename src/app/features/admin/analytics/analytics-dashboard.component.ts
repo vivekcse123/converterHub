@@ -21,7 +21,7 @@ const PLAN_LABEL: Record<string, string> = { free: 'Free', monthly: 'Monthly', y
   template: `
     <div class="max-w-7xl mx-auto space-y-6">
       <div class="flex items-center justify-between flex-wrap gap-3">
-        <h1 class="text-2xl font-bold text-content-primary">Analytics &amp; Revenue</h1>
+        <h1 class="heading-1">Analytics &amp; Revenue</h1>
         <select class="input w-auto" [(ngModel)]="days" (ngModelChange)="load()">
           <option [value]="7">Last 7 days</option>
           <option [value]="30">Last 30 days</option>
@@ -62,23 +62,23 @@ const PLAN_LABEL: Record<string, string> = { free: 'Free', monthly: 'Monthly', y
         </div>
       </div>
 
-      <div class="card-elevated overflow-hidden">
+      <div class="card-bordered overflow-hidden">
         <div class="px-5 py-3.5 border-b border-border flex items-center justify-between">
-          <h2 class="text-sm font-bold text-content-primary">Trending tools</h2>
+          <h2 class="heading-3">Trending tools</h2>
         </div>
         @if (trending().length === 0) {
           <p class="p-6 text-center text-content-muted text-sm">No trending data for this range yet.</p>
         } @else {
-          <table class="w-full text-sm">
-            <thead class="bg-elevated border-b border-border">
-              <tr class="text-left text-xs font-semibold uppercase tracking-wide text-content-muted">
+          <table class="data-table">
+            <thead>
+              <tr>
                 <th class="px-5 py-2.5">Tool</th>
                 <th class="px-5 py-2.5">Uses</th>
                 <th class="px-5 py-2.5">Failed</th>
                 <th class="px-5 py-2.5">Avg time</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-border">
+            <tbody>
               @for (t of toolStats(); track t._id) {
                 <tr>
                   <td class="px-5 py-2.5 font-medium text-content-primary">{{ t._id }}</td>

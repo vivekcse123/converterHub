@@ -1,19 +1,21 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FileUploadComponent } from '../../shared/components/file-upload/file-upload.component';
+import { ToolShellComponent } from '../../shared/components/tool-shell/tool-shell.component';
+import { ToolResultComponent } from '../../shared/components/tool-result/tool-result.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
+import type { IconName } from '../../shared/data/icon-paths.data';
 import { ProgressBarComponent } from '../../shared/components/progress-bar/progress-bar.component';
 import { ConverterService } from '../../core/services/converter.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { ConversionResult } from '../../core/models/conversion.model';
-import { AdBannerComponent } from '../../shared/components/ad-banner/ad-banner.component';
-import { ToolInfoSectionComponent } from '../../shared/components/tool-info-section/tool-info-section.component';
 
 type PdfAction = 'merge' | 'split' | 'compress';
 
 @Component({
   selector: 'app-pdf-editor',
   standalone: true,
-  imports: [FormsModule, FileUploadComponent, ProgressBarComponent, AdBannerComponent, ToolInfoSectionComponent],
+  imports: [FormsModule, FileUploadComponent, ProgressBarComponent, ToolShellComponent, ToolResultComponent, IconComponent],
   templateUrl: './pdf-editor.component.html',
 })
 export class PdfEditorComponent {
@@ -21,11 +23,20 @@ export class PdfEditorComponent {
   readonly files   = signal<File[]>([]);
   readonly result  = signal<ConversionResult | null>(null);
 
-  readonly actions: { id: PdfAction; label: string; icon: string; desc: string }[] = [
-    { id: 'merge',    label: 'Merge PDFs',    icon: '🔗', desc: 'Combine multiple PDFs into one.' },
-    { id: 'split',    label: 'Split PDF',     icon: '✂️', desc: 'Split into individual pages.' },
-    { id: 'compress', label: 'Compress PDF',  icon: '🗜️', desc: 'Reduce the file size.' },
+  readonly actions: { id: PdfAction; label: string; icon: IconName; desc: string }[] = [
+    { id: 'merge',    label: 'Merge PDFs',   icon: 'layers',   desc: 'Combine several PDFs into one file.' },
+    { id: 'split',    label: 'Split PDF',    icon: 'scissors', desc: 'Separate every page into its own file.' },
+    { id: 'compress', label: 'Compress PDF', icon: 'archive',  desc: 'Reduce the file size for sharing.' },
   ];
+
+  /** Merge needs at least two documents; the others need exactly one. */
+  readonly canRun = computed(() => this.action() === 'merge' ? this.files().length >= 2 : this.files().length >= 1);
+
+  readonly actionLabel = computed(() => ({
+    merge: 'Merge PDFs', split: 'Split PDF', compress: 'Compress PDF',
+  }[this.action()]));
+
+  readonly downloadLabel = computed(() => this.action() === 'split' ? 'Download ZIP' : 'Download PDF');
 
   constructor(public converter: ConverterService, private notify: NotificationService) {}
 

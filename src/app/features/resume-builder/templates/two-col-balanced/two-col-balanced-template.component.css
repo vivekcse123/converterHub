@@ -7,14 +7,13 @@
   text-align: center;
 }
 .tcb-name { font-size: 21pt; font-weight: 700; letter-spacing: 0.02em; }
-.tcb-title { font-size: 10.5pt; opacity: 0.85; margin-top: 2px; }
-.tcb-contacts { font-size: 8.5pt; opacity: 0.8; margin-top: 3mm; }
-.tcb-sep { opacity: 0.4; }
+.tcb-title { font-size: 10.5pt; color: rgba(255,255,255,0.85); margin-top: 2px; }
+.tcb-contacts { font-size: 8.5pt; color: rgba(255,255,255,0.8); margin-top: 3mm; }
+.tcb-sep { color: rgba(255,255,255,0.4); }
 
 /* True 50/50 columns */
-.tcb-body { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(297mm - 40mm); }
+.tcb-body { display: grid; grid-template-columns: 1fr 1fr; }
 .tcb-col { padding: 7mm 8mm; }
-.tcb-col-right { border-left: 1px solid #e2e8f0; background: #fafafa; }
 
 .tcb-section { margin-bottom: 5mm; }
 
@@ -37,3 +36,16 @@
 .tcb-text { font-size: 9.5pt; line-height: 1.4; }
 .tcb-bullets { list-style: disc; padding-left: 14px; margin-top: 2px; }
 .tcb-bullets li { font-size: 9.5pt; line-height: 1.35; margin-bottom: 1px; }
+
+/* Full-height sidebar panel. The fill is painted on the page root, not on the
+   sidebar element: a background on the sidebar stops where its content ends,
+   leaving a half-coloured panel on short resumes and on the last page of long
+   ones. The root fragments across pages, so Chromium repeats this strip on
+   every exported page. The divider is the first pixel of the strip, so it can
+   never drift out of alignment with the column edge. */
+.tcb-tpl {
+  background-image: linear-gradient(to right, #e2e8f0 0 1px, #fafafa 1px 100%);
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: 50% 100%;
+}

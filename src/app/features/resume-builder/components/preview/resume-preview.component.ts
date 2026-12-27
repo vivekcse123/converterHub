@@ -4,7 +4,9 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
+  EventEmitter,
   OnDestroy,
+  Output,
   PLATFORM_ID,
   ViewChild,
   computed,
@@ -46,6 +48,20 @@ export const PAGE_SIZE_MM: Record<DesignSettings['paperSize'], { width: number; 
 };
 
 /**
+ * Fallback top/bottom page margin, in mm, for a template that reserves no
+ * vertical padding of its own on `.resume-page` (a full-bleed header design).
+ * Templates that do declare padding get exactly that, measured live — see
+ * `recalculatePages()`.
+ *
+ * The preview is one continuously-flowing box, so it cannot *show* the margin
+ * that reappears at the top of each exported page — but `recalculatePages()`
+ * has to account for it or the break guides drift further out of place with
+ * every page. Must match `DEFAULT_V_MARGIN_MM` in the backend's `renderHtml`
+ * (`resume.controller.js`), which is the half of this that actually prints.
+ */
+export const EXPORT_PAGE_MARGIN_MM = 14;
+
+/**
  * Computes the inline CSS string that sets all template design tokens
  * (`--r-accent`, `--r-font`, `--r-size`, `--r-spacing`, `--r-page-width`,
  * `--r-page-height`, etc.) from a partial design object.  Exported so
@@ -77,6 +93,15 @@ export function computeDesignVarsCss(design?: Partial<DesignSettings>): string {
   ].join(';');
 }
 
+/** One page-break guide segment, spanning the column flow it belongs to. */
+export interface PageBreakGuide {
+  top: number;
+  left: number;
+  width: number;
+  /** Only the leftmost segment of a given break carries the text label. */
+  label: boolean;
+}
+
 @Component({
   selector: 'app-resume-preview',
   standalone: true,
@@ -87,8 +112,20 @@ export function computeDesignVarsCss(design?: Partial<DesignSettings>): string {
 })
 export class ResumePreviewComponent implements AfterViewInit, OnDestroy {
   readonly resume = input.required<ResumeData>();
-  /** When true, shows zoom controls + page count + page-break guides. Set to false for compact thumbnails. */
+  /** When true, shows the zoom toolbar + page count. Set to false for compact thumbnails. */
   readonly showControls = input(true);
+  /** Page-break guides, independent of the zoom toolbar: the desktop builder supplies its
+   *  own toolbar chrome but still needs to show users where the exported PDF will cut.
+   *  Defaults to following `showControls`. */
+  readonly showPageGuides = input<boolean | null>(null);
+  readonly pageGuidesVisible = computed(() => this.showPageGuides() ?? this.showControls());
+  /** Page count of the last exported PDF, when it was produced from exactly the
+   *  resume currently being edited. Null means we only have an estimate, and the
+   *  label says so — the editor cannot know where Chromium will break pages. */
+  readonly confirmedPageCount = input<number | null>(null);
+  /** Emits the estimated page count so a parent that hides the controls can
+   *  still show it (labelled as an estimate). */
+  @Output() readonly pageCountChange = new EventEmitter<number>();
 
   @ViewChild('pageHost') pageHost?: ElementRef<HTMLElement>;
   @ViewChild('scrollHost') scrollHost?: ElementRef<HTMLElement>;
@@ -107,8 +144,8 @@ export class ResumePreviewComponent implements AfterViewInit, OnDestroy {
   readonly zoom = signal(1);
   /** When true, zoom auto-adjusts to fit the available width (no horizontal scrolling). */
   readonly autoFit = signal(true);
-  readonly pageBreaks = signal<number[]>([]);
-  readonly pageCount = computed(() => this.pageBreaks().length + 1);
+  readonly pageBreaks = signal<PageBreakGuide[]>([]);
+  readonly pageCount = signal(1);
 
   readonly templateComponent = computed(() => getTemplateMeta(this.resume().templateId).component);
   readonly templateInputs = computed(() => ({ resume: this.resume() }));
@@ -169,7 +206,7 @@ export class ResumePreviewComponent implements AfterViewInit, OnDestroy {
    *  Unlike `getBoundingClientRect()`, this is unaffected by the CSS `transform:
    *  scale(zoom)` applied to an ancestor of `pageHost` for on-screen zooming —
    *  `offsetTop` is a pure layout value, so no un-scaling is needed to match it
-   *  against `pageHeightPx` below (also computed from unscaled layout values). */
+   *  against the page-height values below (also computed from unscaled layout). */
   private static offsetTopWithin(node: HTMLElement, ancestor: HTMLElement): number {
     let top = 0;
     let current: HTMLElement | null = node;
@@ -180,13 +217,51 @@ export class ResumePreviewComponent implements AfterViewInit, OnDestroy {
     return current === ancestor ? top : node.offsetTop;
   }
 
+  /** Horizontal counterpart of `offsetTopWithin`. */
+  private static offsetLeftWithin(node: HTMLElement, ancestor: HTMLElement): number {
+    let left = 0;
+    let current: HTMLElement | null = node;
+    while (current && current !== ancestor) {
+      left += current.offsetLeft;
+      current = current.offsetParent as HTMLElement | null;
+    }
+    return current === ancestor ? left : node.offsetLeft;
+  }
+
   private recalculatePages(): void {
     const el = this.pageHost?.nativeElement;
     if (!el || !el.offsetWidth) return;
     const page = PAGE_SIZE_MM[this.resume().design?.paperSize ?? 'a4'] ?? PAGE_SIZE_MM.a4;
     const pxPerMm = el.offsetWidth / page.width;
-    const pageHeightPx = page.height * pxPerMm;
     const contentHeightPx = el.scrollHeight;
+    const hostWidth = el.offsetWidth;
+
+    // How much of each exported page the content actually gets. The export
+    // zeroes `.resume-page`'s padding and hands the margin to Chromium's print
+    // engine instead, so every physical page loses 2 x EXPORT_PAGE_MARGIN_MM —
+    // measuring against the full 297mm sheet (as this used to) overestimated
+    // each page by 28mm and put the guides progressively too low.
+    //
+    // "Self-margined" templates (full-bleed header, two-column sidebar) supply
+    // their own margin via inner padding and so get no left/right page margin
+    // and no top margin on page 1 — detected here exactly the way the export
+    // detects it, from `.resume-page`'s own computed padding, so the two can't
+    // disagree. See `selfMargined` in `resume-pdf.service.ts`.
+    const resumePageEl = el.querySelector<HTMLElement>('.resume-page') ?? el;
+    const pageStyle = getComputedStyle(resumePageEl);
+    const padTopPx = parseFloat(pageStyle.paddingTop) || 0;
+    const padBottomPx = parseFloat(pageStyle.paddingBottom) || 0;
+    // Mirrors MIN_SELF_MARGIN_MM / DEFAULT_V_MARGIN_MM in the backend's
+    // `renderHtml`: a template that reserves no padding of its own on an axis
+    // is "self-margined" there and gets the default margin on pages 2+ only.
+    const selfMarginThresholdPx = 2 * pxPerMm;
+    const defaultVMarginPx = EXPORT_PAGE_MARGIN_MM * pxPerMm;
+    const topIsSelfMargined = padTopPx < selfMarginThresholdPx;
+    const marginTopPx    = topIsSelfMargined ? defaultVMarginPx : padTopPx;
+    const marginBottomPx = padBottomPx < selfMarginThresholdPx ? defaultVMarginPx : padBottomPx;
+    const firstPageUsablePx = page.height * pxPerMm
+      - (topIsSelfMargined ? 0 : marginTopPx) - marginBottomPx;
+    const otherPageUsablePx = page.height * pxPerMm - marginTopPx - marginBottomPx;
 
     // Break-atomic units mirroring `break-inside: avoid` in print.css
     // (`.resume-section` / `.resume-entry`). Only innermost matches are kept,
@@ -194,32 +269,100 @@ export class ResumePreviewComponent implements AfterViewInit, OnDestroy {
     // accurate fit) — a section with no entries (e.g. a plain summary block)
     // is used as-is since it has no nested match.
     const allAtoms = Array.from(el.querySelectorAll<HTMLElement>('.resume-section, .resume-entry'));
-    const atoms = allAtoms.filter(node => !node.querySelector('.resume-section, .resume-entry'));
+    const atoms = allAtoms
+      .filter(node => !node.querySelector('.resume-section, .resume-entry'))
+      .map(node => ({
+        top: ResumePreviewComponent.offsetTopWithin(node, el),
+        left: ResumePreviewComponent.offsetLeftWithin(node, el),
+        width: node.offsetWidth,
+        height: node.offsetHeight,
+      }))
+      .sort((a, b) => a.top - b.top);
 
-    const breaks: number[] = [];
-    if (atoms.length) {
-      // Real pagination packs atoms onto the current page until one doesn't
-      // fit, then moves that whole atom — never splitting it — to a new
-      // page. Mirroring that here means the guide line lands where
-      // Puppeteer's page.pdf() will actually cut, instead of at a naive
-      // height multiple that can fall in the middle of a section.
-      let pageStart = 0;
-      for (const atom of atoms) {
-        const top    = ResumePreviewComponent.offsetTopWithin(atom, el);
-        const bottom = top + atom.offsetHeight;
-        if (bottom - pageStart > pageHeightPx && top > pageStart) {
-          breaks.push(top);
-          pageStart = top;
-        }
+    if (!atoms.length) {
+      // Template doesn't use the shared break-atom classes — fall back to a
+      // naive height-multiple estimate rather than showing no guides at all.
+      const guides: PageBreakGuide[] = [];
+      for (let y = padTopPx + firstPageUsablePx; y < contentHeightPx - 1; y += otherPageUsablePx) {
+        guides.push({ top: y, left: 0, width: hostWidth, label: true });
       }
-    } else {
-      // Template doesn't use the shared break-atom classes — fall back to
-      // the previous naive height-multiple estimate rather than showing no
-      // guide lines at all.
-      for (let y = pageHeightPx; y < contentHeightPx - 1; y += pageHeightPx) {
-        breaks.push(y);
+      this.pageBreaks.set(guides);
+      this.setPageCount(guides.length + 1);
+      return;
+    }
+
+    // Two-column templates lay their sections out side by side, so walking
+    // atoms in a single sequence adds both columns' heights together and
+    // invents pages the export never produces. Group atoms into column flows
+    // by horizontal overlap and paginate each flow on its own, the way
+    // Chromium fragments each column independently.
+    type Flow = { left: number; right: number; atoms: typeof atoms };
+    const narrow = atoms.filter(a => a.width < hostWidth * 0.8);
+    const flows: Flow[] = [];
+    for (const atom of narrow) {
+      const right = atom.left + atom.width;
+      const hit = flows.find(f => {
+        const overlap = Math.min(f.right, right) - Math.max(f.left, atom.left);
+        return overlap >= Math.min(f.right - f.left, atom.width) * 0.5;
+      });
+      if (hit) {
+        hit.left = Math.min(hit.left, atom.left);
+        hit.right = Math.max(hit.right, right);
+        hit.atoms.push(atom);
+      } else {
+        flows.push({ left: atom.left, right, atoms: [atom] });
       }
     }
-    this.pageBreaks.set(breaks);
+    if (!flows.length) flows.push({ left: 0, right: hostWidth, atoms: [] });
+
+    // A full-width atom occupies every column at its vertical position, so it
+    // takes part in each flow's packing.
+    for (const atom of atoms) {
+      if (atom.width < hostWidth * 0.8) continue;
+      for (const f of flows) f.atoms.push(atom);
+    }
+
+    // Pack each flow: fill the page until an atom doesn't fit, then move that
+    // whole atom to the next page — never splitting it, matching
+    // `break-inside: avoid`.
+    const perFlow = flows.map(f => {
+      const tops: number[] = [];
+      // The content flow starts below `.resume-page`'s own top padding, and
+      // page 1 may be taller than the rest (see firstPageUsablePx above).
+      let pageStart = padTopPx;
+      let usable = firstPageUsablePx;
+      for (const atom of [...f.atoms].sort((a, b) => a.top - b.top)) {
+        if (atom.top + atom.height - pageStart > usable && atom.top > pageStart) {
+          tops.push(atom.top);
+          pageStart = atom.top;
+          usable = otherPageUsablePx;
+        }
+      }
+      return { flow: f, tops };
+    });
+
+    const guides: PageBreakGuide[] = [];
+    const maxBreaks = Math.max(...perFlow.map(p => p.tops.length));
+    for (let i = 0; i < maxBreaks; i++) {
+      const atThisBreak = perFlow.filter(p => p.tops[i] !== undefined);
+      const leftmost = Math.min(...atThisBreak.map(p => p.flow.left));
+      for (const p of atThisBreak) {
+        guides.push({
+          top: p.tops[i],
+          left: p.flow.left,
+          width: p.flow.right - p.flow.left,
+          label: p.flow.left === leftmost,
+        });
+      }
+    }
+
+    this.pageBreaks.set(guides);
+    this.setPageCount(maxBreaks + 1);
+  }
+
+  private setPageCount(n: number): void {
+    if (this.pageCount() === n) return;
+    this.pageCount.set(n);
+    this.pageCountChange.emit(n);
   }
 }

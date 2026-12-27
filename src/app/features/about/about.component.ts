@@ -1,20 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
+import type { IconName } from '../../shared/data/icon-paths.data';
 
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, PageHeaderComponent, IconComponent],
   template: `
-    <div class="bg-gradient-to-br from-primary-600 via-primary-700 to-indigo-800 text-white py-20">
-      <div class="container-app text-center max-w-2xl mx-auto">
-        <div class="w-20 h-20 bg-white/10 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-6">🔄</div>
-        <h1 class="text-3xl md:text-5xl font-extrabold mb-4">About ApnaConverter</h1>
-        <p class="text-primary-100 text-lg leading-relaxed">
-          Free, fast, and private file conversion tools - built for everyone.
-        </p>
-      </div>
-    </div>
+    <app-page-header heading="About ApnaConverter" subheading="Free, fast and private file conversion and career tools — built for everyone." />
 
     <div class="container-app max-w-3xl py-16 space-y-14 text-slate-700 dark:text-slate-300">
 
@@ -44,7 +39,9 @@ import { RouterLink } from '@angular/router';
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           @for (feature of features; track $index) {
           <div class="flex items-start gap-4 p-5 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700">
-            <div class="text-2xl shrink-0">{{ feature.icon }}</div>
+            <div class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center bg-primary-50 text-primary-600 dark:bg-primary-950/50 dark:text-primary-400">
+              <app-icon [name]="feature.icon" [size]="20" />
+            </div>
             <div>
               <h3 class="font-semibold text-slate-800 dark:text-white mb-1">{{ feature.title }}</h3>
               <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{{ feature.desc }}</p>
@@ -113,7 +110,7 @@ import { RouterLink } from '@angular/router';
       <section class="text-center pt-4">
         <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">Start Converting</h2>
         <p class="text-slate-500 dark:text-slate-400 mb-8">
-          Browse all 37+ tools - no sign-up, no watermarks, completely free.
+          Browse all 38 tools - no sign-up, no watermarks, completely free.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3">
           <a routerLink="/" class="btn btn-primary btn-lg">Browse All Tools</a>
@@ -125,12 +122,12 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class AboutComponent {
-  readonly features = [
-    { icon: '📄', title: '37+ Conversion Tools',  desc: 'PDF, Word, Excel, images, and more - all in one place.' },
-    { icon: '⚡', title: 'Lightning Fast',         desc: 'Optimised processing pipeline delivers results in seconds.' },
-    { icon: '🔒', title: 'Secure & Private',       desc: 'Files are auto-deleted within 2 hours. Zero data retention.' },
-    { icon: '🆓', title: 'Always Free',            desc: 'Core conversion tools are free forever - no credit card needed.' },
-    { icon: '🌐', title: 'Works Everywhere',       desc: 'Any device, any browser - phone, tablet, or desktop.' },
-    { icon: '🎯', title: 'No Sign-up Required',   desc: 'Start converting instantly. Account optional.' },
+  readonly features: { icon: IconName; title: string; desc: string }[] = [
+    { icon: 'layout-grid',  title: '38 Conversion Tools',   desc: 'PDF, Word, Excel, images, and more - all in one place.' },
+    { icon: 'zap',          title: 'Lightning Fast',        desc: 'Optimised processing pipeline delivers results in seconds.' },
+    { icon: 'shield-check', title: 'Secure & Private',      desc: 'Files are auto-deleted within 2 hours. Zero data retention.' },
+    { icon: 'credit-card',  title: 'Always Free',           desc: 'Core conversion tools are free forever - no credit card needed.' },
+    { icon: 'globe',        title: 'Works Everywhere',      desc: 'Any device, any browser - phone, tablet, or desktop.' },
+    { icon: 'check-circle', title: 'No Sign-up Required',   desc: 'Start converting instantly. Account optional.' },
   ];
 }

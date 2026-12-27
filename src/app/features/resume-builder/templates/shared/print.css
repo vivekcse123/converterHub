@@ -14,17 +14,36 @@
   color-scheme: light;
 }
 
+/* The root is included deliberately: templates paint their full-height sidebar
+   panel as a background on it, and a `*` selector alone would not cover it. */
+.resume-page,
 .resume-page * {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-.resume-section {
+/* A template's body must never size itself with `min-height: calc(297mm -
+   <header guess>)` to fill the page. The header grows with long names and
+   wrapping contact lines, and any underestimate pushes the page past 297mm,
+   which Chromium exports as a trailing blank page. */
+
+/* Page-break atoms. Only the innermost unit is unbreakable: a section that
+   holds several entries (three jobs under EXPERIENCE) can be taller than a
+   page, and marking it `avoid` makes Chromium push the whole thing — in a
+   two-column template, the entire column container — to the next page, leaving
+   a near-empty page behind. `ResumePreviewComponent.recalculatePages()` already
+   measures innermost atoms only; this keeps the CSS agreeing with it. */
+.resume-section:not(:has(.resume-entry)) {
   break-inside: avoid;
 }
 
 .resume-entry {
   break-inside: avoid;
+}
+
+/* Keep a section heading with the content it introduces. */
+.resume-section > :first-child {
+  break-after: avoid;
 }
 
 @media print {

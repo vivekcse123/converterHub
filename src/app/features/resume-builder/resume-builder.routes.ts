@@ -14,10 +14,11 @@ export const resumeBuilderRoutes: Routes = [
     },
   },
   {
+    // Promoted to the top-level /pricing route; kept as a redirect so existing
+    // inbound links and bookmarks keep working.
     path: 'pricing',
-    loadComponent: () => import('./pages/pricing/resume-pricing.component').then(m => m.ResumePricingComponent),
-    title: 'Premium Resume Templates & Career Tools Pricing | ApnaConverter',
-    data: { description: 'Upgrade to ApnaConverter Pro for unlimited resumes, all 30 premium templates, cover letters, portfolios, and job tracker. Plans from ₹99/month.' },
+    redirectTo: '/pricing',
+    pathMatch: 'full',
   },
   {
     // Job Tracker now lives inside the dashboard shell so it doesn't drop

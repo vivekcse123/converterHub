@@ -1,14 +1,5 @@
-<div class="bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white py-14">
-  <div class="container-app text-center">
-    <div class="w-16 h-16 mx-auto mb-5 bg-white/20 rounded-2xl flex items-center justify-center text-3xl">✂️</div>
-    <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Background Remover</h1>
-    <p class="text-violet-100 text-lg max-w-md mx-auto">
-      Remove the background from any photo, then swap in a color, gradient, or your own image — all in your browser.
-    </p>
-  </div>
-</div>
-
-<div class="container-app py-12 max-w-2xl">
+<app-tool-shell toolId="bg-remover" width="3xl"
+  privacyNote="Runs entirely in your browser — your photo is never uploaded to a server.">
 
   <div class="card p-6 md:p-8">
     <!-- Upload -->
@@ -144,14 +135,21 @@
       }
     </div>
 
-    <div class="flex gap-3">
-      <button (click)="toggleCrop()" class="btn btn-secondary">✂️ Crop</button>
-      <button (click)="download()" class="btn btn-primary flex-1">⬇️ Download PNG</button>
-      <button (click)="reset()" class="btn btn-secondary">🔄 New</button>
+    <div class="flex flex-col sm:flex-row gap-2.5">
+      <button type="button" (click)="download()" class="btn-primary flex-1">
+        <app-icon name="download" [size]="17" />
+        Download PNG
+      </button>
+      <button type="button" (click)="toggleCrop()" class="btn-secondary">
+        <app-icon name="crop" [size]="17" />
+        Crop
+      </button>
+      <button type="button" (click)="reset()" class="btn-secondary">
+        <app-icon name="refresh" [size]="17" />
+        New image
+      </button>
     </div>
     }
   </div>
-  <app-ad-banner slot="rectangle" />
   }
-</div>
-<app-tool-info-section toolId="bg-remover" />
+</app-tool-shell>

@@ -9,6 +9,7 @@ import { NotificationService } from '../../../../core/services/notification.serv
 import { UpgradeModalComponent } from '../../components/upgrade-modal/upgrade-modal.component';
 import { JsonLdService } from '../../../../core/services/json-ld.service';
 import { AiService } from '../../../../core/services/ai.service';
+import { PLAN_PRICES } from '../../data/plan-features';
 
 interface CoverLetterForm {
   hiringManager: string;
@@ -259,8 +260,18 @@ Rahul Sharma`;
       name: 'ApnaConverter Cover Letter Builder',
       url: 'https://www.apnaconverter.com/resume-builder/cover-letter',
       applicationCategory: 'BusinessApplication',
-      description: 'Generate a professional, tailored cover letter from your resume data in seconds. Choose tone, fill in company details, and get a ready-to-send letter - free.',
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      description: 'Generate a professional, tailored cover letter from your resume data in seconds. Choose tone, fill in company details, and get a ready-to-send letter. Included with ApnaConverter Pro.',
+      // Pro-gated: ai.routes.js applies requiresPro to /resume/cover-letter,
+      // and /pricing lists it as Pro-only. The previous price "0" advertised
+      // a paid feature as free in structured data. Bound to PLAN_PRICES so a
+      // reprice carries through here too.
+      offers: {
+        '@type': 'Offer',
+        price: String(PLAN_PRICES.monthly.paise / 100),
+        priceCurrency: 'INR',
+        billingDuration: 'P1M',
+        description: 'Included with Pro Monthly; also in Pro Yearly',
+      },
     });
   }
 

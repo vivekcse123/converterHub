@@ -18,10 +18,10 @@
   color-scheme: light;
 }
 
+/* `left` and `width` are bound per guide: in a two-column template each column
+   breaks at its own height, so a guide spans only the column it applies to. */
 .page-break-line {
   position: absolute;
-  left: 0;
-  right: 0;
   border-top: 1px dashed #f59e0b;
   pointer-events: none;
 }

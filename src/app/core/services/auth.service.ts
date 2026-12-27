@@ -7,6 +7,13 @@ import { User, AuthResponse } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  /** Mirrors RENEWAL_GRACE_MS in backend utils/entitlement.js. Razorpay
+   *  charges at cycle end and the period is extended by the resulting
+   *  webhook, so a paying customer is briefly past their stored period end
+   *  through no fault of their own. Changing one side without the other
+   *  reintroduces the frontend/backend disagreement this replaced. */
+  static readonly RENEWAL_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
+
   private readonly TOKEN_KEY   = 'ch_access_token';
   private readonly REFRESH_KEY = 'ch_refresh_token';
   private readonly USER_KEY    = 'ch_user';
@@ -23,13 +30,44 @@ export class AuthService {
   // are restricted-permission panel roles (see admin-permission.service.ts), but they
   // still need the "Admin" entry points shown in the main site header/sidebar.
   readonly isAdmin     = computed(() => ['admin','superadmin','editor','support','moderator'].includes(this._user()?.role ?? ''));
+  /**
+   * Mirrors the server's entitlement rule in backend utils/entitlement.js.
+   *
+   * This is a UX-layer fast-path only — the server is always authoritative —
+   * but it has to agree with the server or the UI lies in both directions:
+   * the old check (`status === 'active'` with no date comparison) hid Pro
+   * features from a `past_due` customer the server would happily serve, and
+   * showed Pro features to a lapsed subscriber who then got a 403 on click.
+   *
+   * Keep the three rules below in step with hasActivePaidPlan() server-side:
+   *   1. paid plan,
+   *   2. status is one that still represents a PAID period — `cancelled` and
+   *      `past_due` qualify, because the period already bought has not ended,
+   *   3. the period itself has not elapsed (lifetime has no period).
+   */
   readonly isPro       = computed(() => {
     if (['admin','superadmin'].includes(this._user()?.role ?? '')) return true;
     const sub = this._user()?.subscription;
-    return sub?.status === 'active' && ['monthly','yearly','lifetime'].includes(sub?.plan ?? '');
+    if (!sub || !['monthly','yearly','lifetime'].includes(sub.plan ?? '')) return false;
+    if (!['active','past_due','cancelled'].includes(sub.status ?? '')) return false;
+    if (sub.plan === 'lifetime') return true;
+    if (!sub.currentPeriodEnd) return true;   // fail open, as the server does
+    const end = new Date(sub.currentPeriodEnd).getTime();
+    if (Number.isNaN(end)) return true;       // unparseable — fail open
+    return Date.now() <= end + AuthService.RENEWAL_GRACE_MS;
   });
   readonly isPremium   = this.isPro; // alias
+  /**
+   * The plan the user is ENTITLED to, not the one stored on the row.
+   *
+   * Mirrors getUserPlanType() in backend utils/entitlement.js, which returns
+   * "free" once a subscription has elapsed. Reading the stored plan directly
+   * meant a lapsed subscriber's dashboard still read "Monthly plan" while
+   * every Pro feature was (correctly) refused — the badge contradicted the
+   * behaviour and made a real expiry look like a bug.
+   */
   readonly currentPlan = computed((): 'free' | 'monthly' | 'yearly' | 'lifetime' => {
+    if (!this.isPro()) return 'free';
     const plan = this._user()?.subscription?.plan;
     if (plan === 'monthly' || plan === 'yearly' || plan === 'lifetime') return plan;
     return 'free';

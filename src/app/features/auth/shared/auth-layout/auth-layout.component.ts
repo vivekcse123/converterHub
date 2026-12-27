@@ -4,7 +4,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
 import { ThemeService } from '../../../../core/services/theme.service';
 
 const DEFAULT_FEATURES: string[] = [
-  '40+ free file conversion tools, no watermark',
+  '38 free file conversion tools, no watermark',
   'ATS-friendly resume & biodata builder',
   'Your files auto-delete within 2 hours',
 ];
@@ -69,12 +69,7 @@ const DEFAULT_FEATURES: string[] = [
 
         <div class="relative z-10 flex items-center gap-4 text-primary-100/80 text-xs">
           <div class="flex items-center gap-1.5">
-            <span class="flex -space-x-2">
-              @for (c of ['A','B','C','D']; track c) {
-                <span class="h-6 w-6 rounded-full border-2 border-primary-600 bg-white/20 backdrop-blur-sm flex items-center justify-center text-[10px] font-semibold text-white">{{ c }}</span>
-              }
-            </span>
-            <span class="ml-1">Trusted by 10,000+ users</span>
+            <span>38 free tools, no account needed</span>
           </div>
           <span class="h-1 w-1 rounded-full bg-white/40"></span>
           <span>No credit card required</span>

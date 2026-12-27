@@ -20,10 +20,17 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
   `,
 })
 export class StatsBarComponent {
+  // Every figure here must be checkable in the codebase. "50,000+ Resumes
+  // Created" used to lead this row; it was hardcoded, backed by no counter or
+  // API, so it was replaced rather than restyled.
+  //   77  — RESUME_TEMPLATES length (resume-builder/data/resume-templates.data.ts)
+  //   38  — TOOLS length (core/models/tool.model.ts)
+  //   ₹49 — PLAN_PRICES.monthly.display (resume-builder/data/plan-features.ts)
+  //   2 h — FILE_EXPIRY_HOURS, swept hourly by the backend cleanup cron
   readonly stats = [
-    { value: '50,000+', label: 'Resumes Created' },
-    { value: '30+', label: 'Resume Templates' },
-    { value: '40+', label: 'File Converter Tools' },
-    { value: '₹99/mo', label: 'Pro Plan from' },
+    { value: '77', label: 'Resume Templates' },
+    { value: '38', label: 'File Converter Tools' },
+    { value: '₹49/mo', label: 'Pro Plan from' },
+    { value: '2 hrs', label: 'Until Files Auto-Delete' },
   ];
 }

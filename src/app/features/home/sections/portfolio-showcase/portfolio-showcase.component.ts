@@ -42,12 +42,18 @@ import { RouterLink } from '@angular/router';
             <div class="lp-card p-6 shadow-card max-w-md mx-auto">
               <div class="flex items-center justify-between mb-5">
                 <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-500">apnaconverter.com/p/you</span>
-                <div class="flex items-center gap-1.5">
+                <!-- Swatch keeps its 20px look; the button around it is a
+                     24x24 tap target (see the testimonial dots for the same
+                     pattern). -->
+                <div class="flex items-center gap-0">
                   @for (t of themes; track t.name; let i = $index) {
                     <button type="button" (click)="activeTheme.set(i)"
-                      class="w-5 h-5 rounded-full border-2 transition-transform duration-fast"
-                      [class]="t.swatch + ' ' + (activeTheme() === i ? 'border-slate-900 dark:border-white scale-110' : 'border-transparent')"
-                      [attr.aria-label]="'Preview ' + t.name + ' theme'"></button>
+                      class="grid place-items-center min-w-[24px] min-h-[24px] rounded-full
+                             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                      [attr.aria-label]="'Preview ' + t.name + ' theme'">
+                      <span class="block w-5 h-5 rounded-full border-2 transition-transform duration-fast"
+                            [class]="t.swatch + ' ' + (activeTheme() === i ? 'border-slate-900 dark:border-white scale-110' : 'border-transparent')"></span>
+                    </button>
                   }
                 </div>
               </div>

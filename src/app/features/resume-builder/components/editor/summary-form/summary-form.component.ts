@@ -10,17 +10,21 @@ import { BOLD_BTN_CLASS, applyBoldToggle, inputValue, wordCount } from '../edito
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (resume(); as r) {
-      <div class="flex justify-end mb-1">
-        <button type="button" [class]="boldBtnClass" (click)="toggleBold(summaryEl)" title="Bold selected text">B</button>
+      <div class="flex items-end justify-between mb-1 gap-3">
+        <label for="resume-summary" class="label mb-0">Professional summary</label>
+        <button type="button" [class]="boldBtnClass" (click)="toggleBold(summaryEl)"
+                aria-label="Bold selected text" title="Bold selected text">B</button>
       </div>
       <textarea
         #summaryEl
+        id="resume-summary"
+        aria-describedby="resume-summary-hint"
         class="input min-h-[140px] resize-y"
         [value]="r.summary"
         (input)="update($event)"
         placeholder="Results-driven Software Engineer with 4+ years of experience building scalable web applications. Skilled in Angular, Node.js, and cloud infrastructure. Increased page load speed by 35% and improved user retention by 18% through performance optimization."
       ></textarea>
-      <div class="flex items-center justify-between mt-2 text-xs text-slate-500 dark:text-slate-400">
+      <div id="resume-summary-hint" class="flex items-center justify-between mt-2 text-xs text-slate-500 dark:text-slate-400">
         <span>{{ words() }} words</span>
         @if (words() < 40) {
           <span class="text-amber-600 dark:text-amber-400">Aim for 40–80 words for best ATS results.</span>

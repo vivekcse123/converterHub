@@ -5,14 +5,21 @@
   padding-left: calc(16mm + 9pt) !important;
 }
 
-/* ── Decorative left stripe ─────────────────────────────────────── */
-.stripe-bar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 7pt;
-  background: var(--r-accent, #2563eb);
+/* ── Decorative left stripe ─────────────────────────────────────────
+   Painted as a background on the page element, not as an absolutely
+   positioned child — the same pattern sidebar-right uses, and for the same
+   two reasons. The export reapplies .resume-page's padding as the PDF page
+   margin, so a child at `left: 0` lands at the edge of the *printable area*
+   (19.175mm in) instead of the paper edge the preview shows; a background on
+   the page element is forwarded to the export document's root (see
+   `pageBackground` in resume-pdf.service.ts), whose background covers the
+   whole page canvas, margins included. It also repeats on every exported page
+   instead of fragmenting with the element. */
+.stripe-tpl {
+  background-image: linear-gradient(to right, var(--r-accent, #2563eb) 0 7pt, #ffffff 7pt 100%);
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-size: 100% 100%;
 }
 
 .stripe-content {
@@ -191,7 +198,7 @@
 
 /* ── Print ──────────────────────────────────────────────────────── */
 @media print {
-  .stripe-bar {
+  .stripe-tpl {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

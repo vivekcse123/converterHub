@@ -11,9 +11,9 @@
 }
 .tl-name-block { flex: 1; }
 .tl-name { font-size: 20pt; font-weight: 700; }
-.tl-title { font-size: 10pt; opacity: 0.85; margin-top: 2px; }
+.tl-title { font-size: 10pt; color: rgba(255,255,255,0.85); margin-top: 2px; }
 .tl-contact-block { text-align: right; }
-.tl-contact { font-size: 8.5pt; opacity: 0.85; margin-bottom: 1px; }
+.tl-contact { font-size: 8.5pt; color: rgba(255,255,255,0.85); margin-bottom: 1px; }
 
 .tl-section { padding: 5mm 14mm 0; }
 .tl-section:last-child { padding-bottom: 8mm; }

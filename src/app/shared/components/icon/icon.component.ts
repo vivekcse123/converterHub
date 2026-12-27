@@ -5,6 +5,11 @@ import { ICON_PATHS, IconName } from '../../data/icon-paths.data';
   selector: 'app-icon',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Without an explicit display the host is `inline`, and transforms do not
+  // apply to non-replaced inline elements — so `class="rotate-180"` on an
+  // <app-icon> silently did nothing (three call sites were relying on it).
+  // inline-flex also drops the baseline descender gap under the glyph.
+  host: { style: 'display:inline-flex;align-items:center;justify-content:center' },
   template: `
     <svg
       [attr.width]="size()"

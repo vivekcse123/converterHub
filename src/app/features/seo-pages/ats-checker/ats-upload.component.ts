@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, signal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 const ACCEPTED_EXT = ['.pdf', '.docx', '.txt'];
 
@@ -7,53 +8,79 @@ const ACCEPTED_EXT = ['.pdf', '.docx', '.txt'];
   selector: 'app-ats-upload',
   standalone: true,
   host: { class: 'block' },
-  imports: [FormsModule],
+  imports: [FormsModule, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-4">
+    <div class="p-5 sm:p-6 space-y-4">
+      <!-- Upload affordance. Interaction accents use the site's primary brand
+           colour; emerald stays reserved for score semantics in the report, so
+           green means "good result" rather than "clickable". -->
       <div class="relative">
         <label
-          class="flex flex-col items-center justify-center gap-2 w-full h-28 rounded-xl border-2 border-dashed cursor-pointer transition-colors"
-          [class]="isDragging() ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-300 dark:border-slate-600 hover:border-emerald-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'"
+          class="flex flex-col items-center justify-center gap-2.5 w-full min-h-[9rem] rounded-2xl border-2 border-dashed cursor-pointer p-5 transition-all duration-200"
+          [class]="isDragging()
+            ? 'border-primary-500 bg-primary-50 dark:bg-primary-950/40'
+            : 'border-slate-300 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/40 hover:border-primary-400 hover:bg-primary-50/50 dark:hover:bg-primary-950/20'"
           (dragover)="$event.preventDefault(); isDragging.set(true)"
           (dragleave)="isDragging.set(false)"
           (drop)="onDrop($event)">
-          <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-          </svg>
-          <span class="text-xs text-slate-500 dark:text-slate-400 text-center px-4">
+
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-white dark:bg-slate-900 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700"
+            [class.scale-105]="isDragging()">
+            <app-icon [name]="selectedFile() ? 'file-check' : 'upload'" [size]="20"
+              [class]="selectedFile() ? 'text-emerald-600 dark:text-emerald-400' : 'text-primary-600 dark:text-primary-400'" />
+          </span>
+
+          <span class="text-center px-2">
             @if (selectedFile()) {
-              <span class="font-semibold text-emerald-600">{{ selectedFile()!.name }}</span> — ready to analyze
+              <span class="block text-sm font-semibold text-content-primary truncate max-w-[18rem]">{{ selectedFile()!.name }}</span>
+              <span class="mt-0.5 block text-xs text-emerald-600 dark:text-emerald-400">Ready to analyse</span>
             } @else {
-              Drop your resume (PDF, DOCX or TXT) here, or <span class="text-emerald-600 font-semibold">browse</span>
+              <span class="block text-sm font-semibold text-content-primary">
+                {{ isDragging() ? 'Drop to upload' : 'Drop your resume here or browse' }}
+              </span>
+              <span class="mt-0.5 block text-xs text-content-secondary">PDF, DOCX or TXT</span>
             }
           </span>
+
           <input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
                  class="sr-only" (change)="onFileSelect($event)">
         </label>
+
         @if (fileError()) {
-          <p class="text-xs text-red-500 mt-1.5">{{ fileError() }}</p>
+          <p role="alert" class="mt-2 flex items-start gap-1.5 text-xs text-red-600 dark:text-red-400">
+            <app-icon name="alert-circle" [size]="14" class="mt-px shrink-0" />
+            {{ fileError() }}
+          </p>
         }
       </div>
 
       <div class="flex items-center gap-3">
-        <div class="flex-1 h-px bg-slate-200 dark:bg-slate-700"></div>
-        <span class="text-xs text-slate-400 font-medium">or paste text</span>
-        <div class="flex-1 h-px bg-slate-200 dark:bg-slate-700"></div>
+        <div class="flex-1 h-px bg-border-strong"></div>
+        <span class="text-xs font-medium text-content-muted">or paste the text</span>
+        <div class="flex-1 h-px bg-border-strong"></div>
       </div>
 
-      <textarea
-        [(ngModel)]="pastedText"
-        (ngModelChange)="onTextInput()"
-        rows="7"
-        placeholder="Paste your resume text here…&#10;&#10;e.g. Name, email, phone, professional summary, work experience, education, skills..."
-        class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-200 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-400 font-mono leading-relaxed placeholder:font-sans placeholder:text-slate-400"></textarea>
+      <div>
+        <label for="ats-paste" class="sr-only">Paste your resume text</label>
+        <textarea
+          id="ats-paste"
+          [(ngModel)]="pastedText"
+          (ngModelChange)="onTextInput()"
+          rows="7"
+          placeholder="Paste your resume text here…&#10;&#10;Name, email, phone, summary, work experience, education, skills"
+          class="input resize-y font-mono text-sm leading-relaxed placeholder:font-sans"></textarea>
+      </div>
 
-      <button type="button" [disabled]="!canSubmit()" (click)="submit()"
-        class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors flex items-center justify-center gap-2">
-        🎯 Analyze My Resume
+      <button type="button" [disabled]="!canSubmit()" (click)="submit()" class="btn-primary btn-lg w-full">
+        <app-icon name="sparkles" [size]="18" />
+        Analyse my resume
       </button>
-      <p class="text-[11px] text-slate-400 text-center">Real AI analysis — takes a few seconds. No signup required.</p>
+
+      <p class="flex items-center justify-center gap-1.5 text-[11px] text-content-muted">
+        <app-icon name="shield-check" [size]="13" />
+        Real AI analysis, a few seconds. No sign-up required.
+      </p>
     </div>
   `,
 })

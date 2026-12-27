@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { forkJoin, of } from 'rxjs';
@@ -19,43 +19,48 @@ interface RevenueSummary {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="max-w-7xl mx-auto space-y-6">
-      <div>
-        <h1 class="text-2xl font-bold text-content-primary">Dashboard</h1>
-        <p class="text-sm text-content-muted mt-1">Real-time platform overview.</p>
+      <div class="dash-page-head">
+        <div>
+          <h1 class="heading-1">Dashboard</h1>
+          <p class="mt-1 text-[0.8125rem] text-content-muted">Real-time platform overview.</p>
+        </div>
+        <button type="button" class="btn-secondary btn-sm" (click)="load()" [disabled]="loading()">
+          <app-icon name="refresh" [size]="14" />
+          {{ loading() ? 'Refreshing…' : 'Refresh' }}
+        </button>
       </div>
 
       @if (loadError()) {
-        <div class="card-elevated p-6 flex items-center gap-3 border-red-200 dark:border-red-900">
-          <app-icon name="close" [size]="18" class="text-red-500 shrink-0" />
-          <div>
-            <p class="text-sm font-semibold text-content-primary">Couldn't load dashboard data</p>
-            <p class="text-xs text-content-muted">{{ loadError() }}</p>
+        <div class="flex items-center gap-3 rounded-[var(--radius-lg)] border border-danger-200 bg-danger-50 p-4
+                    dark:border-danger-800/60 dark:bg-danger-950/30">
+          <app-icon name="alert-circle" [size]="18" class="shrink-0 text-danger-fg" />
+          <div class="min-w-0">
+            <p class="text-[0.875rem] font-semibold text-danger-700 dark:text-danger-300">Couldn't load dashboard data</p>
+            <p class="text-xs text-danger-700/80 dark:text-danger-300/80">{{ loadError() }}</p>
           </div>
-          <button type="button" class="btn-secondary btn-sm ml-auto" (click)="load()">Retry</button>
+          <button type="button" class="btn-secondary btn-sm ml-auto shrink-0" (click)="load()">Retry</button>
         </div>
       } @else {
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <app-admin-stat-tile label="Total Users" icon="users" [loading]="loading()" [value]="stats()?.users?.total ?? '—'" />
-          <app-admin-stat-tile label="New Users Today" icon="trending-up" [loading]="loading()" [value]="stats()?.users?.today ?? '—'" />
-          <app-admin-stat-tile label="Active Users (7d)" icon="activity" [loading]="loading()" [value]="stats()?.users?.active ?? '—'" />
-          <app-admin-stat-tile label="Active Subscriptions" icon="credit-card" [loading]="loading()" [value]="subStats()?.totalActive ?? '—'" />
-
-          <app-admin-stat-tile label="Portfolios Created" icon="globe" [loading]="loading()" [value]="portfoliosTotal() ?? '—'" />
-          <app-admin-stat-tile label="Published Websites" icon="globe" [loading]="loading()" [value]="publishedTotal() ?? '—'" />
-          <app-admin-stat-tile label="File Conversions" icon="file-text" [loading]="loading()" [value]="stats()?.conversions?.total ?? '—'" />
-          <app-admin-stat-tile label="Failed Conversions" icon="file-text" [loading]="loading()" [value]="stats()?.conversions?.failed ?? '—'" />
-
-          <app-admin-stat-tile label="Revenue Today" icon="credit-card" [loading]="loading()" [value]="'₹' + (revenue()?.today ?? '0')" />
-          <app-admin-stat-tile label="Revenue This Month" icon="credit-card" [loading]="loading()" [value]="'₹' + (revenue()?.thisMonth ?? '0')" />
-          <app-admin-stat-tile label="Queue: Waiting" icon="database" [loading]="loading()" [value]="queue()?.waiting ?? '—'" />
-          <app-admin-stat-tile label="Queue: Failed" icon="database" [loading]="loading()" [value]="queue()?.failed ?? '—'" />
-        </div>
+        <!-- Twelve equal tiles in one flat grid gave the page no reading
+             order. They are now three labelled groups, each a single
+             hairline-split surface. -->
+        @for (group of statGroups(); track group.title) {
+          <section>
+            <h2 class="eyebrow mb-3">{{ group.title }}</h2>
+            <div class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-lg)]
+                        border border-border bg-border lg:grid-cols-4">
+              @for (t of group.tiles; track t.label) {
+                <app-admin-stat-tile [label]="t.label" [icon]="t.icon" [loading]="loading()" [value]="t.value" />
+              }
+            </div>
+          </section>
+        }
 
         <div class="grid lg:grid-cols-2 gap-4">
-          <div class="card-elevated p-5">
+          <div class="card p-5">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-sm font-bold text-content-primary">Top tools (7 days)</h2>
-              <a routerLink="/admin/analytics" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">View analytics →</a>
+              <h2 class="heading-3">Top tools (7 days)</h2>
+              <a routerLink="/admin/analytics" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">View analytics →</a>
             </div>
             @if (loading()) {
               <div class="space-y-2">
@@ -75,11 +80,11 @@ interface RevenueSummary {
             }
           </div>
 
-          <div class="card-elevated p-5">
+          <div class="card p-5">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-sm font-bold text-content-primary">Recent activity</h2>
+              <h2 class="heading-3">Recent activity</h2>
               @if (perms.can('activity.view')) {
-                <a routerLink="/admin/activity" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">View all →</a>
+                <a routerLink="/admin/activity" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">View all →</a>
               }
             </div>
             @if (!perms.can('activity.view')) {
@@ -120,6 +125,41 @@ export class AdminDashboardComponent implements OnInit {
   readonly recentActivity = signal<ActivityLogEntry[]>([]);
   readonly portfoliosTotal = signal<number | null>(null);
   readonly publishedTotal = signal<number | null>(null);
+
+  /**
+   * The twelve headline figures, grouped. Previously they were twelve
+   * hand-written <app-admin-stat-tile> tags in one flat grid, which meant
+   * the page had no reading order and adding a figure meant editing markup.
+   */
+  readonly statGroups = computed(() => [
+    {
+      title: 'Users & subscriptions',
+      tiles: [
+        { label: 'Total users',          icon: 'users'        as const, value: this.stats()?.users?.total ?? '—' },
+        { label: 'New users today',      icon: 'trending-up'  as const, value: this.stats()?.users?.today ?? '—' },
+        { label: 'Active users (7d)',    icon: 'activity'     as const, value: this.stats()?.users?.active ?? '—' },
+        { label: 'Active subscriptions', icon: 'credit-card'  as const, value: this.subStats()?.totalActive ?? '—' },
+      ],
+    },
+    {
+      title: 'Content & conversions',
+      tiles: [
+        { label: 'Portfolios created',  icon: 'globe'     as const, value: this.portfoliosTotal() ?? '—' },
+        { label: 'Published websites',  icon: 'globe'     as const, value: this.publishedTotal() ?? '—' },
+        { label: 'File conversions',    icon: 'file-text' as const, value: this.stats()?.conversions?.total ?? '—' },
+        { label: 'Failed conversions',  icon: 'file-text' as const, value: this.stats()?.conversions?.failed ?? '—' },
+      ],
+    },
+    {
+      title: 'Revenue & queue',
+      tiles: [
+        { label: 'Revenue today',      icon: 'credit-card' as const, value: '₹' + (this.revenue()?.today ?? '0') },
+        { label: 'Revenue this month', icon: 'credit-card' as const, value: '₹' + (this.revenue()?.thisMonth ?? '0') },
+        { label: 'Queue: waiting',     icon: 'database'    as const, value: this.queue()?.waiting ?? '—' },
+        { label: 'Queue: failed',      icon: 'database'    as const, value: this.queue()?.failed ?? '—' },
+      ],
+    },
+  ]);
 
   ngOnInit(): void {
     this.load();

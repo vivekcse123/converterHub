@@ -15,6 +15,6 @@ export const proGuard: CanActivateFn = (_route: ActivatedRouteSnapshot, state: R
 
   // Not Pro — redirect to pricing with a context param so the page can show a tailored message
   const feature = state.url.split('/').pop() ?? 'this feature';
-  router.navigate(['/resume-builder/pricing'], { queryParams: { upgrade: feature } });
+  router.navigate(['/pricing'], { queryParams: { upgrade: feature } });
   return false;
 };

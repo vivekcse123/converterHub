@@ -40,3 +40,9 @@
   font-size: 0.82em;
   font-weight: 700;
 }
+
+/* Faded tech line. Uses currentColor rather than `opacity` because an opacity
+   below 1 creates a stacking context, and Chromium then emits that text into a
+   separate transparency group — out of reading order in the exported PDF.
+   currentColor keeps it readable on every card colour. */
+.bg-tech { color: color-mix(in srgb, currentColor 80%, transparent); }

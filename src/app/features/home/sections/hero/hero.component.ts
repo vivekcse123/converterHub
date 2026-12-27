@@ -1,110 +1,179 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
 
+/**
+ * Landing hero.
+ *
+ * Composition notes (2026 redesign)
+ * ─────────────────────────────────
+ * The previous hero was a centred copy block beside a small greyscale
+ * wireframe, on a white field with two blurred violet blobs. Three problems:
+ * the blobs read as decoration rather than structure, the product visual was
+ * too small to prove anything, and the whole band had the same vertical
+ * rhythm as the eight sections below it — so the page opened with no anchor.
+ *
+ * This version:
+ *  - sits on a hairline grid texture that fades out, which gives the band an
+ *    edge without adding colour;
+ *  - states the proof inline (ATS score, templates, price) instead of making
+ *    the reader scroll to the stats strip;
+ *  - renders the product visual at a size where the resume is actually
+ *    legible, because that screenshot is the argument.
+ */
 @Component({
   selector: 'app-hero',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="relative overflow-hidden bg-white dark:bg-slate-950 pt-10 pb-14 sm:pt-14 sm:pb-20">
-      <!-- Soft gradient blobs — replaces the old grid-pattern background -->
-      <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[52rem] h-[32rem] rounded-full bg-primary-200/40 dark:bg-primary-900/20 blur-3xl"></div>
-        <div class="absolute top-40 -right-24 w-96 h-96 rounded-full bg-indigo-200/30 dark:bg-indigo-900/10 blur-3xl"></div>
-      </div>
+    <section class="relative overflow-hidden border-b border-border bg-elevated">
+      <!-- Hairline grid, faded at the edges. Texture, not ornament. -->
+      <div class="pointer-events-none absolute inset-0 -z-10 bg-pattern-grid bg-[length:64px_64px]
+                  [mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,#000_35%,transparent_100%)]
+                  [-webkit-mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,#000_35%,transparent_100%)]"
+           aria-hidden="true"></div>
+      <!-- One restrained brand wash behind the headline. -->
+      <div class="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 -z-10
+                  h-[28rem] w-[64rem] rounded-full bg-primary-500/[0.07] blur-3xl"
+           aria-hidden="true"></div>
 
-      <div class="container-app relative">
-        <div class="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-16 items-center">
+      <div class="container-app relative py-14 sm:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] gap-12 xl:gap-20 items-center">
 
-          <!-- Copy -->
+          <!-- ── Copy ──────────────────────────────────────────────── -->
           <div class="max-w-xl">
-            <div class="lp-eyebrow mb-5">
-              <span class="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse-soft"></span>
+            <span class="inline-flex items-center gap-2 rounded-full border border-border
+                         bg-surface-light py-1 pl-1 pr-3 text-xs font-medium text-content-secondary">
+              <span class="rounded-full bg-navy-900 px-2 py-0.5 text-[0.625rem] font-bold uppercase
+                           tracking-[0.06em] text-white dark:bg-white dark:text-navy-900">Free</span>
               One platform, every career document
-            </div>
+            </span>
 
-            <h1 class="text-[2.75rem] sm:text-6xl font-bold text-slate-900 dark:text-white leading-[1.05] tracking-tight mb-6">
+            <h1 class="display-1 lg:text-[3.25rem] mt-6">
               Build your career,
-              <span class="block text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-indigo-500">not just your resume.</span>
+              <span class="block text-primary-600 dark:text-primary-400">not just your resume.</span>
             </h1>
 
-            <p class="text-lg text-slate-500 dark:text-slate-400 mb-9 leading-relaxed">
-              Resumes, portfolios, cover letters and 40+ file tools, designed to get you noticed,
-              built to get you hired. Free to start, no credit card required.
+            <p class="mt-6 text-lg leading-relaxed text-content-secondary">
+              Resumes, portfolios, cover letters and 38 file tools — designed to get you
+              noticed, built to get you hired.
             </p>
 
-            <div class="flex flex-col sm:flex-row gap-3 mb-10">
-              <a routerLink="/resume-builder" class="btn btn-primary btn-lg">Start Free</a>
-              <a routerLink="/tools" class="btn btn-secondary btn-lg">Explore Tools</a>
+            <div class="mt-8 flex flex-col sm:flex-row gap-3">
+              <a routerLink="/resume-builder" class="btn-primary btn-lg">
+                Start building free
+                <app-icon name="arrow-right" [size]="16" />
+              </a>
+              <a routerLink="/tools" class="btn-secondary btn-lg">Explore 38 tools</a>
             </div>
 
-            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-400 dark:text-slate-500">
-              <span class="flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                No credit card required
-              </span>
-              <span class="flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                ATS-optimized PDFs
-              </span>
-              <span class="flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                2,500+ users
-              </span>
-            </div>
+            <!-- Proof row. Each figure is countable on this site; see
+                 stats.component.ts for the same rule applied there. -->
+            <dl class="mt-10 grid grid-cols-3 gap-px overflow-hidden rounded-[var(--radius-lg)]
+                       border border-border bg-border">
+              @for (f of proof; track f.label) {
+                <div class="bg-elevated px-4 py-3.5">
+                  <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-content-muted">
+                    {{ f.label }}
+                  </dt>
+                  <dd class="mt-1 text-xl font-bold text-content-primary numeric">{{ f.value }}</dd>
+                </div>
+              }
+            </dl>
+
+            <ul class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.8125rem] text-content-muted">
+              @for (point of trustPoints; track point) {
+                <li class="flex items-center gap-1.5">
+                  <app-icon name="check-circle" [size]="14" class="text-success-fg" />
+                  {{ point }}
+                </li>
+              }
+            </ul>
           </div>
 
-          <!-- Product mockup: browser-chrome workspace window -->
+          <!-- ── Product visual ────────────────────────────────────────
+               A legible miniature of the builder. Hidden below lg because
+               at tablet width it shrinks to the unreadable wireframe this
+               redesign was meant to remove. -->
           <div class="hidden lg:block relative" aria-hidden="true">
-            <div class="lp-glass relative rounded-2xl shadow-2xl overflow-hidden">
-              <!-- window chrome -->
-              <div class="flex items-center gap-1.5 px-4 py-3 border-b border-slate-200/70 dark:border-slate-700/70">
-                <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                <span class="ml-3 text-[11px] font-medium text-slate-400 dark:text-slate-500">apnaconverter.com/resume-builder</span>
+            <div class="relative overflow-hidden rounded-[var(--radius-xl)] border border-border
+                        bg-elevated shadow-popover">
+              <!-- chrome -->
+              <div class="flex items-center gap-2 border-b border-border bg-surface-light px-4 py-2.5">
+                <span class="flex gap-1.5">
+                  <span class="h-2.5 w-2.5 rounded-full bg-navy-200"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-navy-200"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-navy-200"></span>
+                </span>
+                <span class="ml-2 flex-1 truncate rounded-[var(--radius-sm)] border border-border
+                             bg-elevated px-2.5 py-1 text-[0.6875rem] text-content-muted">
+                  apnaconverter.com/resume-builder
+                </span>
               </div>
-              <!-- workspace -->
-              <div class="grid grid-cols-[100px_1fr] gap-0">
-                <div class="border-r border-slate-200/70 dark:border-slate-700/70 p-3 space-y-2">
-                  <div class="h-8 rounded-lg bg-primary-100 dark:bg-primary-900/40 flex items-center justify-center text-primary-600 text-[10px] font-bold">CV</div>
-                  <div class="h-8 rounded-lg bg-slate-100 dark:bg-slate-800"></div>
-                  <div class="h-8 rounded-lg bg-slate-100 dark:bg-slate-800"></div>
-                  <div class="h-8 rounded-lg bg-slate-100 dark:bg-slate-800"></div>
-                </div>
-                <div class="p-5 space-y-4">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-indigo-500 shrink-0"></div>
-                    <div class="flex-1 space-y-1.5">
-                      <div class="h-2.5 bg-slate-800 dark:bg-slate-200 rounded w-28"></div>
-                      <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded w-36"></div>
+
+              <div class="grid grid-cols-[0.92fr_1.08fr]">
+                <!-- editor rail -->
+                <div class="space-y-3 border-r border-border bg-surface-light p-4">
+                  @for (field of editorFields; track field.label) {
+                    <div>
+                      <p class="mb-1 text-[0.5625rem] font-bold uppercase tracking-[0.08em] text-content-muted">
+                        {{ field.label }}
+                      </p>
+                      <div class="rounded-[var(--radius-sm)] border border-border bg-elevated px-2 py-1.5">
+                        <p class="truncate text-[0.625rem] font-medium text-content-primary">{{ field.value }}</p>
+                      </div>
                     </div>
+                  }
+                  <div class="rounded-[var(--radius-sm)] bg-primary-600 px-2 py-1.5 text-center">
+                    <p class="text-[0.625rem] font-bold text-white">Download PDF</p>
                   </div>
-                  <div class="space-y-1.5">
-                    <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded"></div>
-                    <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded w-5/6"></div>
-                    <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded w-4/6"></div>
-                  </div>
-                  <div class="flex gap-2 flex-wrap">
-                    <span class="h-5 w-16 rounded-md bg-primary-100 dark:bg-primary-900/40"></span>
-                    <span class="h-5 w-12 rounded-md bg-primary-100 dark:bg-primary-900/40"></span>
-                    <span class="h-5 w-20 rounded-md bg-primary-100 dark:bg-primary-900/40"></span>
+                </div>
+
+                <!-- live A4 preview -->
+                <div class="bg-sunken p-4">
+                  <div class="rounded-[var(--radius-sm)] bg-white p-3.5 shadow-sm ring-1 ring-navy-200">
+                    <p class="text-[0.8125rem] font-bold leading-tight text-navy-900">Ananya Rao</p>
+                    <p class="mt-0.5 text-[0.5rem] font-semibold uppercase tracking-[0.08em] text-primary-600">
+                      Senior Product Designer
+                    </p>
+                    <div class="mt-2 h-px bg-navy-200"></div>
+                    <p class="mt-2 text-[0.46875rem] font-bold uppercase tracking-[0.08em] text-navy-500">Experience</p>
+                    <p class="mt-1 text-[0.5rem] font-semibold text-navy-800">Design Lead · Fintech</p>
+                    <p class="mt-0.5 text-[0.4375rem] leading-[1.6] text-navy-500">
+                      Shipped a redesign that cut onboarding drop-off and set the shared component library.
+                    </p>
+                    <p class="mt-2.5 text-[0.46875rem] font-bold uppercase tracking-[0.08em] text-navy-500">Skills</p>
+                    <div class="mt-1 flex flex-wrap gap-1">
+                      @for (skill of previewSkills; track skill) {
+                        <span class="rounded bg-primary-50 px-1.5 py-0.5 text-[0.40625rem] font-semibold text-primary-700">
+                          {{ skill }}
+                        </span>
+                      }
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- floating chips -->
-            <div class="absolute -top-6 -right-6 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl shadow-lg px-4 py-2.5 flex items-center gap-2 animate-slide-down">
-              <svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-              <div class="leading-tight">
-                <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">ATS Score 94</p>
+            <!-- ATS score chip -->
+            <div class="absolute right-3 -top-5 w-44 rounded-[var(--radius-lg)] border border-border
+                        bg-elevated p-3.5 shadow-popover">
+              <div class="flex items-center justify-between">
+                <p class="text-[0.6875rem] font-medium text-content-muted">Live ATS score</p>
+                <span class="badge-success">Strong</span>
+              </div>
+              <p class="mt-1 text-2xl font-bold leading-none text-content-primary numeric">94</p>
+              <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken">
+                <div class="h-full w-[94%] rounded-full bg-success-500"></div>
               </div>
             </div>
-            <div class="absolute -bottom-6 -left-6 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl shadow-lg px-4 py-2.5 flex items-center gap-2 animate-slide-up">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-soft"></span>
-              <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Portfolio live at /p/you</p>
+
+            <!-- published chip -->
+            <div class="absolute left-3 -bottom-5 flex items-center gap-2 rounded-[var(--radius-lg)]
+                        border border-border bg-elevated px-3.5 py-2.5 shadow-popover">
+              <span class="h-2 w-2 rounded-full bg-success-500"></span>
+              <p class="text-[0.6875rem] font-semibold text-content-primary">Portfolio live at /p/you</p>
             </div>
           </div>
 
@@ -113,4 +182,26 @@ import { RouterLink } from '@angular/router';
     </section>
   `,
 })
-export class HeroComponent {}
+export class HeroComponent {
+  /** Each claim here is enforced in code: no-signup flow, ATS export, 2h purge. */
+  readonly trustPoints = [
+    'No credit card required',
+    'ATS-optimized PDFs',
+    'Files deleted within 2 hours',
+  ];
+
+  /** Countable on this site — same rule as the stats strip. */
+  readonly proof = [
+    { label: 'Tools', value: '38' },
+    { label: 'Templates', value: '77' },
+    { label: 'To start', value: '₹0' },
+  ];
+
+  readonly editorFields = [
+    { label: 'Full name', value: 'Ananya Rao' },
+    { label: 'Role', value: 'Senior Product Designer' },
+    { label: 'Template', value: 'Modern Professional' },
+  ];
+
+  readonly previewSkills = ['Figma', 'Design Systems', 'Research'];
+}

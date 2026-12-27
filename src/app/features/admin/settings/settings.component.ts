@@ -12,7 +12,7 @@ import { Plan, SiteConfig } from '../../../core/models/admin.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="max-w-4xl mx-auto space-y-6">
-      <h1 class="text-2xl font-bold text-content-primary">Settings</h1>
+      <h1 class="heading-1">Settings</h1>
 
       @if (perms.can('settings.branding.manage')) {
         <div class="card-elevated p-5">
@@ -64,7 +64,7 @@ import { Plan, SiteConfig } from '../../../core/models/admin.model';
       @if (perms.can('settings.logs.view')) {
         <div class="card-elevated overflow-hidden">
           <div class="px-5 py-3.5 border-b border-border flex items-center justify-between">
-            <h2 class="text-sm font-bold text-content-primary">Recent error logs</h2>
+            <h2 class="heading-3">Recent error logs</h2>
             <button type="button" class="btn-secondary btn-xs" (click)="loadLogs()">Refresh</button>
           </div>
           @if (loadingLogs()) {

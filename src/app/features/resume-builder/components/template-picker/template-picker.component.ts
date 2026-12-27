@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TemplateThumbComponent } from '../template-thumb/template-thumb.component';
 import { ResumeStoreService } from '../../services/resume-store.service';
 import { SubscriptionService } from '../../services/subscription.service';
-import { TEMPLATE_CATEGORIES, getTemplatesByCategory, getTemplateDefaultAccent, ResumeTemplateMeta } from '../../data/resume-templates.data';
+import { TEMPLATE_CATEGORIES, getTemplatesByCategory } from '../../data/resume-templates.data';
 import { TemplateId } from '../../models/resume.model';
 
 @Component({
   selector: 'app-template-picker',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TemplateThumbComponent],
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -29,10 +30,13 @@ import { TemplateId } from '../../models/resume.model';
           @for (tpl of templatesFor(cat.label); track tpl.id) {
             <button
               type="button"
-              class="w-full flex items-center gap-2.5 px-3 py-2 transition-all text-left relative"
+              class="w-full flex items-center gap-2.5 px-3 py-2 transition-all text-left relative
+                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
               [class]="activeId() === tpl.id
                 ? 'bg-primary-50 dark:bg-primary-900/20'
                 : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'"
+              [attr.aria-pressed]="activeId() === tpl.id"
+              [attr.aria-label]="tpl.name + (tpl.isPremium ? ' (Pro template)' : '')"
               (click)="select(tpl.id)">
 
               <!-- Active left bar -->
@@ -40,12 +44,14 @@ import { TemplateId } from '../../models/resume.model';
                 <span class="absolute left-0 top-1 bottom-1 w-0.5 bg-primary-500 rounded-full"></span>
               }
 
-              <!-- Color chip — solid accent hex matches exactly what setTemplate() applies -->
-              <div class="relative shrink-0 w-8 h-8 rounded-lg flex items-center justify-center shadow-sm"
-                   [style.background]="accentHex(tpl)">
-                <span class="text-white text-[10px] font-bold leading-none">Aa</span>
+              <!-- Real miniature of the template, rendered with the user's own
+                   resume — a colour chip cannot tell 77 layouts apart. -->
+              <div class="relative shrink-0 w-8 rounded-md overflow-hidden shadow-sm ring-1 ring-black/5">
+                <app-template-thumb [meta]="tpl" [resume]="activeResume() ?? null" />
                 @if (tpl.isPremium && !subs.isPro()) {
-                  <span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-amber-400 rounded-full flex items-center justify-center text-[7px] border-2 border-white dark:border-slate-900">⭐</span>
+                  <span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-amber-400 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900" aria-hidden="true">
+                    <svg class="w-2 h-2 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.2 6.6.9-4.8 4.6 1.2 6.6L12 17.2 6.1 20.3l1.2-6.6L2.5 9.1l6.6-.9L12 2z"/></svg>
+                  </span>
                 }
               </div>
 
@@ -72,7 +78,7 @@ import { TemplateId } from '../../models/resume.model';
         @if (!subs.isPro()) {
           <div class="mx-3 mt-3 mb-2 px-3 py-2.5 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200 dark:border-amber-800">
             <p class="text-[10px] text-amber-700 dark:text-amber-300 font-medium leading-relaxed">
-              ⭐ PRO templates can be previewed free - upgrade to download without watermark.
+              PRO templates can be previewed free - upgrade to download without a watermark.
             </p>
           </div>
         }
@@ -103,16 +109,16 @@ import { TemplateId } from '../../models/resume.model';
               @for (tpl of templatesFor(cat.label); track tpl.id) {
                 <button
                   type="button"
-                  class="relative flex items-center gap-3 text-left rounded-xl border-2 transition-all p-3"
+                  class="relative flex items-start gap-3 text-left rounded-xl border-2 transition-all p-3"
                   [class]="activeId() === tpl.id
                     ? 'border-primary-500 ring-2 ring-primary-200 dark:ring-primary-900/50 bg-primary-50/50 dark:bg-primary-900/10'
                     : 'border-slate-200 dark:border-slate-700 hover:border-primary-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'"
                   (click)="select(tpl.id)">
 
-                  <div class="relative w-10 h-10 rounded-lg bg-gradient-to-br flex items-center justify-center shrink-0 shadow-sm" [class]="tpl.accent">
-                    <span class="text-white font-bold text-sm drop-shadow">Aa</span>
+                  <div class="relative w-14 shrink-0 rounded-lg overflow-hidden shadow-sm ring-1 ring-black/5">
+                    <app-template-thumb [meta]="tpl" [resume]="activeResume() ?? null" />
                     @if (tpl.isPremium && !subs.isPro()) {
-                      <span class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center text-[9px] shadow border border-white dark:border-slate-900">⭐</span>
+                      <span class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-amber-400 rounded-full flex items-center justify-center text-[9px] shadow border border-white dark:border-slate-900 z-10">⭐</span>
                     }
                   </div>
 
@@ -147,12 +153,12 @@ export class TemplatePickerComponent {
   private readonly store = inject(ResumeStoreService);
   readonly subs          = inject(SubscriptionService);
   readonly categories    = TEMPLATE_CATEGORIES;
-  readonly activeId      = computed(() => this.store.activeResume()?.templateId);
+  readonly activeResume  = computed(() => this.store.activeResume());
+  readonly activeId      = computed(() => this.activeResume()?.templateId);
   readonly compact          = input(false);
   readonly templateSelected = output<TemplateId>();
 
   templatesFor = getTemplatesByCategory;
-  accentHex    = (tpl: ResumeTemplateMeta) => getTemplateDefaultAccent(tpl);
 
   select(id: TemplateId): void {
     this.store.setTemplate(id);

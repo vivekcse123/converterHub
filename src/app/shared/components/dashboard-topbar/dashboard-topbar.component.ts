@@ -48,7 +48,7 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
 
       <div class="ml-auto flex items-center gap-1.5 sm:gap-2.5">
         @if (!auth.isPro()) {
-          <app-button variant="primary" size="sm" (clicked)="router.navigateByUrl('/resume-builder/pricing')">
+          <app-button variant="primary" size="sm" (clicked)="router.navigateByUrl('/pricing')">
             <app-icon name="zap" [size]="14" />
             <span class="hidden sm:inline">Upgrade</span>
           </app-button>

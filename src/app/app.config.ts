@@ -1,7 +1,7 @@
 import { ApplicationConfig } from '@angular/core';
 import { provideRouter, withInMemoryScrolling, withPreloading } from '@angular/router';
 import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideClientHydration } from '@angular/platform-browser';
 
 import { routes } from './app.routes';
@@ -20,7 +20,12 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withInterceptors([authInterceptor, loadingInterceptor])
     ),
-    provideAnimations(),
+    // Nothing in this app imports @angular/animations or declares an
+    // `animations: []` block — every transition is a Tailwind keyframe. The
+    // eager provider was therefore shipping the whole animation engine in the
+    // initial bundle for no consumer. The async provider keeps the tokens
+    // available (so CDK or any future use still works) but defers the payload.
+    provideAnimationsAsync(),
     provideClientHydration(),
   ],
 };

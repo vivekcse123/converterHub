@@ -8,21 +8,21 @@ import { IconName } from '../../data/icon-paths.data';
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="card-elevated p-5">
-      <div class="flex items-center justify-between mb-3">
-        <p class="text-xs font-semibold uppercase tracking-wide text-content-muted">{{ label() }}</p>
-        @if (icon()) {
-          <span class="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 shrink-0">
-            <app-icon [name]="icon()!" [size]="16" />
-          </span>
-        }
-      </div>
+    <!-- No border or shadow of its own: these tiles are laid out inside a
+         hairline-split grid, so twelve nested card borders would read as
+         visual noise. The parent draws the rules. -->
+    <div class="h-full bg-elevated px-4 py-3.5">
+      <p class="flex items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-[0.07em] text-content-muted">
+        @if (icon()) { <app-icon [name]="icon()!" [size]="12" /> }
+        {{ label() }}
+      </p>
       @if (loading()) {
-        <div class="h-8 w-20 rounded-md bg-slate-100 dark:bg-slate-800 animate-pulse"></div>
+        <div class="mt-2 h-6 w-16 animate-pulse rounded bg-sunken"></div>
       } @else {
-        <p class="text-2xl font-bold text-content-primary tabular-nums">{{ value() }}</p>
+        <p class="mt-1.5 text-[1.375rem] font-bold leading-none text-content-primary numeric">{{ value() }}</p>
         @if (delta() !== null) {
-          <p class="text-xs mt-1.5 font-medium" [class]="delta()! >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'">
+          <p class="mt-1.5 text-[0.6875rem] font-medium"
+             [class]="delta()! >= 0 ? 'text-success-fg' : 'text-danger-fg'">
             {{ delta()! >= 0 ? '+' : '' }}{{ delta() }}% {{ deltaLabel() }}
           </p>
         }

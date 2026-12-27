@@ -72,6 +72,20 @@ export type IconName =
   | 'command'
   | 'corner-down-left'
   | 'panel-left'
+  | 'scissors'
+  | 'table'
+  | 'code'
+  | 'book'
+  | 'presentation'
+  | 'hash'
+  | 'layers'
+  | 'crop'
+  | 'file-check'
+  | 'shuffle'
+  | 'eraser'
+  | 'signature'
+  | 'sliders'
+  | 'maximize'
   | 'chevron-up'
   | 'chevron-right'
   | 'zap'
@@ -153,5 +167,19 @@ export const ICON_PATHS: Record<IconName, string[]> = {
   database:     ['M4 7c0-1.657 3.582-3 8-3s8 1.343 8 3-3.582 3-8 3-8-1.343-8-3z', 'M4 7v10c0 1.657 3.582 3 8 3s8-1.343 8-3V7', 'M4 12c0 1.657 3.582 3 8 3s8-1.343 8-3'],
   cloud:        ['M3 15a4 4 0 004 4h10a4 4 0 001.32-7.771A5.5 5.5 0 007.5 8.5a4.5 4.5 0 00-4.5 4.5c0 .35.043.688.124 1.01A4 4 0 003 15z'],
   activity:     ['M22 12h-4l-3 9L9 3l-3 9H2'],
+  'scissors':    ['M6 3v12', 'M6 21a3 3 0 100-6 3 3 0 000 6z', 'M18 9a3 3 0 100-6 3 3 0 000 6z', 'M8.12 8.12L18 18', 'M14.8 14.8L18 6'],
+  'table':       ['M3 5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5z', 'M3 9h18M3 15h18M9 3v18'],
+  'code':        ['M16 18l6-6-6-6', 'M8 6l-6 6 6 6'],
+  'book':        ['M4 19.5A2.5 2.5 0 016.5 17H20', 'M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z'],
+  'presentation': ['M2 3h20', 'M4 3v11a2 2 0 002 2h12a2 2 0 002-2V3', 'M12 16v5', 'M8 21h8'],
+  'hash':        ['M4 9h16M4 15h16M10 3L8 21M16 3l-2 18'],
+  'layers':      ['M12 2l9 5-9 5-9-5 9-5z', 'M3 17l9 5 9-5', 'M3 12l9 5 9-5'],
+  'crop':        ['M6 2v14a2 2 0 002 2h14', 'M18 22V8a2 2 0 00-2-2H2'],
+  'file-check':  ['M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z', 'M14 2v6h6', 'M9 15l2 2 4-4'],
+  'shuffle':     ['M16 3h5v5', 'M4 20L21 3', 'M21 16v5h-5', 'M15 15l6 6', 'M4 4l5 5'],
+  'eraser':      ['M20 20H7L3 16a2 2 0 010-3l9-9a2 2 0 013 0l6 6a2 2 0 010 3l-7 7', 'M9 20L20 9'],
+  'signature':   ['M3 17c3 0 4-10 7-10s3 10 6 10c2 0 3-2 5-2', 'M3 21h18'],
+  'sliders':     ['M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3', 'M1 14h6M9 8h6M17 16h6'],
+  'maximize':    ['M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M16 21h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3'],
   'trending-up': ['M23 6l-9.5 9.5-5-5L1 18', 'M17 6h6v6'],
 };

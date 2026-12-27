@@ -3,6 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CareerService, JobApplication, JobStatus, JOB_STATUS_CONFIG } from '../../services/career.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { PLAN_PRICES } from '../../data/plan-features';
 import { UpgradeModalComponent } from '../../components/upgrade-modal/upgrade-modal.component';
 
 const STATUSES: { id: JobStatus | 'all'; label: string; icon: string }[] = [
@@ -127,7 +128,11 @@ const EMPTY_FORM = (): Partial<JobApplication> => ({
             <button class="btn btn-primary px-8 py-3 text-base" (click)="showUpgrade.set(true)">
               ⭐ Upgrade to Pro - Unlock Tracker
             </button>
-            <p class="text-xs text-slate-400 mt-4">Starting at ₹149/month · Cancel anytime</p>
+            <!-- Bound to PLAN_PRICES, not typed: this had drifted to a
+                 hardcoded ₹149 against the then-real monthly price, and the
+                 binding is what carried it through the ₹99 -> ₹49 reprice
+                 without an edit here. -->
+            <p class="text-xs text-slate-400 mt-4">From {{ prices.monthly.display }}{{ prices.monthly.period }} · Cancel anytime</p>
           </div>
         } @else {
 
@@ -235,6 +240,8 @@ const EMPTY_FORM = (): Partial<JobApplication> => ({
   `,
 })
 export class JobTrackerComponent implements OnInit {
+  readonly prices = PLAN_PRICES;
+
   readonly auth   = inject(AuthService);
   readonly career = inject(CareerService);
 

@@ -1,13 +1,13 @@
 <div class="max-w-7xl space-y-6">
-  <h1 class="text-xl font-bold text-content-primary">Settings</h1>
+  <h1 class="heading-1">Settings</h1>
 
   <div class="grid lg:grid-cols-3 gap-6">
     <!-- Main column -->
     <div class="lg:col-span-2 space-y-6">
 
       <!-- Profile -->
-      <section class="card-elevated p-5 sm:p-6">
-        <h2 class="text-sm font-semibold text-content-primary mb-4">Profile</h2>
+      <section class="card p-5 sm:p-6">
+        <h2 class="heading-3 mb-4">Profile</h2>
         <form (ngSubmit)="saveProfile()" class="space-y-4">
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
@@ -31,8 +31,8 @@
       </section>
 
       <!-- Security -->
-      <section class="card-elevated p-5 sm:p-6">
-        <h2 class="text-sm font-semibold text-content-primary mb-4">Change password</h2>
+      <section class="card p-5 sm:p-6">
+        <h2 class="heading-3 mb-4">Change password</h2>
         <form (ngSubmit)="changePassword()" class="space-y-4">
           <app-password-field
             label="Current password"
@@ -73,8 +73,8 @@
     <div class="space-y-6">
 
       <!-- Appearance -->
-      <section class="card-elevated p-5 sm:p-6">
-        <h2 class="text-sm font-semibold text-content-primary mb-4">Appearance</h2>
+      <section class="card p-5 sm:p-6">
+        <h2 class="heading-3 mb-4">Appearance</h2>
         <div class="flex gap-3">
           <button
             type="button"

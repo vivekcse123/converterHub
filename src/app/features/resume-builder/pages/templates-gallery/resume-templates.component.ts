@@ -20,6 +20,7 @@ import { JsonLdService } from '../../../../core/services/json-ld.service';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../../shared/components/breadcrumb/breadcrumb.component';
 import { AdBannerComponent } from '../../../../shared/components/ad-banner/ad-banner.component';
 import { TemplatePreviewModalComponent } from '../../components/template-preview-modal/template-preview-modal.component';
+import { TemplateThumbComponent } from '../../components/template-thumb/template-thumb.component';
 import { createSampleResume } from '../../data/resume-defaults';
 import {
   RESUME_TEMPLATES,
@@ -33,19 +34,47 @@ import {
   isPhotoResume,
 } from '../../data/resume-templates.data';
 import { ResumeData, TemplateId } from '../../models/resume.model';
+import { PLAN_PRICES } from '../../data/plan-features';
 import { computeDesignVarsCss } from '../../components/preview/resume-preview.component';
 
 /** Cards rendered per "page" of the infinite-scroll grid. */
 const PAGE_SIZE = 24;
 
+/** Status badge shown over a card preview, highest priority first. */
+function cardBadge(m: ResumeTemplateMeta): CardBadge | null {
+  if (m.isEditorChoice) return { label: "Editor's Choice", cls: 'bg-primary-600 text-white' };
+  if (m.isTrending)     return { label: 'Trending',        cls: 'bg-warning-500 text-navy-900' };
+  if (m.isNew)          return { label: 'New',             cls: 'bg-success-600 text-white' };
+  if (m.isPopular)      return { label: 'Popular',         cls: 'bg-navy-900 text-white dark:bg-white dark:text-navy-900' };
+  return null;
+}
+
+/** Text colour for an ATS score. `-fg` keeps the semantic ramps AA in dark mode. */
+function atsToneClass(score: number): string {
+  if (score >= 95) return 'text-success-fg';
+  if (score >= 88) return 'text-primary-600 dark:text-primary-400';
+  return 'text-warning-fg';
+}
+
 const JSON_LD_APP_KEY     = 'resume-templates-app';
 const JSON_LD_WEBPAGE_KEY = 'resume-templates-webpage';
 const SITE_URL            = 'https://www.apnaconverter.com';
 
+/** A single corner badge per card, chosen by priority. The old grid stacked up
+ *  to four of these over the preview, which buried the thing being previewed. */
+interface CardBadge { label: string; cls: string; }
+
 interface TemplateCard {
   meta:   ResumeTemplateMeta;
   sample: ResumeData;
+  /** Highest-priority status badge, or null when the template has no status. */
+  badge:  CardBadge | null;
+  /** Pre-resolved ATS tone classes — avoids a 3-way ternary in the template. */
+  atsCls: string;
 }
+
+/** One removable pill in the "active filters" row. */
+interface FilterChip { label: string; kind: string; value?: string; }
 
 type AtsFilter = 'all' | '80+' | '90+' | '95+';
 type PremiumFilter = 'all' | 'free' | 'premium';
@@ -58,7 +87,7 @@ type SortOption = 'popular' | 'newest' | 'ats' | 'rating' | 'name';
   // that traps the Quick Preview modal's fixed z-[9999] below the sticky site header
   // — same fix as TemplateDetailComponent, now needed here too for the same reason.
   host: { style: 'animation: none' },
-  imports: [CommonModule, NgComponentOutlet, RouterLink, FormsModule, BreadcrumbComponent, AdBannerComponent, TemplatePreviewModalComponent],
+  imports: [CommonModule, NgComponentOutlet, RouterLink, FormsModule, BreadcrumbComponent, AdBannerComponent, TemplatePreviewModalComponent, TemplateThumbComponent],
   templateUrl: './resume-templates.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -83,7 +112,15 @@ export class ResumeTemplatesComponent implements OnInit, AfterViewChecked, OnDes
   private readonly allCards: TemplateCard[] = RESUME_TEMPLATES.map(meta => ({
     meta,
     sample: createSampleResume(meta.id),
+    badge:  cardBadge(meta),
+    atsCls: atsToneClass(meta.atsScore),
   }));
+
+  // Headline counts, derived from the data rather than hardcoded in the copy —
+  // the old banner still advertised "all 3 premium templates".
+  readonly totalCount   = RESUME_TEMPLATES.length;
+  readonly premiumCount = RESUME_TEMPLATES.filter(t => t.isPremium).length;
+  readonly freeCount    = RESUME_TEMPLATES.length - RESUME_TEMPLATES.filter(t => t.isPremium).length;
 
   // ── Filter state ─────────────────────────────────────────────────────────────
   readonly searchQuery      = signal('');
@@ -221,6 +258,66 @@ export class ResumeTemplatesComponent implements OnInit, AfterViewChecked, OnDes
     this.photoResumeOnly() ||
     this.activeTags().length > 0
   );
+
+  /** Every active filter as a removable pill, so the user can undo one at a
+   *  time instead of only "clear all" (the filters themselves live in a drawer
+   *  now, where an active state is otherwise invisible). */
+  readonly activeFilterChips = computed<FilterChip[]>(() => {
+    const chips: FilterChip[] = [];
+    if (this.searchQuery())            chips.push({ label: `"${this.searchQuery()}"`, kind: 'search' });
+    if (this.activeCategory() !== 'all') chips.push({ label: this.activeCategory(), kind: 'category' });
+    if (this.activeIndustry() !== 'all') chips.push({ label: this.activeIndustry(), kind: 'industry' });
+    if (this.activeAts() !== 'all')      chips.push({ label: `ATS ${this.activeAts()}`, kind: 'ats' });
+    if (this.activePremium() !== 'all')  chips.push({ label: this.activePremium() === 'free' ? 'Free only' : 'Premium only', kind: 'premium' });
+    if (this.atsFriendlyOnly())          chips.push({ label: 'ATS friendly', kind: 'atsFriendly' });
+    if (this.photoResumeOnly())          chips.push({ label: 'Photo resume', kind: 'photo' });
+    for (const t of this.activeTags())   chips.push({ label: t, kind: 'tag', value: t });
+    return chips;
+  });
+
+  removeChip(chip: FilterChip): void {
+    switch (chip.kind) {
+      case 'search':      this.clearSearch(); break;
+      case 'category':    this.activeCategory.set('all'); break;
+      case 'industry':    this.activeIndustry.set('all'); break;
+      case 'ats':         this.activeAts.set('all'); break;
+      case 'premium':     this.activePremium.set('all'); break;
+      case 'atsFriendly': this.atsFriendlyOnly.set(false); break;
+      case 'photo':       this.photoResumeOnly.set(false); break;
+      case 'tag':         this.toggleTag(chip.value as TemplateTag); break;
+    }
+  }
+
+  /** Label for the current sort, shown on the collapsed toolbar control. */
+  readonly activeSortLabel = computed(() =>
+    this.sortOptions.find(o => o.value === this.activeSort())?.label ?? 'Sort'
+  );
+
+  /** Count of filters hidden behind the drawer button — drives its badge. */
+  readonly drawerFilterCount = computed(() =>
+    this.activeTags().length
+    + (this.activeIndustry() !== 'all' ? 1 : 0)
+    + (this.activeAts() !== 'all' ? 1 : 0)
+    + (this.activePremium() !== 'all' ? 1 : 0)
+    + (this.atsFriendlyOnly() ? 1 : 0)
+    + (this.photoResumeOnly() ? 1 : 0)
+  );
+
+  /** Rendered in the Pro banner. Read from PLAN_PRICES rather than typed into
+   *  the markup — this banner had drifted to "₹149/month" against a quite
+   *  different real price, which is the kind of claim that must not be
+   *  hand-maintained. The binding carried it through the ₹99 -> ₹49 reprice
+   *  with no edit here. */
+  readonly monthlyPrice = PLAN_PRICES.monthly.display;
+
+  readonly proBenefits = [
+    'All premium templates',
+    'No watermark',
+    'Unlimited resumes',
+    'Cover letter builder',
+    'Job application tracker',
+    'Portfolio builder',
+  ];
 
   readonly categories: (TemplateCategory | 'all')[] = [
     'all', 'Classic & ATS-Safe', 'Modern & Professional', 'Creative & Bold', 'Executive & Two-Column',

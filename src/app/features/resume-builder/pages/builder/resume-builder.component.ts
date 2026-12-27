@@ -35,6 +35,7 @@ import { getCustomSection } from '../../templates/shared/template-helpers';
 // Layout / shared components
 import { ResumePreviewComponent } from '../../components/preview/resume-preview.component';
 import { TemplatePickerComponent } from '../../components/template-picker/template-picker.component';
+import { TemplateThumbComponent } from '../../components/template-thumb/template-thumb.component';
 import { AtsScorePanelComponent } from '../../components/ats-panel/ats-score-panel.component';
 import { AiAssistantPanelComponent } from '../../components/ai-assistant/ai-assistant-panel.component';
 import { ResumeAuthPromptComponent } from '../../components/auth-prompt/resume-auth-prompt.component';
@@ -83,7 +84,7 @@ export const BUILDER_STEPS: BuilderStep[] = [
     EducationFormComponent, ProjectsFormComponent, SkillsFormComponent,
     CertificationsFormComponent, AchievementsFormComponent, LanguagesFormComponent,
     InterestsFormComponent, CustomSectionFormComponent,
-    ResumePreviewComponent, TemplatePickerComponent,
+    ResumePreviewComponent, TemplatePickerComponent, TemplateThumbComponent,
     AtsScorePanelComponent, AiAssistantPanelComponent,
     ResumeAuthPromptComponent, UpgradeModalComponent,
     TemplateGalleryModalComponent,
@@ -114,6 +115,18 @@ export class ResumeBuilderComponent implements OnInit, OnDestroy {
 
   // ── Data ──────────────────────────────────────────────────────────────────
   readonly resume    = computed(() => this.store.activeResume());
+
+  /** Latest estimate emitted by the live preview, shown until an export
+   *  confirms the real number. */
+  readonly estimatedPageCount = signal(1);
+
+  /** Page count of the last exported PDF, but only while the resume still
+   *  matches the one that produced it — any edit to content, template, or
+   *  design drops it back to null and the UI reverts to showing an estimate. */
+  readonly confirmedPageCount = computed(() => {
+    const r = this.resume();
+    return r ? this.pdf.confirmedPageCount(r) : null;
+  });
   readonly atsResult = computed(() => this.atsSvc.compute(this.resume()));
   readonly design    = computed<DesignSettings>(() => ({
     ...DEFAULT_DESIGN, ...(this.resume()?.design ?? {}),

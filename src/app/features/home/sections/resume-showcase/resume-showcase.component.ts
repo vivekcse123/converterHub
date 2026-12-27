@@ -50,7 +50,7 @@ import { RouterLink } from '@angular/router';
             <p class="lp-eyebrow mb-3">Resume Builder</p>
             <h2 class="lp-heading mb-4">A resume that clears the bots and impresses the humans.</h2>
             <p class="section-subtitle mb-8">
-              Real-time ATS scoring, AI-assisted writing, and 30+ professional templates,
+              Real-time ATS scoring, AI-assisted writing, and 77 professional templates,
               exported as a clean, one-click PDF.
             </p>
 

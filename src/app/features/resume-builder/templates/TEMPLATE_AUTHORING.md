@@ -27,6 +27,13 @@ reinvent the wrapper boilerplate.
   custom entry) in `class="resume-entry"` — these two classes are the
   page-break atoms `ResumePreviewComponent.recalculatePages()` and the PDF
   export pipeline use to avoid splitting an entry across a page.
+- **Filling the page height**: if the body should reach the bottom of the page
+  (two-column and sidebar templates), put `display: flex; flex-direction: column`
+  on the template root and `flex: 1 1 auto; min-height: 0` on the body. Never
+  write `min-height: calc(297mm - <header guess>)` — the header grows with long
+  names and wrapping contact lines, and an underestimate pushes the page past
+  297mm, which exports as a trailing blank page. Nine templates shipped with
+  that bug before it was caught.
 - **`.component.css`**: import chain is `styleUrls: ['../shared/print.css', './<id>-template.component.css']` — `print.css` gives you `.resume-page` sizing/padding and the print color-scheme lock; your file only adds the design's unique look.
 
 ## 2. Design tokens — don't hardcode colors/fonts

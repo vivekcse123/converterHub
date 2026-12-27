@@ -8,12 +8,13 @@ import {
   inject,
 } from '@angular/core';
 import { isPlatformBrowser, DOCUMENT } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-faq',
   standalone: true,
-  imports: [IconComponent],
+  imports: [RouterLink, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './faq.component.html',
 })
@@ -24,7 +25,7 @@ export class FaqComponent implements OnInit, OnDestroy {
   private faqSchemaScript?: HTMLScriptElement;
 
   readonly faqs = [
-    { q: 'Is ApnaConverter completely free?', a: 'Yes! Core features including Resume Builder, ATS Checker, Biodata Maker, and 13 free resume templates are 100% free. No credit card required. Premium plans start at ₹99/month for advanced features like the Cover Letter Builder, Portfolio, and 12 premium templates.' },
+    { q: 'Is ApnaConverter completely free?', a: 'Yes! Core features including Resume Builder, ATS Checker, Biodata Maker, and 13 free resume templates are 100% free. No credit card required. Premium plans start at ₹49/month for advanced features like the Cover Letter Builder, Portfolio, and 12 premium templates.' },
     { q: 'Will my resume pass ATS (Applicant Tracking Systems)?', a: 'Absolutely. All templates are tested against modern ATS systems used by Naukri, LinkedIn, and top Indian companies. Each template shows an ATS score so you know exactly how well your resume will perform before you download.' },
     { q: 'What is the difference between free and premium templates?', a: 'Free templates cover all standard resume formats with clean, professional designs. Premium templates include executive layouts, photo-enabled designs, government resume formats with declaration sections, and specialized templates for specific industries.' },
     { q: 'Can I create a government job resume on ApnaConverter?', a: 'Yes! Our Government Resume Builder includes a dedicated template with passport photo upload, declaration section, formal layout, and print-ready A4 format, covering everything required for Indian government job applications.' },

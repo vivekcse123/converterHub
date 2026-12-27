@@ -3,12 +3,18 @@ import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SearchService, SearchResult } from '../../../core/services/search.service';
 
+import { IconComponent } from '../icon/icon.component';
+import { TOOL_ICONS } from '../../data/tool-icons.data';
+import { TOOL_CATEGORY_TINT, TOOL_TINT_FALLBACK } from '../../data/tool-category-tint.data';
+import type { IconName } from '../../data/icon-paths.data';
+import type { ToolCategory } from '../../../core/models/tool.model';
+
 interface ResultGroup { label: string; items: SearchResult[]; }
 
 @Component({
   selector: 'app-global-search',
   standalone: true,
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="relative" #container>
@@ -76,8 +82,8 @@ interface ResultGroup { label: string; items: SearchResult[]; }
                  [class]="'flex items-center gap-3 px-4 py-3 transition-colors border-b border-slate-100 dark:border-slate-800 last:border-0 ' +
                           (indexOf(item) === activeIndex() ? 'bg-slate-50 dark:bg-slate-800' : 'hover:bg-slate-50 dark:hover:bg-slate-800')"
                  (mouseenter)="activeIndex.set(indexOf(item))">
-                <div [class]="'w-8 h-8 rounded-lg flex items-center justify-center text-sm flex-shrink-0 ' + (item.color ? 'bg-gradient-to-br ' + item.color : 'bg-slate-100 dark:bg-slate-800')" aria-hidden="true">
-                  {{ item.icon }}
+                <div [class]="'w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ' + tintFor(item)" aria-hidden="true">
+                  <app-icon [name]="iconFor(item)" [size]="16" />
                 </div>
                 <div class="flex-1 min-w-0">
                   <p class="text-sm font-medium text-slate-800 dark:text-white truncate" [innerHTML]="highlight(item.title)"></p>
@@ -195,5 +201,14 @@ export class GlobalSearchComponent {
 
   focusInput(): void {
     this.searchInputRef?.nativeElement.focus();
+  }
+
+  iconFor(item: SearchResult): IconName {
+    return TOOL_ICONS[item.id] ?? (item.kind === 'page' ? 'file-text' : 'layout-grid');
+  }
+
+  tintFor(item: SearchResult): string {
+    const cat = item.category as ToolCategory | undefined;
+    return (cat && TOOL_CATEGORY_TINT[cat]) || TOOL_TINT_FALLBACK;
   }
 }

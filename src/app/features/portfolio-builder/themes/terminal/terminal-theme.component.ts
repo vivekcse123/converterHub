@@ -5,176 +5,247 @@ import {
 } from '../../models/portfolio.model';
 import { initials, normalizeUrl, socialLinks, visibleSections } from '../shared/theme-helpers';
 import { resolveMediaUrl } from '../../models/portfolio.model';
+import { SiteNavComponent } from '../shared/site-nav.component';
 
+/**
+ * Terminal — "modern developer".
+ *
+ * Structurally its own thing: the hero is a terminal window, experience reads
+ * as a commit log, and projects are repo cards with a language dot. Monospace
+ * throughout regardless of the chosen font, because that is the identity.
+ */
 @Component({
   selector: 'app-terminal-theme',
   standalone: true,
+  imports: [SiteNavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
-    <div class="bg-[#0b0f14] text-slate-300 min-h-full font-mono">
-      <div class="mx-auto px-4 sm:px-8 py-12 sm:py-20" [class]="widthClass()">
+    <div id="top" class="bg-[#0b0e14] text-[#9aa5b1] min-h-full font-mono">
 
-        @for (section of sections(); track section.id; let first = $first) {
-          <div class="mb-6 last:mb-0">
+      <app-site-nav [portfolio]="portfolio()" tone="dark" [widthClass]="widthClass()" />
+
+      @for (section of sections(); track section.id) {
+        <section [id]="section.id" [class]="sectionPad(section)">
+          <div class="mx-auto px-6 sm:px-10" [class]="widthClass()">
             @switch (section.type) {
 
+              <!-- Hero rendered as a terminal window -->
               @case ('hero') {
-                <div class="rounded-xl overflow-hidden border border-white/10 bg-[#11161d]">
-                  <div class="flex items-center gap-1.5 px-4 py-2.5 border-b border-white/10 bg-white/[0.02]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-red-500/70"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
-                    <span class="ml-2 text-[11px] text-slate-500">~/{{ portfolio().username || 'portfolio' }}</span>
+                <div class="rounded-xl border border-white/10 overflow-hidden shadow-2xl">
+                  <div class="flex items-center gap-2 px-4 h-10 bg-white/[0.04] border-b border-white/10">
+                    <span class="w-3 h-3 rounded-full bg-[#ff5f57]"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#febc2e]"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#28c840]"></span>
+                    <span class="ml-3 text-xs text-slate-500">~/{{ portfolio().username || 'portfolio' }}</span>
                   </div>
-                  <div class="p-8 sm:p-12 text-center">
-                    @if (heroCfg(section).photoUrl) {
-                      <img [src]="resolveMediaUrl(heroCfg(section).photoUrl)" alt="" class="w-20 h-20 rounded-lg object-cover mx-auto mb-5 border border-white/10">
-                    } @else {
-                      <div class="w-20 h-20 rounded-lg mx-auto mb-5 flex items-center justify-center text-lg font-bold text-white" [style.background]="accent()">{{ initials(heroCfg(section).headline) }}</div>
+                  <div class="p-6 sm:p-10 text-sm leading-7">
+                    <p><span [style.color]="accent()">$</span> whoami</p>
+                    <h1 class="mt-2 text-3xl sm:text-5xl font-bold text-white leading-tight">
+                      {{ heroCfg(section).headline || 'Your name or headline' }}
+                    </h1>
+                    @if (heroCfg(section).subheadline) {
+                      <p class="mt-5"><span [style.color]="accent()">$</span> cat role.txt</p>
+                      <p class="mt-1 text-base text-[#b9c2cc] max-w-2xl leading-relaxed">{{ heroCfg(section).subheadline }}</p>
                     }
-                    <p class="text-xs" [style.color]="accent()">$ whoami</p>
-                    <h1 class="text-3xl sm:text-5xl font-bold text-white mt-1">{{ heroCfg(section).headline || 'your_name' }}</h1>
-                    <p class="mt-3 text-sm text-slate-400 max-w-md mx-auto leading-relaxed">{{ heroCfg(section).subheadline }}</p>
+                    @if (links().length) {
+                      <p class="mt-5"><span [style.color]="accent()">$</span> ls links/</p>
+                      <div class="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+                        @for (l of links(); track l.key) {
+                          <a [href]="l.url" target="_blank" rel="noopener"
+                             class="underline underline-offset-4 hover:text-white transition-colors"
+                             [style.color]="accent()">{{ l.label.toLowerCase() }}</a>
+                        }
+                      </div>
+                    }
                     @if (heroCfg(section).ctaLabel) {
-                      <a [href]="normalizeUrl(heroCfg(section).ctaUrl)" class="inline-flex items-center gap-1.5 mt-7 px-5 py-2 rounded-md text-xs font-bold border transition-colors"
-                         [style.color]="accent()" [style.border-color]="accent()">
-                        &gt; {{ heroCfg(section).ctaLabel }}
-                      </a>
+                      <a [href]="normalizeUrl(heroCfg(section).ctaUrl)"
+                         class="inline-block mt-7 px-5 py-2.5 rounded-md text-sm font-semibold text-[#0b0e14]"
+                         [style.background]="accent()">{{ heroCfg(section).ctaLabel }}</a>
                     }
+                    <p class="mt-6 flex items-center gap-1">
+                      <span [style.color]="accent()">$</span>
+                      <span class="inline-block w-2 h-4 animate-pulse" [style.background]="accent()"></span>
+                    </p>
                   </div>
                 </div>
               }
 
               @case ('about') {
-                <div class="code-card">
-                  <p class="comment">// about.md</p>
-                  <p class="mt-2 text-sm text-slate-300 leading-relaxed whitespace-pre-line" [innerHTML]="aboutCfg(section).body"></p>
+                <div>
+                  <h2 class="cmt mb-4">// about</h2>
+                  <div class="text-base leading-relaxed text-[#b9c2cc] max-w-3xl whitespace-pre-line"
+                       [innerHTML]="aboutCfg(section).body"></div>
                   @if (aboutCfg(section).highlights.length) {
-                    <div class="flex flex-wrap gap-2 mt-4">
+                    <ul class="mt-6 space-y-1.5">
                       @for (h of aboutCfg(section).highlights; track h) {
-                        <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">{{ h }}</span>
+                        <li class="text-sm"><span [style.color]="accent()">▸</span> {{ h }}</li>
                       }
-                    </div>
+                    </ul>
                   }
                 </div>
               }
 
+              <!-- Skills as a syntax-highlighted object literal -->
               @case ('skills') {
-                <div class="code-card">
-                  <p class="comment">// skills.json</p>
-                  <div class="mt-2 space-y-3">
+                <div>
+                  <h2 class="cmt mb-4">// stack</h2>
+                  <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6 text-sm overflow-x-auto">
+                    <p class="text-slate-500">const stack = {{ '{' }}</p>
                     @for (group of skillsCfg(section).groups; track group.id) {
-                      <div>
-                        <p class="text-[11px] text-slate-500 mb-1">"{{ group.label }}": [</p>
-                        <div class="flex flex-wrap gap-1.5 pl-4">
-                          @for (item of group.items; track item.name) {
-                            <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 text-emerald-400">"{{ item.name }}"</span>
+                      <p class="pl-6">
+                        <span [style.color]="accent()">{{ toKey(group.label) }}</span><span class="text-slate-500">: [</span>
+                        <span class="text-[#b9c2cc]">{{ quoteList(group.items) }}</span><span class="text-slate-500">],</span>
+                      </p>
+                    }
+                    <p class="text-slate-500">{{ '}' }};</p>
+                  </div>
+                </div>
+              }
+
+              <!-- Experience as a commit log -->
+              @case ('experience') {
+                <div>
+                  <h2 class="cmt mb-6">// git log --author="{{ portfolio().displayName || portfolio().username }}"</h2>
+                  <div class="relative pl-6 border-l border-white/10 space-y-8">
+                    @for (item of experienceCfg(section).items; track $index) {
+                      <div class="relative">
+                        <span class="absolute -left-[1.655rem] top-2 w-2.5 h-2.5 rounded-full ring-4 ring-[#0b0e14]"
+                              [style.background]="accent()"></span>
+                        <p class="text-xs text-slate-500">
+                          commit · {{ item.startDate }} → {{ item.current ? 'HEAD' : item.endDate }}
+                        </p>
+                        <p class="mt-1 text-base font-bold text-white">{{ item.role }}</p>
+                        <p class="text-sm" [style.color]="accent()">{{ item.company }}</p>
+                        @if (item.bullets.length) {
+                          <ul class="mt-3 space-y-1">
+                            @for (b of item.bullets; track $index) {
+                              <li class="text-sm leading-relaxed text-[#9aa5b1]">
+                                <span class="text-[#28c840]">+</span> {{ b }}
+                              </li>
+                            }
+                          </ul>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Repo cards -->
+              @case ('projects') {
+                <div>
+                  <h2 class="cmt mb-6">// repositories</h2>
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    @for (item of projectsCfg(section).items; track $index) {
+                      <article class="rounded-xl border border-white/10 bg-white/[0.03] p-5 transition-colors hover:border-white/25">
+                        <div class="flex items-start justify-between gap-3">
+                          <h3 class="text-sm font-bold text-white break-words">{{ item.title }}</h3>
+                          @if (item.featured) {
+                            <span class="shrink-0 text-[10px] px-2 py-0.5 rounded-full border border-white/15 text-slate-400">pinned</span>
                           }
                         </div>
-                        <p class="text-[11px] text-slate-500">]</p>
-                      </div>
-                    }
-                  </div>
-                </div>
-              }
-
-              @case ('experience') {
-                <div class="code-card">
-                  <p class="comment">// experience.log</p>
-                  <div class="mt-3 space-y-5">
-                    @for (item of experienceCfg(section).items; track $index) {
-                      <div class="border-l-2 pl-4" [style.border-color]="accent()">
-                        <p class="text-[11px] text-slate-500">{{ item.startDate }} → {{ item.current ? 'now' : item.endDate }}</p>
-                        <p class="text-sm font-bold text-white">{{ item.role }} <span class="text-slate-500">&#64;</span> {{ item.company }}</p>
-                        <ul class="mt-1.5 space-y-1">
-                          @for (b of item.bullets; track $index) { <li class="text-[13px] text-slate-400">- {{ b }}</li> }
-                        </ul>
-                      </div>
-                    }
-                  </div>
-                </div>
-              }
-
-              @case ('projects') {
-                <div class="code-card">
-                  <p class="comment">// projects/</p>
-                  <div class="mt-3 grid sm:grid-cols-2 gap-3">
-                    @for (item of projectsCfg(section).items; track $index) {
-                      <div class="rounded-lg border border-white/10 bg-black/20 overflow-hidden">
-                        @if (item.imageUrl) { <img [src]="resolveMediaUrl(item.imageUrl)" alt="" class="w-full aspect-[16/9] object-cover opacity-90"> }
-                        <div class="p-3">
-                          <p class="text-sm font-bold text-white">{{ item.title }}</p>
-                          <p class="text-[12px] text-slate-400 mt-1 leading-relaxed" [innerHTML]="item.description"></p>
-                          <div class="flex flex-wrap gap-1 mt-2">
-                            @for (t of item.tags; track t) { <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5" [style.color]="accent()">{{ t }}</span> }
+                        @if (item.description) {
+                          <p class="mt-2 text-sm leading-relaxed text-[#9aa5b1]">{{ item.description }}</p>
+                        }
+                        @if (item.tags.length) {
+                          <div class="mt-4 flex items-center gap-3 flex-wrap text-xs text-slate-500">
+                            <span class="flex items-center gap-1.5">
+                              <span class="w-2.5 h-2.5 rounded-full" [style.background]="accent()"></span>
+                              {{ item.tags[0] }}
+                            </span>
+                            @for (t of item.tags.slice(1); track t) { <span>{{ t }}</span> }
                           </div>
-                          <div class="flex items-center gap-3 mt-2">
-                            @if (item.url) { <a [href]="normalizeUrl(item.url)" class="text-[11px] font-bold text-slate-300">./demo</a> }
-                            @if (item.githubUrl) { <a [href]="normalizeUrl(item.githubUrl)" class="text-[11px] font-bold text-slate-500">./source</a> }
+                        }
+                        @if (item.url || item.githubUrl) {
+                          <div class="mt-4 pt-3 border-t border-white/10 flex gap-4 text-sm">
+                            @if (item.githubUrl) {
+                              <a [href]="normalizeUrl(item.githubUrl)" target="_blank" rel="noopener"
+                                 class="font-semibold" [style.color]="accent()">clone →</a>
+                            }
+                            @if (item.url) {
+                              <a [href]="normalizeUrl(item.url)" target="_blank" rel="noopener"
+                                 class="text-slate-400 hover:text-white transition-colors">demo</a>
+                            }
                           </div>
-                        </div>
-                      </div>
+                        }
+                      </article>
                     }
                   </div>
                 </div>
               }
 
               @case ('education') {
-                <div class="code-card">
-                  <p class="comment">// education.yml</p>
-                  <div class="mt-2 space-y-2">
+                <div>
+                  <h2 class="cmt mb-4">// education</h2>
+                  <div class="space-y-3 text-sm">
                     @for (item of educationCfg(section).items; track $index) {
-                      <p class="text-[13px] text-slate-400"><span class="text-slate-200 font-bold">{{ item.institution }}</span> — {{ item.degree }}, {{ item.field }} <span class="text-slate-600">({{ item.startDate }}–{{ item.endDate }})</span></p>
-                    }
-                  </div>
-                </div>
-              }
-
-              @case ('testimonials') {
-                <div class="code-card">
-                  <p class="comment">// reviews.txt</p>
-                  <div class="mt-3 grid sm:grid-cols-2 gap-3">
-                    @for (item of testimonialsCfg(section).items; track $index) {
-                      <div class="rounded-lg border border-white/10 bg-black/20 p-3">
-                        <p class="text-[13px] text-slate-300 italic">"{{ item.quote }}"</p>
-                        <p class="text-[11px] text-slate-500 mt-2">— {{ item.author }}, {{ item.role }}</p>
+                      <div class="flex items-baseline justify-between gap-6">
+                        <p class="text-white">{{ item.degree }}{{ item.field ? ', ' + item.field : '' }}
+                          <span class="text-slate-500">&#64; {{ item.institution }}</span></p>
+                        <p class="text-xs text-slate-600 whitespace-nowrap">{{ item.startDate }}–{{ item.endDate }}</p>
                       </div>
                     }
                   </div>
                 </div>
               }
 
-              @case ('contact') {
-                <div class="code-card text-center">
-                  <p class="comment">// contact.sh</p>
-                  <p class="mt-3 text-xl font-bold text-white">$ ./get_in_touch</p>
-                  <div class="flex items-center justify-center gap-4 mt-4 flex-wrap text-sm">
-                    @if (contactCfg(section).showEmail && portfolio().email) {
-                      <a [href]="'mailto:' + portfolio().email" class="font-semibold" [style.color]="accent()">{{ portfolio().email }}</a>
+              @case ('testimonials') {
+                <div>
+                  <h2 class="cmt mb-6">// references</h2>
+                  <div class="space-y-4">
+                    @for (item of testimonialsCfg(section).items; track $index) {
+                      <figure class="rounded-xl border-l-2 bg-white/[0.03] pl-5 pr-5 py-4"
+                              [style.border-left-color]="accent()">
+                        <blockquote class="text-sm leading-relaxed text-[#b9c2cc]">{{ item.quote }}</blockquote>
+                        <figcaption class="mt-3 text-xs text-slate-500">
+                          — {{ item.author }}@if (item.role) {, {{ item.role }}}
+                        </figcaption>
+                      </figure>
                     }
-                    @if (contactCfg(section).showPhone && portfolio().phone) { <span class="text-slate-400">{{ portfolio().phone }}</span> }
+                  </div>
+                </div>
+              }
+
+              @case ('contact') {
+                <div class="rounded-xl border border-white/10 bg-white/[0.03] p-8 sm:p-12">
+                  <p class="text-sm"><span [style.color]="accent()">$</span> ./contact.sh</p>
+                  <h2 class="mt-3 text-2xl sm:text-3xl font-bold text-white">{{ contactHeading(section) }}</h2>
+                  <div class="mt-7 flex flex-wrap gap-3">
+                    @if (contactCfg(section).showEmail && portfolio().email) {
+                      <a [href]="normalizeUrl(portfolio().email)"
+                         class="px-5 py-2.5 rounded-md text-sm font-semibold text-[#0b0e14]"
+                         [style.background]="accent()">{{ portfolio().email }}</a>
+                    }
+                    @if (contactCfg(section).showPhone && portfolio().phone) {
+                      <a [href]="normalizeUrl(portfolio().phone)"
+                         class="px-5 py-2.5 rounded-md text-sm border border-white/15 text-[#b9c2cc]">{{ portfolio().phone }}</a>
+                    }
                   </div>
                   @if (contactCfg(section).showSocial && links().length) {
-                    <div class="flex items-center justify-center gap-4 mt-3">
-                      @for (l of links(); track l.key) { <a [href]="l.url" class="text-xs text-slate-500 hover:text-slate-200 transition-colors">{{ l.label }}</a> }
+                    <div class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                      @for (l of links(); track l.key) {
+                        <a [href]="l.url" target="_blank" rel="noopener"
+                           class="text-slate-500 hover:text-white transition-colors">{{ l.label.toLowerCase() }}</a>
+                      }
                     </div>
                   }
                 </div>
               }
             }
           </div>
-        }
+        </section>
+      }
 
-        <footer class="mt-8 pt-6 border-t border-white/5 text-center text-[11px] text-slate-600">
-          # © {{ year }} {{ portfolio().displayName || portfolio().username }}
-        </footer>
-      </div>
+      <footer class="border-t border-white/10">
+        <div class="mx-auto px-6 sm:px-10 py-8 text-xs text-slate-600" [class]="widthClass()">
+          © {{ year }} {{ portfolio().displayName || portfolio().username }}
+        </div>
+      </footer>
     </div>
   `,
   styles: [`
-    .comment { @apply text-[11px] text-slate-600; }
-    .code-card { @apply rounded-xl border border-white/10 bg-[#11161d] p-6; }
+    .cmt { @apply text-xs tracking-wide text-slate-600; }
   `],
 })
 export class TerminalThemeComponent {
@@ -184,8 +255,29 @@ export class TerminalThemeComponent {
   readonly year = new Date().getFullYear();
 
   sections(): PortfolioSection[] { return visibleSections(this.portfolio()); }
-  accent(): string { return this.portfolio().theme.accentColor || '#22d3ee'; }
-  widthClass(): string { return this.portfolio().theme.layoutWidth === 'narrow' ? 'max-w-xl' : 'max-w-2xl'; }
+  accent(): string { return this.portfolio().theme.accentColor || '#34d399'; }
+  widthClass(): string { return this.portfolio().theme.layoutWidth === 'narrow' ? 'max-w-3xl' : 'max-w-4xl'; }
+
+  sectionPad(s: PortfolioSection): string {
+    return s.type === 'hero' ? 'pt-12 pb-16 sm:pt-16 sm:pb-20' : 'py-12 sm:py-16';
+  }
+
+  /** `Languages & Frameworks` -> `languagesFrameworks`, for the object literal. */
+  toKey(label: string): string {
+    const parts = (label || 'skills').replace(/[^a-zA-Z0-9 ]/g, '').trim().split(/\s+/);
+    return parts.map((w, i) => i === 0
+      ? w.toLowerCase()
+      : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join('');
+  }
+
+  quoteList(items: { name: string }[]): string {
+    return items.map(i => `'${i.name}'`).join(', ');
+  }
+
+  contactHeading(s: PortfolioSection): string {
+    return this.contactCfg(s).ctaLabel?.trim() || 'Open to new work';
+  }
+
   initials = initials;
   resolveMediaUrl = resolveMediaUrl;
   normalizeUrl = normalizeUrl;

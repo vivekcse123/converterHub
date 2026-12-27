@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-terms',
   standalone: true,
+  imports: [PageHeaderComponent],
   template: `
-    <div class="bg-gradient-to-r from-slate-700 to-slate-900 text-white py-14">
-      <div class="container-app text-center">
-        <h1 class="text-3xl md:text-4xl font-extrabold mb-3">Terms of Service</h1>
-        <p class="text-slate-300 text-lg max-w-md mx-auto">Last updated: May 2026</p>
-      </div>
-    </div>
+    <app-page-header
+      heading="Terms of Service"
+      subheading="The rules that apply when you use ApnaConverter."
+      meta="Last updated: May 2026" />
 
     <div class="container-app max-w-3xl py-14">
       <div class="space-y-10 text-slate-700 dark:text-slate-300">

@@ -1,102 +1,113 @@
-import {
-  Component,
-  ChangeDetectionStrategy,
-  OnInit,
-  OnDestroy,
-  PLATFORM_ID,
-  inject,
-  signal,
-} from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import type { IconName } from '../../../../shared/data/icon-paths.data';
 
-interface Testimonial {
-  quote: string;
-  name: string;
-  role: string;
-  initials: string;
-  avatarBg: string;
+/**
+ * Trust section.
+ *
+ * This slot previously held a testimonial carousel with invented reviewers,
+ * an invented "4.8/5 from 320+ reviews" rating and placement claims naming
+ * real employers. None of it came from a review source, so it was removed
+ * rather than restyled — fabricated social proof is a liability, not a
+ * conversion aid, and the brief forbids it.
+ *
+ * What replaces it is deliberately narrow: every line below is a property of
+ * the product that can be checked in the codebase. If one stops being true,
+ * delete it here. Do not add a claim to this list that you cannot point at
+ * code for.
+ *
+ * Provenance of each claim:
+ *   38 tools      — TOOLS registry in core/models/tool.model.ts
+ *   no account    — converter routes use optionalAuth; outputs are released
+ *                   by a per-file download token, not a login
+ *   2-hour delete — FILE_EXPIRY_HOURS (default 2) swept hourly by
+ *                   utils/fileCleanup.js
+ *   on-device bg  — @imgly/background-removal runs in the browser; the image
+ *                   is never uploaded
+ */
+interface TrustPoint {
+  icon: IconName;
+  title: string;
+  body: string;
 }
-
-const AUTO_ADVANCE_MS = 6000;
 
 @Component({
   selector: 'app-testimonials',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, IconComponent],
   template: `
-    <section class="lp-section bg-white dark:bg-slate-950">
+    <!-- Composition note (2026 redesign): this was a fourth 4-up grid of
+         bordered cards. The content is four parallel guarantees, so it is now
+         four columns divided by vertical rules — same information, no card
+         chrome, and visually distinct from the spec list further up the page.
+         Numbering makes the parallelism explicit. -->
+    <section class="lp-section bg-elevated">
       <div class="container-app">
-        <div class="max-w-2xl mx-auto text-center mb-12">
-          <p class="lp-eyebrow mb-3 justify-center">Testimonials</p>
-          <h2 class="lp-heading mb-3">Trusted by job seekers across India</h2>
-          <div class="flex items-center justify-center gap-1.5 text-sm" role="img" aria-label="4.8 out of 5 stars from 320+ reviews">
-            <span class="text-amber-400" aria-hidden="true">★★★★★</span>
-            <span class="text-slate-500 dark:text-slate-400">4.8/5 from 320+ reviews</span>
-          </div>
+        <div class="mx-auto mb-12 max-w-2xl text-center">
+          <p class="eyebrow mb-3 justify-center">Checkable, not impressive</p>
+          <h2 class="display-2">No account, no watermark, no catch</h2>
+          <p class="section-subtitle mt-4">
+            Every claim here is something you can verify on your first visit —
+            we would rather be checkable than impressive.
+          </p>
         </div>
 
-        <div class="relative max-w-2xl mx-auto">
-          <div class="lp-card p-8 sm:p-10 text-center min-h-[220px] flex flex-col justify-center">
-            <div class="flex justify-center gap-0.5 text-amber-400 mb-5" role="img" aria-label="5 stars">★★★★★</div>
-            <p class="text-lg text-slate-700 dark:text-slate-200 leading-relaxed mb-6">"{{ active().quote }}"</p>
-            <div class="flex items-center justify-center gap-3">
-              <span class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white shrink-0" [class]="active().avatarBg">{{ active().initials }}</span>
-              <span class="text-left">
-                <span class="block text-sm font-bold text-slate-800 dark:text-white">{{ active().name }}</span>
-                <span class="block text-xs text-slate-400">{{ active().role }}</span>
-              </span>
-            </div>
-          </div>
+        <ul class="mx-auto grid max-w-6xl list-none grid-cols-1 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-4 lg:gap-y-0">
+          @for (point of points; track point.title; let i = $index) {
+            <li class="px-0 lg:px-6 lg:border-l lg:border-border lg:first:border-l-0 lg:first:pl-0">
+              <div class="flex items-center gap-2.5">
+                <span class="lp-icon-tile">
+                  <app-icon [name]="point.icon" [size]="18" />
+                </span>
+                <span class="text-[0.6875rem] font-bold tracking-[0.08em] text-content-muted numeric">
+                  0{{ i + 1 }}
+                </span>
+              </div>
+              <h3 class="mt-4 text-[0.9375rem] font-semibold text-content-primary">
+                {{ point.title }}
+              </h3>
+              <p class="mt-1.5 text-[0.8125rem] leading-relaxed text-content-secondary">
+                {{ point.body }}
+              </p>
+            </li>
+          }
+        </ul>
 
-          <button type="button" (click)="prev()" aria-label="Previous testimonial"
-            class="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md items-center justify-center text-slate-500 dark:text-slate-300 hover:text-primary-600 transition-colors">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <button type="button" (click)="next()" aria-label="Next testimonial"
-            class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md items-center justify-center text-slate-500 dark:text-slate-300 hover:text-primary-600 transition-colors">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-
-          <div class="flex justify-center gap-2 mt-7">
-            @for (t of testimonials; track t.name; let i = $index) {
-              <button type="button" (click)="goTo(i)" [attr.aria-label]="'Show testimonial ' + (i + 1)" [attr.aria-current]="i === index()"
-                class="h-1.5 rounded-full transition-all duration-slow"
-                [class]="i === index() ? 'w-6 bg-primary-600' : 'w-1.5 bg-slate-200 dark:bg-slate-700'"></button>
-            }
-          </div>
-        </div>
+        <p class="mt-12 text-center text-[0.8125rem] text-content-secondary">
+          <a routerLink="/tools"
+             class="font-semibold text-primary-600 underline decoration-primary-300 underline-offset-4
+                    hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2
+                    focus-visible:ring-primary-500 rounded dark:text-primary-400 dark:hover:text-primary-300"
+            >Browse all 38 tools</a>
+          — no sign-up required to use them.
+        </p>
       </div>
     </section>
   `,
 })
-export class TestimonialsComponent implements OnInit, OnDestroy {
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  private timer?: ReturnType<typeof setInterval>;
-
-  readonly testimonials: Testimonial[] = [
-    { quote: 'Got placed at Infosys after optimizing my resume with the ATS score. The templates are clean and professional!', name: 'Priya S.', role: 'Software Engineer, Mumbai', initials: 'PS', avatarBg: 'bg-primary-500' },
-    { quote: 'The marriage biodata templates are beautiful. My family loved the quality of the PDF. Highly recommended!', name: 'Rahul M.', role: 'Chartered Accountant, Delhi', initials: 'RM', avatarBg: 'bg-rose-500' },
-    { quote: 'Best resume builder for freshers. Completely free, no hidden charges. Got placed in TCS in my first attempt!', name: 'Ananya K.', role: 'Fresher, Bangalore', initials: 'AK', avatarBg: 'bg-emerald-600' },
+export class TestimonialsComponent {
+  readonly points: TrustPoint[] = [
+    {
+      icon: 'zap',
+      title: 'Start without an account',
+      body: 'Upload, convert and download the result as a guest. Registration only unlocks saving work to the cloud.',
+    },
+    {
+      icon: 'shield-check',
+      title: 'Files deleted within 2 hours',
+      body: 'Uploads and converted output are swept automatically. Nothing is kept once you have your file.',
+    },
+    {
+      icon: 'layout-grid',
+      title: '38 tools in one place',
+      body: 'PDF, image and document conversion plus resume, biodata and portfolio builders — one consistent interface.',
+    },
+    {
+      icon: 'lock',
+      title: 'Background removal stays local',
+      body: 'The background remover runs entirely in your browser. That photo is never sent to a server.',
+    },
   ];
-
-  readonly index = signal(0);
-  readonly active = signal(this.testimonials[0]);
-
-  ngOnInit(): void {
-    if (this.isBrowser) {
-      this.timer = setInterval(() => this.next(), AUTO_ADVANCE_MS);
-    }
-  }
-
-  ngOnDestroy(): void {
-    if (this.timer) clearInterval(this.timer);
-  }
-
-  goTo(i: number): void {
-    this.index.set(i);
-    this.active.set(this.testimonials[i]);
-  }
-
-  next(): void { this.goTo((this.index() + 1) % this.testimonials.length); }
-  prev(): void { this.goTo((this.index() - 1 + this.testimonials.length) % this.testimonials.length); }
 }

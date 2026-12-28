@@ -47,7 +47,15 @@ type ConvTab = 'history' | 'queue';
 
         <div class="card-bordered overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="data-table">
+            <table class="data-table table-fixed min-w-[46rem] [&_tbody_td]:py-3.5">
+              <colgroup>
+                <col class="w-[22%]">
+                <col class="w-[28%]">
+                <col class="w-[12%]">
+                <col class="w-[10%]">
+                <col class="w-[10%]">
+                <col class="w-[18%]">
+              </colgroup>
               <thead>
                 <tr>
                   <th>Tool</th>
@@ -67,13 +75,13 @@ type ConvTab = 'history' | 'queue';
                   <tr><td colspan="6" class="py-10 text-center text-content-muted">No conversions match these filters.</td></tr>
                 } @else {
                   @for (c of conversions(); track c._id) {
-                    <tr> [title]="c.errorMessage || ''">
-                      <td class="font-medium text-content-primary">{{ c.tool }}</td>
-                      <td class="text-content-secondary">{{ c.user?.email || 'Guest' }}</td>
+                    <tr [title]="c.errorMessage || ''">
+                      <td class="font-medium text-content-primary break-words">{{ c.tool }}</td>
+                      <td class="text-content-secondary"><span class="block truncate">{{ c.user?.email || 'Guest' }}</span></td>
                       <td><app-badge [variant]="c.status === 'completed' ? 'success' : c.status === 'failed' ? 'danger' : 'warning'" size="sm">{{ c.status | titlecase }}</app-badge></td>
-                      <td class="text-content-muted">{{ formatBytes(c.inputSizeBytes) }}</td>
-                      <td class="text-content-muted">{{ c.processingTimeMs ? (c.processingTimeMs / 1000 | number: '1.1-1') + 's' : '—' }}</td>
-                      <td class="text-content-muted">{{ c.createdAt | date: 'short' }}</td>
+                      <td class="text-content-muted whitespace-nowrap tabular-nums">{{ formatBytes(c.inputSizeBytes) }}</td>
+                      <td class="text-content-muted whitespace-nowrap tabular-nums">{{ c.processingTimeMs ? (c.processingTimeMs / 1000 | number: '1.1-1') + 's' : '—' }}</td>
+                      <td class="text-content-muted whitespace-nowrap">{{ c.createdAt | date: 'short' }}</td>
                     </tr>
                   }
                 }

@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, computed, input } from '@angular/core';
 import { PortfolioData, PortfolioSection, resolveMediaUrl } from '../../models/portfolio.model';
 import { ThemeTokensDirective } from '../shared/theme-tokens.directive';
+import { ImageFallbackDirective } from '../shared/image-fallback.directive';
 import { PortfolioAnchorDirective } from '../shared/portfolio-anchor.directive';
 import { SiteNavComponent } from '../shared/site-nav.component';
 import { SiteFooterComponent } from '../shared/site-footer.component';
@@ -26,7 +27,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
 @Component({
   selector: 'app-executive-theme',
   standalone: true,
-  imports: [ThemeTokensDirective, PortfolioAnchorDirective, SiteNavComponent, SiteFooterComponent, PortfolioContactFormComponent],
+  imports: [ImageFallbackDirective, ThemeTokensDirective, PortfolioAnchorDirective, SiteNavComponent, SiteFooterComponent, PortfolioContactFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -54,7 +55,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                       @if (c.hero(section).photoUrl) {
                         <img [src]="resolveMediaUrl(c.hero(section).photoUrl)"
                              [alt]="'Portrait of ' + (c.hero(section).headline || portfolio().username)"
-                             width="300" height="360" loading="eager">
+                             width="300" height="360" loading="eager" pfImg="avatar" [pfImgName]="c.hero(section).headline || portfolio().username">
                       } @else {
                         <div class="ex-portrait-empty" aria-hidden="true">{{ initials(c.hero(section).headline || portfolio().username) }}</div>
                       }
@@ -87,7 +88,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                     <div class="ex-portrait ex-portrait-centred">
                       <img [src]="resolveMediaUrl(c.hero(section).photoUrl)"
                            [alt]="'Portrait of ' + (c.hero(section).headline || portfolio().username)"
-                           width="180" height="180" loading="eager">
+                           width="180" height="180" loading="eager" pfImg="avatar" [pfImgName]="c.hero(section).headline || portfolio().username">
                     </div>
                   }
                 </div>
@@ -205,7 +206,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                     <article class="ex-engagement">
                       @if (p.imageUrl) {
                         <figure class="ex-engagement-art">
-                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — engagement image'" width="300" height="200" loading="lazy">
+                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — engagement image'" width="300" height="200" loading="lazy" pfImg="cover">
                         </figure>
                       }
                       <div class="ex-engagement-body">

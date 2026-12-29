@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, computed, input } from '@angular/core';
 import { PortfolioData, PortfolioSection, resolveMediaUrl } from '../../models/portfolio.model';
 import { ThemeTokensDirective } from '../shared/theme-tokens.directive';
+import { ImageFallbackDirective } from '../shared/image-fallback.directive';
 import { PortfolioAnchorDirective } from '../shared/portfolio-anchor.directive';
 import { SiteNavComponent } from '../shared/site-nav.component';
 import { SiteFooterComponent } from '../shared/site-footer.component';
@@ -26,7 +27,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
 @Component({
   selector: 'app-freelance-theme',
   standalone: true,
-  imports: [
+  imports: [ImageFallbackDirective, 
     ThemeTokensDirective,
     PortfolioAnchorDirective, SiteNavComponent, SiteFooterComponent,
     PortfolioContactFormComponent, ScrollRevealDirective,
@@ -66,7 +67,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                     @if (!heroSplit() && c.hero(section).photoUrl) {
                       <img class="fl-avatar-lg" [src]="resolveMediaUrl(c.hero(section).photoUrl)"
                            [alt]="'Portrait of ' + (c.hero(section).headline || portfolio().username)"
-                           width="112" height="112" loading="eager">
+                           width="112" height="112" loading="eager" pfImg="avatar" [pfImgName]="c.hero(section).headline || portfolio().username">
                     }
 
                     <h1 class="fl-name">{{ c.hero(section).headline || portfolio().username }}</h1>
@@ -105,7 +106,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                       @if (c.hero(section).photoUrl) {
                         <img [src]="resolveMediaUrl(c.hero(section).photoUrl)"
                              [alt]="'Portrait of ' + (c.hero(section).headline || portfolio().username)"
-                             width="460" height="520" loading="eager">
+                             width="460" height="520" loading="eager" pfImg="avatar" [pfImgName]="c.hero(section).headline || portfolio().username">
                       } @else {
                         <span class="fl-art-empty" aria-hidden="true">{{ initials(c.hero(section).headline || portfolio().username) }}</span>
                       }
@@ -124,7 +125,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                   @if (c.about(section).body) { <div class="fl-prose">{{ c.about(section).body }}</div> }
                   @if (c.about(section).imageUrl) {
                     <figure class="fl-about-art">
-                      <img [src]="resolveMediaUrl(c.about(section).imageUrl)" alt="" width="420" height="480" loading="lazy">
+                      <img [src]="resolveMediaUrl(c.about(section).imageUrl)" alt="" width="420" height="480" loading="lazy" pfImg="cover">
                     </figure>
                   }
                 </div>
@@ -185,7 +186,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                          [attr.target]="p.url || p.githubUrl ? '_blank' : null"
                          [attr.tabindex]="p.url || p.githubUrl ? null : -1" rel="noopener">
                         @if (p.imageUrl) {
-                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — case study image'" loading="lazy" width="640" height="440">
+                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — case study image'" loading="lazy" width="640" height="440" pfImg="cover">
                         } @else {
                           <span class="fl-art-empty fl-art-empty-sm" aria-hidden="true">{{ pad2(pi) }}</span>
                         }
@@ -231,7 +232,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                       <blockquote>{{ t.quote }}</blockquote>
                       <figcaption>
                         @if (t.avatarUrl) {
-                          <img [src]="resolveMediaUrl(t.avatarUrl)" [alt]="t.author" width="46" height="46" loading="lazy">
+                          <img [src]="resolveMediaUrl(t.avatarUrl)" [alt]="t.author" width="46" height="46" loading="lazy" pfImg="avatar" [pfImgName]="t.author">
                         } @else {
                           <span class="fl-quote-initials" aria-hidden="true">{{ initials(t.author) }}</span>
                         }
@@ -365,7 +366,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                   @for (post of c.blog(section).items; track $index) {
                     <a class="fl-card fl-card-link" [pfAnchor]="normalizeUrl(post.url)" target="_blank" rel="noopener">
                       @if (post.coverUrl) {
-                        <img class="fl-post-cover" [src]="resolveMediaUrl(post.coverUrl)" [alt]="post.title" width="420" height="236" loading="lazy">
+                        <img class="fl-post-cover" [src]="resolveMediaUrl(post.coverUrl)" [alt]="post.title" width="420" height="236" loading="lazy" pfImg="cover">
                       }
                       @if (post.date) { <p class="fl-card-when">{{ post.date }}</p> }
                       <h3 class="fl-h3">{{ post.title }}</h3>

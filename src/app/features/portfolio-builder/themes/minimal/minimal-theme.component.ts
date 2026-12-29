@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, computed, input } from '@angular/core';
 import { PortfolioData, PortfolioSection, resolveMediaUrl } from '../../models/portfolio.model';
 import { ThemeTokensDirective } from '../shared/theme-tokens.directive';
+import { ImageFallbackDirective } from '../shared/image-fallback.directive';
 import { PortfolioAnchorDirective } from '../shared/portfolio-anchor.directive';
 import { SiteNavComponent } from '../shared/site-nav.component';
 import { SiteFooterComponent } from '../shared/site-footer.component';
@@ -26,7 +27,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
 @Component({
   selector: 'app-minimal-theme',
   standalone: true,
-  imports: [ThemeTokensDirective, PortfolioAnchorDirective, SiteNavComponent, SiteFooterComponent, PortfolioContactFormComponent],
+  imports: [ImageFallbackDirective, ThemeTokensDirective, PortfolioAnchorDirective, SiteNavComponent, SiteFooterComponent, PortfolioContactFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -88,7 +89,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                       @if (c.hero(section).photoUrl) {
                         <img [src]="resolveMediaUrl(c.hero(section).photoUrl)"
                              [alt]="'Portrait of ' + (c.hero(section).headline || portfolio().username)"
-                             width="320" height="400" loading="eager">
+                             width="320" height="400" loading="eager" pfImg="avatar" [pfImgName]="c.hero(section).headline || portfolio().username">
                       } @else {
                         <div class="mn-portrait-fallback" aria-hidden="true">{{ initials(c.hero(section).headline || portfolio().username) }}</div>
                       }
@@ -179,7 +180,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                       <article class="mn-project">
                         @if (p.imageUrl) {
                           <a class="mn-project-shot" [pfAnchor]="normalizeUrl(p.url || p.githubUrl)" [attr.target]="p.url || p.githubUrl ? '_blank' : null" rel="noopener">
-                            <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — project screenshot'" loading="lazy" width="360" height="225">
+                            <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — project screenshot'" loading="lazy" width="360" height="225" pfImg="cover">
                           </a>
                         }
                         <div class="mn-project-body">
@@ -276,7 +277,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                       <figure class="mn-quote">
                         <blockquote>{{ t.quote }}</blockquote>
                         <figcaption>
-                          @if (t.avatarUrl) { <img [src]="resolveMediaUrl(t.avatarUrl)" [alt]="t.author" width="36" height="36" loading="lazy"> }
+                          @if (t.avatarUrl) { <img [src]="resolveMediaUrl(t.avatarUrl)" [alt]="t.author" width="36" height="36" loading="lazy" pfImg="avatar" [pfImgName]="t.author"> }
                           <span><strong>{{ t.author }}</strong>@if (t.role) {<span class="mn-dot">·</span>{{ t.role }}}</span>
                         </figcaption>
                       </figure>

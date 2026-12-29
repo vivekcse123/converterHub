@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, computed, input } from '@angular/core';
 import { PortfolioData, PortfolioSection, resolveMediaUrl } from '../../models/portfolio.model';
 import { ThemeTokensDirective } from '../shared/theme-tokens.directive';
+import { ImageFallbackDirective } from '../shared/image-fallback.directive';
 import { PortfolioAnchorDirective } from '../shared/portfolio-anchor.directive';
 import { SiteNavComponent } from '../shared/site-nav.component';
 import { SiteFooterComponent } from '../shared/site-footer.component';
@@ -26,7 +27,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
 @Component({
   selector: 'app-devstudio-theme',
   standalone: true,
-  imports: [
+  imports: [ImageFallbackDirective, 
     ThemeTokensDirective,
     PortfolioAnchorDirective, SiteNavComponent, SiteFooterComponent,
     PortfolioContactFormComponent, ScrollRevealDirective,
@@ -97,7 +98,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                         @if (c.hero(section).photoUrl) {
                           <img [src]="resolveMediaUrl(c.hero(section).photoUrl)"
                                [alt]="'Portrait of ' + (c.hero(section).headline || portfolio().username)"
-                               width="140" height="140" loading="eager" class="dv-avatar">
+                               width="140" height="140" loading="eager" class="dv-avatar" pfImg="avatar" [pfImgName]="c.hero(section).headline || portfolio().username">
                         } @else {
                           <div class="dv-avatar dv-avatar-empty" aria-hidden="true">{{ initials(c.hero(section).headline || portfolio().username) }}</div>
                         }
@@ -152,7 +153,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                         <a class="dv-repo-shot" [pfAnchor]="normalizeUrl(p.url || p.githubUrl)"
                            [attr.target]="p.url || p.githubUrl ? '_blank' : null"
                            [attr.tabindex]="p.url || p.githubUrl ? null : -1" rel="noopener">
-                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — project screenshot'" loading="lazy" width="560" height="315">
+                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — project screenshot'" loading="lazy" width="560" height="315" pfImg="cover">
                         </a>
                       }
                       <div class="dv-repo-body">
@@ -278,7 +279,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                     <figure class="dv-cell dv-ref">
                       <blockquote>{{ t.quote }}</blockquote>
                       <figcaption>
-                        @if (t.avatarUrl) { <img [src]="resolveMediaUrl(t.avatarUrl)" [alt]="t.author" width="34" height="34" loading="lazy"> }
+                        @if (t.avatarUrl) { <img [src]="resolveMediaUrl(t.avatarUrl)" [alt]="t.author" width="34" height="34" loading="lazy" pfImg="avatar" [pfImgName]="t.author"> }
                         <span><strong>{{ t.author }}</strong>@if (t.role) { <em>{{ t.role }}</em> }</span>
                       </figcaption>
                     </figure>

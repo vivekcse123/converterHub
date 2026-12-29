@@ -83,12 +83,12 @@ const DASHBOARD_NAVIGATION: CommandItem[] = [
   },
   {
     id: 'nav-portfolio-builder', label: 'Portfolio Builder', group: 'Navigation', icon: 'layout-grid',
-    route: '/portfolio', description: 'Design your personal portfolio site', pro: true,
+    route: '/portfolio/edit', description: 'Design your personal portfolio site',
     keywords: ['website', 'personal site', 'sections', 'blocks', 'editor'],
   },
   {
     id: 'nav-portfolio-manage', label: 'Portfolio Management', group: 'Navigation', icon: 'globe',
-    route: '/portfolio', description: 'Publishing, username and visibility settings', pro: true,
+    route: '/portfolio/dashboard', description: 'Publishing, username and visibility settings',
     keywords: ['publish', 'unpublish', 'username', 'url', 'visibility', 'live site', 'share'],
   },
   {
@@ -131,7 +131,7 @@ const DASHBOARD_NAVIGATION: CommandItem[] = [
 const DASHBOARD_CREATE: CommandItem[] = [
   {
     id: 'create-portfolio', label: 'Create a new portfolio', group: 'Create', icon: 'layout-grid',
-    route: '/portfolio', description: 'Open the portfolio builder', pro: true,
+    route: '/portfolio/edit', description: 'Open the portfolio builder',
     keywords: ['new portfolio', 'add portfolio', 'website', 'personal site'],
   },
   {

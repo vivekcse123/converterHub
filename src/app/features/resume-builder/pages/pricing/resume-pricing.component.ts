@@ -67,7 +67,7 @@ import { PLAN_PRICES, FEATURE_TABLE, FREE_PLAN_BULLETS, PRO_FULL_LIST, YEARLY_EX
           <!-- Free -->
           <div class="card relative flex flex-col p-6">
             <div class="mb-5">
-              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1">Free</p>
+              <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1">Free</p>
               <p class="text-[2.25rem] font-bold tracking-[-0.025em] text-content-primary numeric">₹0</p>
               <p class="mt-1 text-xs text-content-muted">Forever free · No card needed</p>
             </div>

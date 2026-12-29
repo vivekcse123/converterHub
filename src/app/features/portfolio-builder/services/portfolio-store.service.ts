@@ -3,7 +3,6 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import {
-  ADDABLE_SECTION_TYPES,
   PortfolioBlockStyle,
   PortfolioData,
   PortfolioSection,
@@ -12,16 +11,18 @@ import {
   createBlankPortfolio,
   createDefaultSection,
   mapServerPortfolio,
+  sectionMeta,
   uid,
 } from '../models/portfolio.model';
+import { canUseTemplate, getTemplateMeta } from '../data/portfolio-templates.data';
 
 const AUTOSAVE_DEBOUNCE_MS = 1000;
-const MAX_HISTORY = 30;
+const MAX_HISTORY = 40;
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 export type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
 
-function structuredCloneSafe<T>(value: T): T {
+function clone<T>(value: T): T {
   return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 }
 
@@ -30,34 +31,89 @@ export class PortfolioStoreService {
   private api  = inject(ApiService);
   private auth = inject(AuthService);
 
-  readonly portfolio       = signal<PortfolioData | null>(null);
-  readonly loading         = signal(false);
-  readonly saveState       = signal<SaveState>('idle');
-  readonly usernameStatus  = signal<UsernameStatus>('idle');
+  readonly portfolio      = signal<PortfolioData | null>(null);
+  readonly loading        = signal(false);
+  readonly saveState      = signal<SaveState>('idle');
+  readonly usernameStatus = signal<UsernameStatus>('idle');
+  readonly lastError      = signal<string>('');
 
-  /** Currently selected block in the canvas — drives the right property panel. */
+  /** True once the draft has diverged from the published snapshot in this
+   *  session. Combined with the server's own flag so the badge is right both
+   *  on a fresh load and immediately after an edit. */
+  private readonly dirtySincePublish = signal(false);
+
   readonly selectedSectionId = signal<string | null>(null);
   readonly selectedSection = computed(() => {
     const id = this.selectedSectionId();
     return id ? this.portfolio()?.sections.find(s => s.id === id) ?? null : null;
   });
 
+  readonly isPro = computed(() => this.auth.isPro());
+
+  readonly template = computed(() => getTemplateMeta(this.portfolio()?.theme.templateId));
+
+  /** The current template requires Pro and the user no longer has it — e.g. a
+   *  lapsed subscription, or a portfolio migrated from a retired premium theme.
+   *  The published site keeps rendering; only further edits are nudged. */
+  readonly templateLocked = computed(() => {
+    const p = this.portfolio();
+    return !!p && !canUseTemplate(p.theme.templateId, this.isPro());
+  });
+
+  readonly isPublished = computed(() => {
+    const p = this.portfolio();
+    return !!p && p.status === 'published' && p.isPublic;
+  });
+
+  readonly hasUnpublishedChanges = computed(() => {
+    const p = this.portfolio();
+    if (!p || p.status !== 'published') return false;
+    return this.dirtySincePublish() || !!p.hasUnpublishedChanges;
+  });
+
+  /** Drives the onboarding progress indicator and the dashboard checklist. */
+  readonly completeness = computed(() => {
+    const p = this.portfolio();
+    if (!p) return { done: 0, total: 0, steps: [] as { label: string; done: boolean }[] };
+    const hero = p.sections.find(s => s.type === 'hero')?.config as { headline?: string; subheadline?: string; photoUrl?: string } | undefined;
+    const has = (type: PortfolioSectionType, test: (c: any) => boolean) => {
+      const s = p.sections.find(sec => sec.type === type && sec.enabled);
+      return !!s && test(s.config as any);
+    };
+    const steps = [
+      { label: 'Choose a template', done: !!p.theme.templateId },
+      { label: 'Add your name and role', done: !!(hero?.headline && hero?.subheadline) },
+      { label: 'Add a profile photo', done: !!hero?.photoUrl },
+      { label: 'Write your about section', done: has('about', c => !!c.body?.trim()) },
+      { label: 'Add skills', done: has('skills', c => (c.groups ?? []).some((g: any) => g.items?.length)) },
+      { label: 'Add a project', done: has('projects', c => (c.items ?? []).length > 0) },
+      { label: 'Add contact details', done: !!p.email },
+      { label: 'Claim your URL', done: !!p.username },
+      { label: 'Publish', done: p.status === 'published' && p.isPublic },
+    ];
+    return { done: steps.filter(s => s.done).length, total: steps.length, steps };
+  });
+
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // ── Session-only undo/redo — a stack of full section-array snapshots ───────
-  private undoStack: PortfolioSection[][] = [];
-  private redoStack: PortfolioSection[][] = [];
+  // ── Session-only undo/redo over whole-portfolio snapshots ─────────────────
+  // Sections alone are not enough now that theme and SEO are editable from the
+  // same workspace; an undo that reverted content but kept a palette change
+  // produced a state the user never actually had.
+  private undoStack: PortfolioData[] = [];
+  private redoStack: PortfolioData[] = [];
   readonly canUndo = signal(false);
   readonly canRedo = signal(false);
 
-  /** Loads the caller's own portfolio (draft) from the server, or starts a blank one. */
+  /** Loads the caller's own portfolio (draft), or a blank one to start from. */
   async load(): Promise<void> {
     if (!this.auth.isLoggedIn()) return;
     this.loading.set(true);
     try {
       const res = await firstValueFrom(this.api.get<any>('portfolio'));
       const doc = res.data?.portfolio;
-      this.portfolio.set(doc ? this.fromServer(doc) : createBlankPortfolio());
+      this.portfolio.set(doc ? mapServerPortfolio(doc, 'draft') : createBlankPortfolio());
+      this.dirtySincePublish.set(false);
     } catch {
       this.portfolio.set(createBlankPortfolio());
     } finally {
@@ -65,9 +121,8 @@ export class PortfolioStoreService {
     }
   }
 
-  private fromServer(doc: any): PortfolioData {
-    return mapServerPortfolio(doc, 'draft');
-  }
+  /** True when the account has no saved portfolio yet — drives onboarding. */
+  readonly isNew = computed(() => !this.portfolio()?._id);
 
   private scheduleAutosave(): void {
     if (this.saveTimer) clearTimeout(this.saveTimer);
@@ -77,14 +132,19 @@ export class PortfolioStoreService {
 
   private async persist(): Promise<void> {
     const p = this.portfolio();
+    // Without a username there is no document to upsert against; the editor
+    // surfaces this as "claim your URL to start saving" rather than failing
+    // silently on every keystroke.
     if (!p || !p.username) { this.saveState.set('idle'); return; }
     try {
       const res = await firstValueFrom(this.api.put<any>('portfolio', p));
       const saved = res.data?.portfolio;
-      if (saved) this.portfolio.set(this.fromServer(saved));
+      if (saved) this.portfolio.set(mapServerPortfolio(saved, 'draft'));
       this.saveState.set('saved');
-    } catch {
+      this.lastError.set('');
+    } catch (err: any) {
       this.saveState.set('error');
+      this.lastError.set(err?.error?.message || 'Could not save your changes.');
     }
   }
 
@@ -97,33 +157,44 @@ export class PortfolioStoreService {
     try {
       const res = await firstValueFrom(this.api.put<any>('portfolio', p));
       const saved = res.data?.portfolio;
-      if (saved) this.portfolio.set(this.fromServer(saved));
+      if (saved) this.portfolio.set(mapServerPortfolio(saved, 'draft'));
       this.saveState.set('saved');
+      this.lastError.set('');
       return true;
-    } catch {
+    } catch (err: any) {
       this.saveState.set('error');
+      this.lastError.set(err?.error?.message || 'Could not save your changes.');
       return false;
     }
   }
 
-  async publish(): Promise<boolean> {
-    const saved = await this.saveNow();
-    if (!saved) return false;
+  async publish(): Promise<{ ok: boolean; message?: string }> {
+    const p = this.portfolio();
+    if (!p?.username) return { ok: false, message: 'Claim your portfolio URL first.' };
+    if (!(await this.saveNow())) return { ok: false, message: this.lastError() || 'Save failed, so nothing was published.' };
     try {
       const res = await firstValueFrom(this.api.post<any>('portfolio/publish', {}));
       const doc = res.data?.portfolio;
-      if (doc) this.portfolio.set(this.fromServer(doc));
-      return true;
-    } catch { return false; }
+      if (doc) this.portfolio.set(mapServerPortfolio(doc, 'draft'));
+      this.dirtySincePublish.set(false);
+      return { ok: true };
+    } catch (err: any) {
+      return { ok: false, message: err?.error?.message || 'Could not publish.' };
+    }
   }
 
   async unpublish(): Promise<boolean> {
     try {
       const res = await firstValueFrom(this.api.post<any>('portfolio/unpublish', {}));
       const doc = res.data?.portfolio;
-      if (doc) this.portfolio.set(this.fromServer(doc));
+      if (doc) this.portfolio.set(mapServerPortfolio(doc, 'draft'));
       return true;
     } catch { return false; }
+  }
+
+  /** Re-publishes an unpublished-but-previously-live portfolio. */
+  async republish(): Promise<{ ok: boolean; message?: string }> {
+    return this.publish();
   }
 
   async checkUsername(username: string): Promise<void> {
@@ -138,20 +209,24 @@ export class PortfolioStoreService {
     } catch { this.usernameStatus.set('idle'); }
   }
 
-  /** Applies `fn` to the current portfolio (no-op if not loaded), records undo history, and schedules an autosave. */
+  // ── Mutation plumbing ─────────────────────────────────────────────────────
+
   private mutate(fn: (p: PortfolioData) => PortfolioData, recordHistory = true): void {
     let changed = false;
     this.portfolio.update(p => {
       if (!p) return p;
       changed = true;
-      if (recordHistory) this.pushHistory(p.sections);
+      if (recordHistory) this.pushHistory(p);
       return fn(p);
     });
-    if (changed) this.scheduleAutosave();
+    if (changed) {
+      this.dirtySincePublish.set(true);
+      this.scheduleAutosave();
+    }
   }
 
-  private pushHistory(sections: PortfolioSection[]): void {
-    this.undoStack.push(structuredCloneSafe(sections));
+  private pushHistory(snapshot: PortfolioData): void {
+    this.undoStack.push(clone(snapshot));
     if (this.undoStack.length > MAX_HISTORY) this.undoStack.shift();
     this.redoStack = [];
     this.canUndo.set(true);
@@ -162,10 +237,11 @@ export class PortfolioStoreService {
     const p = this.portfolio();
     const prev = this.undoStack.pop();
     if (!p || !prev) return;
-    this.redoStack.push(structuredCloneSafe(p.sections));
-    this.portfolio.set({ ...p, sections: prev });
+    this.redoStack.push(clone(p));
+    this.portfolio.set(prev);
     this.canUndo.set(this.undoStack.length > 0);
     this.canRedo.set(true);
+    this.dirtySincePublish.set(true);
     this.scheduleAutosave();
   }
 
@@ -173,41 +249,80 @@ export class PortfolioStoreService {
     const p = this.portfolio();
     const next = this.redoStack.pop();
     if (!p || !next) return;
-    this.undoStack.push(structuredCloneSafe(p.sections));
-    this.portfolio.set({ ...p, sections: next });
+    this.undoStack.push(clone(p));
+    this.portfolio.set(next);
     this.canRedo.set(this.redoStack.length > 0);
     this.canUndo.set(true);
+    this.dirtySincePublish.set(true);
     this.scheduleAutosave();
   }
 
-  // ── Selection ────────────────────────────────────────────────────────────
+  // ── Selection ─────────────────────────────────────────────────────────────
+
   selectSection(id: string | null): void {
     this.selectedSectionId.set(id);
   }
 
-  // ── Identity ─────────────────────────────────────────────────────────────
+  // ── Identity / SEO ────────────────────────────────────────────────────────
+
   updateIdentity(patch: Partial<PortfolioData>): void {
     this.mutate(p => ({ ...p, ...patch }));
   }
 
-  // ── Theme ────────────────────────────────────────────────────────────────
+  /** Keystroke-level identity edits, coalesced into one undo step. */
+  updateIdentityTyped(patch: Partial<PortfolioData>): void {
+    this.openTypingWindow();
+    this.mutate(p => ({ ...p, ...patch }), false);
+  }
+
+  // ── Theme ─────────────────────────────────────────────────────────────────
+
   updateTheme(patch: Partial<PortfolioTheme>): void {
     this.mutate(p => ({ ...p, theme: { ...p.theme, ...patch } }));
   }
 
-  // ── Sections ─────────────────────────────────────────────────────────────
-  readonly addableSectionTypes = ADDABLE_SECTION_TYPES;
+  /**
+   * Switches template without touching content.
+   *
+   * The new template's design defaults are applied on top, because a layout
+   * designed around a serif masthead looks broken wearing the previous
+   * template's mono stack. Content sections are untouched — that is the
+   * "change template without losing content" guarantee.
+   */
+  selectTemplate(templateId: string): { ok: boolean; message?: string } {
+    if (!canUseTemplate(templateId, this.isPro())) {
+      return { ok: false, message: 'That template is part of Pro.' };
+    }
+    const meta = getTemplateMeta(templateId);
+    this.mutate(p => ({ ...p, theme: { ...p.theme, ...meta.defaults, templateId: meta.id } }));
+    return { ok: true };
+  }
 
-  addSection(type: PortfolioSectionType): void {
-    this.mutate(p => ({ ...p, sections: [...p.sections, createDefaultSection(type)] }));
+  // ── Sections ──────────────────────────────────────────────────────────────
+
+  /** Section types that can still be added — singular ones drop out once used. */
+  readonly availableSectionTypes = computed(() => {
+    const present = new Set((this.portfolio()?.sections ?? []).map(s => s.type));
+    return (['about', 'skills', 'experience', 'education', 'projects', 'services',
+      'achievements', 'certifications', 'testimonials', 'resume', 'blog',
+      'contact', 'social', 'custom'] as PortfolioSectionType[])
+      .filter(type => !(sectionMeta(type).singular && present.has(type)));
+  });
+
+  addSection(type: PortfolioSectionType): string | null {
+    if (sectionMeta(type).singular && this.portfolio()?.sections.some(s => s.type === type)) return null;
+    const section = createDefaultSection(type);
+    this.mutate(p => ({ ...p, sections: [...p.sections, section] }));
+    this.selectedSectionId.set(section.id);
+    return section.id;
   }
 
   removeSection(id: string): void {
     const sections = this.portfolio()?.sections ?? [];
     const target = sections.find(s => s.id === id);
-    // Hero is locked/singular — but if data ever ends up with more than one
-    // (e.g. from a since-fixed duplicate bug), allow removing the extras so
-    // users aren't stuck; only the sole remaining hero stays undeletable.
+    // Hero is the page's own identity and is never removable. If data somehow
+    // holds more than one (a since-fixed duplication bug), the extras stay
+    // removable so a user can self-heal rather than being stuck.
     if (target?.type === 'hero' && sections.filter(s => s.type === 'hero').length <= 1) return;
     this.mutate(p => ({ ...p, sections: p.sections.filter(s => s.id !== id) }));
     if (this.selectedSectionId() === id) this.selectedSectionId.set(null);
@@ -215,13 +330,13 @@ export class PortfolioStoreService {
 
   duplicateSection(id: string): void {
     this.mutate(p => {
-      const idx = p.sections.findIndex(s => s.id === id);
-      if (idx === -1) return p;
-      const source = p.sections[idx];
-      if (source.type === 'hero') return p; // hero is locked/singular — never duplicable
-      const clone: PortfolioSection = { ...source, id: uid(source.type), config: structuredCloneSafe(source.config) };
+      const index = p.sections.findIndex(s => s.id === id);
+      if (index === -1) return p;
+      const source = p.sections[index];
+      if (sectionMeta(source.type).singular) return p;
+      const copy: PortfolioSection = { ...source, id: uid(source.type), config: clone(source.config) };
       const sections = [...p.sections];
-      sections.splice(idx + 1, 0, clone);
+      sections.splice(index + 1, 0, copy);
       return { ...p, sections };
     });
   }
@@ -230,28 +345,58 @@ export class PortfolioStoreService {
     this.mutate(p => ({ ...p, sections: newOrder }));
   }
 
-  toggleSectionEnabled(id: string): void {
-    this.mutate(p => ({ ...p, sections: p.sections.map(s => s.id === id ? { ...s, enabled: !s.enabled } : s) }));
+  moveSection(id: string, delta: number): void {
+    this.mutate(p => {
+      const from = p.sections.findIndex(s => s.id === id);
+      const to = from + delta;
+      if (from === -1 || to < 0 || to >= p.sections.length) return p;
+      const sections = [...p.sections];
+      const [moved] = sections.splice(from, 1);
+      sections.splice(to, 0, moved);
+      return { ...p, sections };
+    });
   }
 
-  private configHistoryOpen = false;
-  private configHistoryTimer: ReturnType<typeof setTimeout> | null = null;
+  toggleSectionEnabled(id: string): void {
+    this.mutate(p => ({
+      ...p,
+      sections: p.sections.map(s => s.id === id ? { ...s, enabled: !s.enabled } : s),
+    }));
+  }
 
-  /** Keystroke-level edits — coalesces a whole burst of typing into a single undo step
-   *  instead of recording history on every character. */
-  updateSectionConfig<T extends object>(id: string, patch: Partial<T>): void {
-    if (!this.configHistoryOpen) {
+  // ── Section content ───────────────────────────────────────────────────────
+
+  private typingWindowOpen = false;
+  private typingTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Groups a burst of keystrokes into a single undo step instead of one per
+   *  character, by recording history on the first keystroke of a burst only. */
+  private openTypingWindow(): void {
+    if (!this.typingWindowOpen) {
       const p = this.portfolio();
-      if (p) this.pushHistory(p.sections);
-      this.configHistoryOpen = true;
+      if (p) this.pushHistory(p);
+      this.typingWindowOpen = true;
     }
-    if (this.configHistoryTimer) clearTimeout(this.configHistoryTimer);
-    this.configHistoryTimer = setTimeout(() => { this.configHistoryOpen = false; }, 800);
+    if (this.typingTimer) clearTimeout(this.typingTimer);
+    this.typingTimer = setTimeout(() => { this.typingWindowOpen = false; }, 800);
+  }
 
+  updateSectionConfig<T extends object>(id: string, patch: Partial<T>): void {
+    this.openTypingWindow();
     this.mutate(p => ({
       ...p,
       sections: p.sections.map(s => s.id === id ? { ...s, config: { ...s.config, ...patch } } : s),
     }), false);
+  }
+
+  /** Structural config changes (add/remove/reorder an entry) get their own
+   *  undo step — grouping them with typing made undo unpredictable. */
+  setSectionConfig<T extends object>(id: string, patch: Partial<T>): void {
+    this.typingWindowOpen = false;
+    this.mutate(p => ({
+      ...p,
+      sections: p.sections.map(s => s.id === id ? { ...s, config: { ...s.config, ...patch } } : s),
+    }));
   }
 
   updateSectionStyle(id: string, patch: Partial<PortfolioBlockStyle>): void {
@@ -259,5 +404,21 @@ export class PortfolioStoreService {
       ...p,
       sections: p.sections.map(s => s.id === id ? { ...s, style: { ...s.style, ...patch } } : s),
     }));
+  }
+
+  /** Seeds a brand-new portfolio and saves it, ending onboarding step one. */
+  async createWith(username: string, templateId: string): Promise<{ ok: boolean; message?: string }> {
+    const meta = getTemplateMeta(templateId);
+    if (!canUseTemplate(meta.id, this.isPro())) {
+      return { ok: false, message: 'That template is part of Pro.' };
+    }
+    const blank = createBlankPortfolio();
+    this.portfolio.set({
+      ...blank,
+      username: username.trim().toLowerCase(),
+      theme: { ...blank.theme, ...meta.defaults, templateId: meta.id },
+    });
+    const saved = await this.saveNow();
+    return saved ? { ok: true } : { ok: false, message: this.lastError() || 'Could not create your portfolio.' };
   }
 }

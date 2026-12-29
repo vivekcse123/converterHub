@@ -30,7 +30,7 @@ type PanelView = 'score' | 'jd';
 
       <!-- ── ATS SCORE (free, instant heuristic check) ── -->
       <div class="px-5 pt-4 pb-4 border-b border-hairline dark:border-slate-800">
-        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-slate-500 mb-3.5">Quick ATS Check</p>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3.5">Quick ATS Check</p>
 
         <!-- Score ring -->
         <div class="flex items-center gap-4 mb-4" role="status" aria-live="polite" [attr.aria-label]="'ATS score: ' + result().score + ' out of 100'">
@@ -50,7 +50,7 @@ type PanelView = 'score' | 'jd';
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center">
               <span class="text-xl font-extrabold text-gray-800 dark:text-slate-100 leading-none">{{ result().score }}</span>
-              <span class="text-[8px] text-gray-400 dark:text-slate-500 font-medium">/100</span>
+              <span class="text-[8px] text-slate-500 dark:text-slate-400 font-medium">/100</span>
             </div>
           </div>
           <div>
@@ -79,7 +79,7 @@ type PanelView = 'score' | 'jd';
       <!-- ── ATS CHECK VIEW ── -->
       @if (view() === 'score') {
         <div class="px-5 py-4 border-b border-hairline dark:border-slate-800">
-          <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-slate-500 mb-3">Score Breakdown</p>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3">Score Breakdown</p>
           <div class="space-y-3">
             @for (sub of result().subScores; track sub.label) {
               <div>
@@ -103,7 +103,7 @@ type PanelView = 'score' | 'jd';
 
         <!-- Checklist -->
         <div class="px-5 py-4 border-b border-hairline dark:border-slate-800">
-          <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-slate-500 mb-2.5">Resume Checks</p>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2.5">Resume Checks</p>
           <div class="space-y-2">
             @for (check of result().checks; track check.label) {
               <div class="flex items-start gap-2">
@@ -200,7 +200,7 @@ type PanelView = 'score' | 'jd';
             }
           </div>
         } @else {
-          <div class="px-5 py-6 text-center text-gray-400 dark:text-slate-500">
+          <div class="px-5 py-6 text-center text-slate-500 dark:text-slate-400">
             <p class="text-2xl mb-2">🎯</p>
             <p class="text-xs leading-relaxed">Paste a job description above to see how well your resume matches.</p>
           </div>
@@ -209,7 +209,7 @@ type PanelView = 'score' | 'jd';
 
       <!-- ── QUICK ACTIONS ── -->
       <div class="px-5 pt-4 pb-4">
-        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-slate-500 mb-3">Quick Actions</p>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3">Quick Actions</p>
 
         <div class="space-y-2">
           <!-- Improve with AI — opens the real AI Assistant panel (bullet-rewrite tab) -->
@@ -223,7 +223,7 @@ type PanelView = 'score' | 'jd';
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-xs font-semibold text-gray-800 dark:text-slate-100 group-hover:text-primary-700 dark:group-hover:text-primary-400">Improve with AI</p>
-              <p class="text-[10px] text-gray-400 dark:text-slate-500 mt-0.5">Get AI suggestions to improve your resume</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Get AI suggestions to improve your resume</p>
             </div>
             <svg class="w-3.5 h-3.5 text-gray-300 dark:text-slate-600 group-hover:text-primary-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -241,7 +241,7 @@ type PanelView = 'score' | 'jd';
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-xs font-semibold text-gray-800 dark:text-slate-100 group-hover:text-primary-700 dark:group-hover:text-primary-400">Generate Summary</p>
-              <p class="text-[10px] text-gray-400 dark:text-slate-500 mt-0.5">Create a professional summary with AI</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Create a professional summary with AI</p>
             </div>
             <svg class="w-3.5 h-3.5 text-gray-300 dark:text-slate-600 group-hover:text-primary-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -259,7 +259,7 @@ type PanelView = 'score' | 'jd';
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-xs font-semibold text-gray-800 dark:text-slate-100 group-hover:text-primary-700 dark:group-hover:text-primary-400">Keyword Optimizer</p>
-              <p class="text-[10px] text-gray-400 dark:text-slate-500 mt-0.5">Find and add relevant keywords</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Find and add relevant keywords</p>
             </div>
             <svg class="w-3.5 h-3.5 text-gray-300 dark:text-slate-600 group-hover:text-primary-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -277,7 +277,7 @@ type PanelView = 'score' | 'jd';
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-xs font-semibold text-gray-800 dark:text-slate-100 group-hover:text-primary-700 dark:group-hover:text-primary-400">Check ATS Score</p>
-              <p class="text-[10px] text-gray-400 dark:text-slate-500 mt-0.5">Recalculate your ATS score</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Recalculate your ATS score</p>
             </div>
             <svg class="w-3.5 h-3.5 text-gray-300 dark:text-slate-600 group-hover:text-primary-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>

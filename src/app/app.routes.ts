@@ -16,11 +16,11 @@ export const routes: Routes = [
     path: 'tools',
     loadComponent: () => import('./features/tools/tools.component').then(m => m.ToolsComponent),
     title: 'All Tools | ApnaConverter',
-    data: { description: 'Browse 38 free online tools: PDF converters, image editors, resume builder, biodata maker and more. No sign-up required.' },
+    data: { description: 'Browse 38 free online tools: PDF converters, image editors, resume builder, biodata maker and more. No sign-up required.', preload: true },
   },
 
   // ── Auth ────────────────────────────────────────────────────────────────────
-  { path: 'login',           loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent),                           title: 'Login | ApnaConverter',             data: { description: 'Log in to your ApnaConverter account to access conversion history and premium features.', hideShell: true } },
+  { path: 'login',           loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent),                           title: 'Login | ApnaConverter',             data: { description: 'Log in to your ApnaConverter account to access conversion history and premium features.', hideShell: true, preload: true } },
   { path: 'register',        loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent),                 title: 'Register | ApnaConverter',          data: { description: 'Create a free ApnaConverter account and track your file conversions.', hideShell: true } },
   { path: 'forgot-password', loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent), title: 'Forgot Password | ApnaConverter',   data: { description: 'Reset your ApnaConverter password. Enter your email and we\'ll send you a reset link.', hideShell: true } },
   { path: 'reset-password/:token', loadComponent: () => import('./features/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent), title: 'Reset Password | ApnaConverter', data: { description: 'Set a new password for your ApnaConverter account.', hideShell: true } },
@@ -31,14 +31,14 @@ export const routes: Routes = [
   { path: 'account',   redirectTo: 'dashboard', pathMatch: 'full' },
 
   // ── Admin (lazy) ────────────────────────────────────────────────────────────
-  { path: 'admin', loadChildren: () => import('./features/admin/admin.routes').then(m => m.adminRoutes), canActivate: [adminGuard], data: { hideShell: true, noPreload: true } },
+  { path: 'admin', loadChildren: () => import('./features/admin/admin.routes').then(m => m.adminRoutes), canActivate: [adminGuard], data: { hideShell: true } },
 
   // ── Pricing (canonical public route) ────────────────────────────────────────
   {
     path: 'pricing',
     loadComponent: () => import('./features/resume-builder/pages/pricing/resume-pricing.component').then(m => m.ResumePricingComponent),
     title: 'Pricing - Resume Builder, Portfolio & Career Tools | ApnaConverter',
-    data: { description: 'Compare the free and Pro plans. Unlimited resumes, all premium templates, cover letters, portfolios and the job tracker from \u20b949/month.' },
+    data: { description: 'Compare the free and Pro plans. Unlimited resumes, all premium templates, cover letters, portfolios and the job tracker from \u20b949/month.', preload: true },
   },
 
   // ── Resume Builder ──────────────────────────────────────────────────────────
@@ -50,7 +50,7 @@ export const routes: Routes = [
     path: 'resume-templates',
     loadComponent: () => import('./features/resume-builder/pages/templates-gallery/resume-templates.component').then(m => m.ResumeTemplatesComponent),
     title: 'Resume Templates, Biodata Templates & CV Designs | ApnaConverter',
-    data: { description: 'Browse 77 ATS-friendly resume templates with live previews. Free and premium designs for every role. Pick one and build your resume online for free.' },
+    data: { description: 'Browse 77 ATS-friendly resume templates with live previews. Free and premium designs for every role. Pick one and build your resume online for free.', preload: true },
   },
   {
     path: 'resume-templates/:slug',

@@ -42,8 +42,8 @@ import { BOLD_BTN_CLASS, LABEL_CLASS, applyBoldToggle, inputChecked, inputValue 
             <div>
               <label [class]="labelClass">End Date</label>
               <input class="input" type="month" [value]="exp.endDate" [disabled]="exp.current" (input)="patch(exp.id, 'endDate', $event)" />
-              <label class="flex items-center gap-2 mt-2 text-xs text-slate-600 dark:text-slate-300">
-                <input type="checkbox" [checked]="exp.current" (change)="patchChecked(exp.id, 'current', $event)" class="rounded border-slate-300" />
+              <label class="checkbox-field mt-2 text-xs text-slate-600 dark:text-slate-300">
+                <input type="checkbox" [checked]="exp.current" (change)="patchChecked(exp.id, 'current', $event)" class="checkbox" />
                 I currently work here
               </label>
             </div>

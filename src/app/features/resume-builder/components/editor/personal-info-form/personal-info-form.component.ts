@@ -14,36 +14,36 @@ import { LABEL_CLASS, inputValue } from '../editor-utils';
       <app-photo-upload />
       <div class="grid grid-cols-1 gap-4 p-4">
         <div class="">
-          <label [class]="labelClass">Full Name</label>
-          <input class="input" [value]="r.personal.fullName" (input)="update('fullName', $event)" placeholder="Jane Doe" />
+          <label [class]="labelClass" for="pi-full-name">Full Name</label>
+          <input id="pi-full-name" class="input" [value]="r.personal.fullName" (input)="update('fullName', $event)" placeholder="Jane Doe" />
         </div>
         <div class="">
-          <label [class]="labelClass">Job Title</label>
-          <input class="input" [value]="r.personal.jobTitle" (input)="update('jobTitle', $event)" placeholder="Software Engineer" />
+          <label [class]="labelClass" for="pi-job-title">Job Title</label>
+          <input id="pi-job-title" class="input" [value]="r.personal.jobTitle" (input)="update('jobTitle', $event)" placeholder="Software Engineer" />
         </div>
         <div>
-          <label [class]="labelClass">Email</label>
-          <input class="input" type="email" [value]="r.personal.email" (input)="update('email', $event)" placeholder="jane@email.com" />
+          <label [class]="labelClass" for="pi-email">Email</label>
+          <input id="pi-email" class="input" type="email" [value]="r.personal.email" (input)="update('email', $event)" placeholder="jane@email.com" />
         </div>
         <div>
-          <label [class]="labelClass">Phone</label>
-          <input class="input" type="tel" [value]="r.personal.phone" (input)="update('phone', $event)" placeholder="+91 98765 43210" />
+          <label [class]="labelClass" for="pi-phone">Phone</label>
+          <input id="pi-phone" class="input" type="tel" [value]="r.personal.phone" (input)="update('phone', $event)" placeholder="+91 98765 43210" />
         </div>
         <div class="">
-          <label [class]="labelClass">Location</label>
-          <input class="input" [value]="r.personal.location" (input)="update('location', $event)" placeholder="City, Country" />
+          <label [class]="labelClass" for="pi-location">Location</label>
+          <input id="pi-location" class="input" [value]="r.personal.location" (input)="update('location', $event)" placeholder="City, Country" />
         </div>
         <div>
-          <label [class]="labelClass">LinkedIn</label>
-          <input class="input" [value]="r.personal.linkedin" (input)="update('linkedin', $event)" placeholder="linkedin.com/in/username" />
+          <label [class]="labelClass" for="pi-linkedin">LinkedIn</label>
+          <input id="pi-linkedin" class="input" [value]="r.personal.linkedin" (input)="update('linkedin', $event)" placeholder="linkedin.com/in/username" />
         </div>
         <div>
-          <label [class]="labelClass">GitHub</label>
-          <input class="input" [value]="r.personal.github" (input)="update('github', $event)" placeholder="github.com/username" />
+          <label [class]="labelClass" for="pi-github">GitHub</label>
+          <input id="pi-github" class="input" [value]="r.personal.github" (input)="update('github', $event)" placeholder="github.com/username" />
         </div>
         <div class="">
-          <label [class]="labelClass">Portfolio / Website</label>
-          <input class="input" [value]="r.personal.portfolio" (input)="update('portfolio', $event)" placeholder="yourname.dev" />
+          <label [class]="labelClass" for="pi-portfolio">Portfolio / Website</label>
+          <input id="pi-portfolio" class="input" [value]="r.personal.portfolio" (input)="update('portfolio', $event)" placeholder="yourname.dev" />
         </div>
       </div>
     }

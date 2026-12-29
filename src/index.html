@@ -129,13 +129,13 @@
 
   <base href="/">
 
-  <!-- Google Identity Services — used for "Continue with Google" on auth pages -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans antialiased">
   <app-root></app-root>
   <!-- AdSense script deferred to after render to avoid blocking LCP -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6477809641944524"
+  <!-- fetchpriority=low keeps the ad script from competing with first-party
+       chunks during startup; it stays async so slots still fill normally. -->
+  <script async fetchpriority="low" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6477809641944524"
      crossorigin="anonymous"></script>
 </body>
 </html>

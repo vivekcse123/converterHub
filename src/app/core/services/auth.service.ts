@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, tap, throwError, catchError } from 'rxjs';
 import { ApiService } from './api.service';
 import { User, AuthResponse } from '../models/user.model';
+import { HttpCacheService } from './http-cache.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -19,6 +20,7 @@ export class AuthService {
   private readonly USER_KEY    = 'ch_user';
 
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly httpCache = inject(HttpCacheService);
 
   private _user  = signal<User | null>(this.loadStoredUser());
   private _token = signal<string | null>(this.ls(this.TOKEN_KEY));
@@ -170,6 +172,7 @@ export class AuthService {
   }
 
   private persistSession(res: AuthResponse): void {
+    this.httpCache.clear();
     const { user, accessToken, token, refreshToken } = res.data;
     const at = accessToken || token;
     this.lsSet(this.TOKEN_KEY, at);
@@ -180,6 +183,7 @@ export class AuthService {
   }
 
   private clearSession(): void {
+    this.httpCache.clear();
     this.lsRemove(this.TOKEN_KEY);
     this.lsRemove(this.REFRESH_KEY);
     this.lsRemove(this.USER_KEY);

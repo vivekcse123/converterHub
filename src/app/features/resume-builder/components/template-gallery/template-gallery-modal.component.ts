@@ -56,7 +56,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
           </div>
           <div>
             <h2 class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Browse Templates</h2>
-            <p class="text-[10px] text-slate-400 dark:text-slate-500 leading-tight">
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
               {{ filteredTemplates().length }} of {{ allTemplates.length }} · All ATS-friendly
             </p>
           </div>
@@ -64,7 +64,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
 
         <!-- Search -->
         <div class="relative flex-1 max-w-xs">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none"
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 dark:text-slate-400 pointer-events-none"
                fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -86,7 +86,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
         <!-- Close -->
         <button type="button" (click)="close.emit()"
                 class="w-8 h-8 flex items-center justify-center rounded-xl
-                       hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0">
+                       hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
@@ -118,13 +118,13 @@ const FILTERS: { id: FilterId; label: string }[] = [
             <!-- Empty state -->
             <div class="flex flex-col items-center justify-center min-h-full py-20 text-center">
               <div class="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center mb-3">
-                <svg class="w-6 h-6 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-6 h-6 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                         d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
               </div>
               <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">No templates found</p>
-              <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Try a different search or filter</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Try a different search or filter</p>
               <button type="button"
                       (click)="searchQuery.set(''); activeFilter.set('all')"
                       class="mt-3 text-xs font-semibold text-primary-600 hover:underline">
@@ -193,7 +193,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
                     <!-- Card footer -->
                     <div class="px-3 py-2.5 bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700">
                       <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ tpl.name }}</p>
-                      <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 truncate leading-tight">{{ tpl.category }}</p>
+                      <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate leading-tight">{{ tpl.category }}</p>
                     </div>
 
                   </div>
@@ -231,7 +231,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
                     <span class="text-slate-300 dark:text-slate-600">·</span>
                     <span class="text-slate-500 dark:text-slate-400">{{ tpl.category }}</span>
                   </div>
-                  <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1.5 leading-relaxed line-clamp-2">{{ tpl.bestFor }}</p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed line-clamp-2">{{ tpl.bestFor }}</p>
                 </div>
               </div>
             </div>
@@ -252,7 +252,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
                                text-white text-sm font-bold rounded-xl transition-all shadow-sm active:scale-[0.98]">
                   Use Template - Upgrade to Download
                 </button>
-                <p class="text-[10px] text-slate-400 dark:text-slate-500 text-center">
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 text-center">
                   Preview free · Pro required to download without watermark
                 </p>
               } @else {
@@ -268,7 +268,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
             <!-- No template selected: placeholder -->
             <div class="flex-1 flex flex-col items-center justify-center text-center px-8">
               <div class="w-16 h-16 bg-slate-200 dark:bg-slate-700 rounded-2xl flex items-center justify-center mb-4">
-                <svg class="w-8 h-8 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-8 h-8 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                         d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5z
                            M4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6z
@@ -276,7 +276,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
                 </svg>
               </div>
               <p class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">Click a template to preview</p>
-              <p class="text-xs text-slate-400 dark:text-slate-500 leading-relaxed max-w-[200px]">
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-[200px]">
                 See a live preview built from your actual resume data
               </p>
             </div>
@@ -291,7 +291,7 @@ const FILTERS: { id: FilterId; label: string }[] = [
         <div class="lg:hidden shrink-0 border-t border-hairline dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 flex items-center gap-3">
           <div class="flex-1 min-w-0">
             <p class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ selectedTemplate()?.name }}</p>
-            <p class="text-[11px] text-slate-400 dark:text-slate-500">{{ selectedTemplate()?.atsScore }}% ATS</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ selectedTemplate()?.atsScore }}% ATS</p>
           </div>
           <button type="button" (click)="apply()"
                   class="shrink-0 px-5 py-2.5 bg-primary-600 hover:bg-primary-700

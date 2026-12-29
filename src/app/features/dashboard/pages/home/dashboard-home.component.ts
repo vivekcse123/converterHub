@@ -89,7 +89,7 @@ export class DashboardHomeComponent implements OnInit {
   ngOnInit(): void {
     this.portfolioStore.load();
 
-    this.api.get<HistoryResponse>('history?page=1&limit=6').subscribe({
+    this.api.getCached<HistoryResponse>('history?page=1&limit=6', 60_000).subscribe({
       next: (res) => {
         this.recentHistory.set(res.data ?? []);
         this.historyLoading.set(false);

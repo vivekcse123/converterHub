@@ -43,11 +43,11 @@ export interface DashboardQuickAction {
 /** Shared by Dashboard Home's Quick Actions grid and the command palette. */
 export const DASHBOARD_QUICK_ACTIONS: DashboardQuickAction[] = [
   { id: 'new-resume', label: 'New Resume', description: 'Start a fresh resume from a template', icon: 'file-text', route: '/resume-builder' },
-  { id: 'new-portfolio', label: 'New Portfolio', description: 'Build your personal portfolio site', icon: 'layout-grid', route: '/portfolio' },
+  { id: 'new-portfolio', label: 'New Portfolio', description: 'Build your personal portfolio site', icon: 'layout-grid', route: '/portfolio/edit' },
   { id: 'convert-file', label: 'Convert File', description: 'Browse 37+ free conversion tools', icon: 'refresh', route: '/tools' },
   { id: 'cover-letter', label: 'Generate Cover Letter', description: 'AI-assisted cover letter for any role', icon: 'send', route: '/resume-builder/cover-letter' },
   { id: 'ats-review', label: 'AI Resume Review', description: 'Get an ATS score and AI suggestions', icon: 'sparkles', route: '/resume-builder' },
-  { id: 'ai-portfolio', label: 'AI Portfolio', description: 'Let AI draft your portfolio bio & projects', icon: 'sparkles', route: '/portfolio' },
+  { id: 'ai-portfolio', label: 'AI Portfolio', description: 'Let AI draft your portfolio bio & projects', icon: 'sparkles', route: '/portfolio/edit' },
   { id: 'browse-templates', label: 'Browse Templates', description: '77 ATS-friendly resume templates', icon: 'grid', route: '/resume-templates' },
   { id: 'job-tracker', label: 'Track a Job Application', description: 'Log applications and interview stages', icon: 'briefcase', route: '/dashboard/job-tracker' },
 ];

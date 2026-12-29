@@ -20,7 +20,7 @@ import { TemplateId } from '../../models/resume.model';
         @for (cat of categories; track cat.label) {
           <!-- Tiny category divider -->
           <div class="px-4 pt-4 pb-1.5 flex items-center gap-2">
-            <span class="text-[9px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
               {{ cat.label }}
             </span>
             <div class="flex-1 h-px bg-slate-100 dark:bg-slate-800"></div>
@@ -90,7 +90,7 @@ import { TemplateId } from '../../models/resume.model';
       <div class="p-4 space-y-5">
 
         @if (!subs.isPro()) {
-          <p class="text-[11px] text-slate-400 dark:text-slate-500 text-center">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
             ⭐ PRO templates - preview free, upgrade to download
           </p>
         }
@@ -129,7 +129,7 @@ import { TemplateId } from '../../models/resume.model';
                         <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">Pro</span>
                       }
                     </p>
-                    <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-1 leading-tight">
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 leading-tight">
                       {{ tpl.bestFor.replace('Best for: ', '') }}
                     </p>
                   </div>

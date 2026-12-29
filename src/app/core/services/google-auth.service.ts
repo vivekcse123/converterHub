@@ -4,6 +4,8 @@ import { environment } from 'src/environments/environment';
 
 declare const google: any;
 
+const GIS_SRC = 'https://accounts.google.com/gsi/client';
+
 /**
  * Wraps Google Identity Services' OAuth2 token client so a custom-styled
  * "Continue with Google" button can trigger the consent popup directly
@@ -14,6 +16,8 @@ declare const google: any;
 export class GoogleAuthService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private tokenClient: any = null;
+  /** In-flight/completed GIS script load, so concurrent clicks share one fetch. */
+  private gisLoad: Promise<void> | null = null;
 
   /** Resolves with a Google OAuth2 access token once the user grants consent. */
   signIn(): Promise<string> {
@@ -48,10 +52,40 @@ export class GoogleAuthService {
     return this.tokenClient;
   }
 
+  /**
+   * Loads the Google Identity Services script on first use.
+   *
+   * This used to be a <script> tag in index.html, which cost every visitor
+   * 105 kB (89 kB of it unused) on every page — including the landing page and
+   * all 38 tool pages, none of which can sign in. Only the auth pages ever
+   * call signIn(), so the script is fetched here instead, the first time it is
+   * actually needed.
+   */
   private waitForGis(): Promise<void> {
     if (typeof google !== 'undefined' && google?.accounts?.oauth2) return Promise.resolve();
+    return (this.gisLoad ??= this.loadGis());
+  }
 
+  private loadGis(): Promise<void> {
     return new Promise((resolve, reject) => {
+      const fail = () => {
+        // Allow a later attempt to retry rather than caching the failure.
+        this.gisLoad = null;
+        reject(new Error('Google Sign-In failed to load. Check your connection and try again.'));
+      };
+
+      // Reuse the tag if something else already injected it.
+      let script = document.querySelector<HTMLScriptElement>(`script[src="${GIS_SRC}"]`);
+      if (!script) {
+        script = document.createElement('script');
+        script.src = GIS_SRC;
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+
+      // `load` only tells us the file arrived; poll briefly for the global to
+      // be initialised, which is what the caller actually depends on.
       const start = Date.now();
       const timeoutMs = 10000;
       const poll = setInterval(() => {
@@ -60,9 +94,11 @@ export class GoogleAuthService {
           resolve();
         } else if (Date.now() - start > timeoutMs) {
           clearInterval(poll);
-          reject(new Error('Google Sign-In failed to load. Check your connection and try again.'));
+          fail();
         }
       }, 100);
+
+      script.addEventListener('error', () => { clearInterval(poll); fail(); }, { once: true });
     });
   }
 }

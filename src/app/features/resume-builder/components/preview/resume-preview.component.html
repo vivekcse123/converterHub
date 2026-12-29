@@ -4,13 +4,13 @@
       @if (confirmedPageCount(); as confirmed) {
         <span class="text-xs font-medium text-gray-500 dark:text-slate-400">
           {{ confirmed }} {{ confirmed === 1 ? 'page' : 'pages' }}
-          <span class="text-gray-400 dark:text-slate-500">· as exported</span>
+          <span class="text-slate-500 dark:text-slate-400">· as exported</span>
         </span>
       } @else {
         <span class="text-xs font-medium text-gray-500 dark:text-slate-400"
               title="Estimated from the current layout. The exact page count is confirmed when you download the PDF.">
           ~{{ pageCount() }} {{ pageCount() === 1 ? 'page' : 'pages' }}
-          <span class="text-gray-400 dark:text-slate-500">· estimate</span>
+          <span class="text-slate-500 dark:text-slate-400">· estimate</span>
         </span>
       }
       <div class="flex items-center gap-1 bg-white dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-full p-1">

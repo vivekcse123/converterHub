@@ -78,7 +78,12 @@ import { UserDetailDrawerComponent } from './user-detail-drawer.component';
           <table class="data-table">
             <thead>
               <tr>
-                <th class="w-8"><input type="checkbox" [checked]="allSelected()" (change)="toggleSelectAll()" /></th>
+                <th class="w-8">
+                  <label class="checkbox-tap">
+                    <input type="checkbox" class="checkbox" [checked]="allSelected()"
+                           (change)="toggleSelectAll()" aria-label="Select all users on this page" />
+                  </label>
+                </th>
                 <th>User</th>
                 <th>Role</th>
                 <th>Plan</th>
@@ -97,7 +102,12 @@ import { UserDetailDrawerComponent } from './user-detail-drawer.component';
               } @else {
                 @for (u of users(); track u._id) {
                   <tr class="cursor-pointer" (click)="openDetail(u._id)">
-                    <td class="px-4 py-2.5" (click)="$event.stopPropagation()"><input type="checkbox" [checked]="selected().has(u._id)" (change)="toggleSelect(u._id)" /></td>
+                    <td class="px-4 py-2.5" (click)="$event.stopPropagation()">
+                      <label class="checkbox-tap">
+                        <input type="checkbox" class="checkbox" [checked]="selected().has(u._id)"
+                               (change)="toggleSelect(u._id)" [attr.aria-label]="'Select ' + u.name" />
+                      </label>
+                    </td>
                     <td>
                       <div class="flex items-center gap-2.5">
                         <app-avatar [name]="u.name" size="sm" />

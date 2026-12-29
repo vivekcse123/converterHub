@@ -25,7 +25,7 @@ import { BOLD_BTN_CLASS, applyBoldToggle, inputValue } from '../editor-utils';
                     [attr.aria-label]="'Bold selected text in achievement ' + ($index + 1)"
                     title="Bold selected text">B</button>
             <button type="button"
-                    class="p-1 rounded text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition-colors
+                    class="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                     (click)="store.removeAchievement($index)"
                     [attr.aria-label]="'Remove achievement ' + ($index + 1)">

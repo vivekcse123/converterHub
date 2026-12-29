@@ -85,7 +85,7 @@ const BREAKDOWN_LABELS: { key: keyof import('../../../../core/services/ai.servic
                         <span class="w-5 h-5 rounded-full border-2 border-gray-200 dark:border-slate-700 shrink-0"></span>
                       }
                       <span class="text-xs font-medium"
-                            [class]="i <= atsAi.stageIndex() ? 'text-gray-800 dark:text-slate-100' : 'text-gray-400 dark:text-slate-500'">
+                            [class]="i <= atsAi.stageIndex() ? 'text-gray-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'">
                         {{ stage }}
                       </span>
                     </div>
@@ -140,7 +140,7 @@ const BREAKDOWN_LABELS: { key: keyof import('../../../../core/services/ai.servic
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center">
                       <span class="text-2xl font-extrabold text-gray-800 dark:text-slate-100 leading-none">{{ result.score }}</span>
-                      <span class="text-[8px] text-gray-400 dark:text-slate-500 font-medium">/100</span>
+                      <span class="text-[8px] text-slate-500 dark:text-slate-400 font-medium">/100</span>
                     </div>
                   </div>
                   <div class="flex-1 min-w-0 grid grid-cols-2 gap-x-4 gap-y-2">
@@ -193,7 +193,7 @@ const BREAKDOWN_LABELS: { key: keyof import('../../../../core/services/ai.servic
                 <!-- Suggestions -->
                 @if (result.suggestions.length) {
                   <div>
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-slate-500 mb-2.5">AI Enhancement Suggestions</p>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2.5">AI Enhancement Suggestions</p>
                     <div class="space-y-2.5">
                       @for (s of result.suggestions; track s.id) {
                         <div class="p-3.5 rounded-2xl border border-hairline dark:border-slate-700">
@@ -225,7 +225,7 @@ const BREAKDOWN_LABELS: { key: keyof import('../../../../core/services/ai.servic
                 <!-- Suggested skills -->
                 @if (result.suggestedSkills.length) {
                   <div>
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-slate-500 mb-2.5">Missing Skills to Add</p>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2.5">Missing Skills to Add</p>
                     <div class="flex flex-wrap gap-1.5">
                       @for (skill of result.suggestedSkills; track skill) {
                         <button type="button" (click)="addSkill(skill)" [disabled]="isSkillAdded(skill)"

@@ -51,7 +51,7 @@ const VERDICT_CLASS: Record<string, string> = {
             {{ VERDICT_LABEL[report().recruiterSummary.verdict] }}
           </span>
           <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{{ report().recruiterSummary.notes }}</p>
-          <div class="flex items-center justify-center sm:justify-start gap-4 mt-3 text-[11px] text-slate-400">
+          <div class="flex items-center justify-center sm:justify-start gap-4 mt-3 text-[11px] text-slate-500 dark:text-slate-400">
             <span>~{{ readingTimeLabel() }} read</span>
             <span>{{ report().lengthStats.wordCount }} words</span>
             <span>~{{ report().lengthStats.pageEstimate }} page{{ report().lengthStats.pageEstimate > 1 ? 's' : '' }}</span>

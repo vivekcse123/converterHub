@@ -37,7 +37,7 @@ const LEVELS = [
         <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5">
           @for (r of requirements(); track r.label) {
             <li class="flex items-center gap-1.5 text-xs transition-colors duration-150"
-                [class]="r.met ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'">
+                [class]="r.met ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'">
               <app-icon [name]="r.met ? 'check' : 'close'" [size]="12" [strokeWidth]="2.5" />
               {{ r.label }}
             </li>

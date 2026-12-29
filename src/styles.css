@@ -168,6 +168,125 @@
   /* Field group — label + control + hint on a consistent rhythm. */
   .field { @apply flex flex-col; }
 
+  /* ─── Checkbox ──────────────────────────────────────────────────────
+     There was no checkbox primitive, so the app had grown five divergent
+     treatments: `rounded accent-primary-600` (portfolio builder),
+     `rounded border-slate-300` (resume builder, hardcoded slate so it
+     ignores both the token ramp and dark mode), a sr-only input paired
+     with a hand-rolled 18px <span> and an inline <app-icon> tick (auth,
+     duplicated per page), and two with no class at all (admin users).
+
+     None of them set a size, so every one rendered at the UA default
+     13x13 — measured 68 times across the authenticated surface by
+     scripts/authed-responsive-audit.js, each a WCAG 2.2 SC 2.5.8 failure.
+
+     The control is 18px: the size the auth pages had already settled on,
+     and correct beside 13px label text. 18px is under the 24px floor on
+     its own, so the TARGET is the label — `.checkbox-field` is at least
+     24px tall and clickable across its full width, which is what SC 2.5.8
+     asks for and what people actually aim at. Where there is no visible
+     label to wrap, such as a select-all cell in an admin table header,
+     `.checkbox-tap` supplies a bare 24x24 target instead.
+
+     The tick is a background image rather than a child element so a
+     checkbox stays one node and needs no wrapper markup. */
+  .checkbox {
+    @apply appearance-none shrink-0 m-0 h-[18px] w-[18px] cursor-pointer
+           rounded-[var(--radius-sm)] border-2 border-border-strong bg-elevated
+           transition-[background-color,border-color] duration-fast ease-standard
+           focus:outline-none
+           disabled:opacity-45 disabled:cursor-not-allowed;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px 12px;
+  }
+  .checkbox:checked, .checkbox:indeterminate {
+    @apply bg-primary-600 border-primary-600;
+  }
+  .checkbox:checked {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.5 3.5L13 5'/%3E%3C/svg%3E");
+  }
+  .checkbox:indeterminate {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  }
+  .checkbox:focus-visible { box-shadow: var(--ring-focus); }
+  .checkbox:hover:not(:disabled):not(:checked) { @apply border-primary-500; }
+
+  /* The clickable row: control plus its label text, never under 24px tall.
+     Geometry only, deliberately no typography — it is applied to <label>s
+     that already carry their own size and colour, and it must not restyle
+     them on the way past. */
+  .checkbox-field {
+    @apply inline-flex items-center gap-2 min-h-[24px] cursor-pointer select-none;
+  }
+  /* A bare 24x24 target for a checkbox with no label beside it. */
+  .checkbox-tap { @apply inline-grid place-items-center h-6 w-6 cursor-pointer; }
+
+  /* ─── Switch ────────────────────────────────────────────────────────
+     A switch, not a checkbox: it says "this takes effect now", where a
+     checkbox says "this will be submitted". Use it for settings that
+     apply immediately, and `.checkbox` for anything inside a form.
+
+     It is a real `<input type="checkbox" role="switch">` rather than a
+     <button>, so it is keyboard- and screen-reader-operable for free and
+     a wrapping <label> toggles it. `role="switch"` makes assistive tech
+     announce on/off instead of checked/unchecked, which is why there is
+     deliberately NO tick glyph here — a tick inside a track reads as two
+     conflicting affordances.
+
+     The thumb is a background image shifted with `background-position`,
+     for the same reason `.checkbox` paints its tick that way: pseudo
+     elements on an `appearance: none` input are not reliable across
+     browsers, but background painting is.
+
+     The off state is a transparent track with an inset hairline rather
+     than a filled grey one, so it reads as clearly off against both
+     `--bg` and `--surface` (the resume and portfolio panels alternate
+     between the two). The off thumb is navy-500 because it clears 3:1
+     against white (4.76) AND against navy-900 (~3.8), satisfying 1.4.11
+     non-text contrast in both themes; a white thumb would vanish on a
+     light surface. */
+  .switch {
+    @apply appearance-none shrink-0 m-0 h-5 w-9 cursor-pointer rounded-full
+           bg-transparent
+           disabled:opacity-45 disabled:cursor-not-allowed;
+    box-shadow: inset 0 0 0 2px rgb(var(--color-border-strong));
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%2364748B'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 16px 16px;
+    background-position: 2px center;
+    transition: background-position var(--duration-base, 180ms) var(--ease-standard, ease),
+                background-color var(--duration-base, 180ms) var(--ease-standard, ease),
+                box-shadow var(--duration-base, 180ms) var(--ease-standard, ease);
+  }
+  .switch:checked {
+    @apply bg-primary-600;
+    box-shadow: inset 0 0 0 2px rgb(var(--color-primary-600));
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23ffffff'/%3E%3C/svg%3E");
+    background-position: calc(100% - 2px) center;
+  }
+  /* The track outline is itself a box-shadow, so the focus ring has to be
+     composed with it rather than replacing it. */
+  .switch:focus-visible {
+    box-shadow: inset 0 0 0 2px rgb(var(--color-border-strong)), var(--ring-focus);
+  }
+  .switch:checked:focus-visible {
+    box-shadow: inset 0 0 0 2px rgb(var(--color-primary-600)), var(--ring-focus);
+  }
+
+  /* Tight variant for narrow rails (the portfolio left rail is 300px). */
+  .switch-sm {
+    @apply h-[17px] w-[30px];
+    background-size: 13px 13px;
+    background-position: 2px center;
+  }
+  .switch-sm:checked { background-position: calc(100% - 2px) center; }
+
+  /* Geometry only, no typography — same contract as `.checkbox-field`. */
+  .switch-field {
+    @apply inline-flex items-center gap-2.5 min-h-[32px] cursor-pointer select-none;
+  }
+
   /* ═══════════════════════════════════════════════════════════════════
      BADGES — semantic only. A badge communicates state, never decoration.
      ═══════════════════════════════════════════════════════════════════ */
@@ -471,6 +590,12 @@ input[type="file"] { @apply hidden; }
     transform: none;
     transition: none;
   }
+
+  /* Kill the switch thumb's SLIDE, not its position change: the thumb still
+     moves to the on/off end, it just gets there instantly. Animating it to a
+     stop would leave the control unreadable for anyone who asked for less
+     motion. */
+  .switch { transition: none; }
 }
 
 /* ─── Animated gradient mesh (Pulse portfolio theme) ─────────────── */

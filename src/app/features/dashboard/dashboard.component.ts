@@ -43,6 +43,9 @@ export class DashboardComponent implements OnInit {
     this.api.delete<void>(`history/${id}`).subscribe({
       next: () => {
         this.history.update((h) => h.filter((e) => e._id !== id));
+        // The dashboard home widget and the command palette share a cached
+        // copy of this list — drop it so neither shows the deleted entry.
+        this.api.invalidate('history');
         this.notify.success('Deleted');
       },
       error: () => this.notify.error('Failed to delete'),

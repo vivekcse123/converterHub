@@ -163,7 +163,7 @@ export class DashboardCommandSourceService {
 
   private loadHistory(): void {
     if (!this.auth.isLoggedIn()) return;
-    this.api.get<{ data?: ConversionHistoryItem[] }>('history?page=1&limit=6').subscribe({
+    this.api.getCached<{ data?: ConversionHistoryItem[] }>('history?page=1&limit=6', 60_000).subscribe({
       next: (res) => this.conversions.set(res.data ?? []),
       error: () => this.conversions.set([]),   // no history row rather than a fake one
     });

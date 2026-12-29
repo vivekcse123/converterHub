@@ -38,6 +38,19 @@ export class RegisterComponent {
     private route:  ActivatedRoute,
   ) {}
 
+  /**
+   * Query params to carry onto the sibling auth page.
+   *
+   * Without this a visitor sent here by a guard (`/login?returnUrl=/portfolio/edit`)
+   * who then clicks through to the other form loses the `returnUrl` and is
+   * dropped on `/dashboard` after authenticating, instead of the flow they were
+   * actually trying to reach.
+   */
+  get authLinkParams(): Record<string, string> {
+    const returnUrl = this.route.snapshot.queryParams['returnUrl'];
+    return returnUrl ? { returnUrl } : {};
+  }
+
   onSubmit(): void {
     if (this.loading()) return;
     if (this.password !== this.confirmPassword) return;

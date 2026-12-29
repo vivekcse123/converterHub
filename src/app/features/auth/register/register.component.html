@@ -14,7 +14,7 @@
       <div>
         <label for="reg-first" class="sr-only">First name</label>
         <div class="relative">
-          <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
+          <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
             <app-icon name="user" [size]="18" />
           </span>
           <input id="reg-first" type="text" [(ngModel)]="firstName" name="firstName" required minlength="1"
@@ -31,7 +31,7 @@
     <div>
       <label for="reg-email" class="sr-only">Email address</label>
       <div class="relative">
-        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
+        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
           <app-icon name="mail" [size]="18" />
         </span>
         <input id="reg-email" type="email" [(ngModel)]="email" name="email" required
@@ -58,7 +58,7 @@
     <div>
       <label for="reg-confirm" class="sr-only">Confirm password</label>
       <div class="relative">
-        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
+        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
           <app-icon name="lock" [size]="18" />
         </span>
         <input id="reg-confirm" type="password" [(ngModel)]="confirmPassword" name="confirmPassword" required
@@ -71,15 +71,8 @@
     </div>
 
     <label class="flex items-start gap-2.5 select-none cursor-pointer">
-      <input type="checkbox" [(ngModel)]="agreedToTerms" name="agreedToTerms" required
-        class="peer sr-only">
-      <span class="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border-2 border-slate-300 dark:border-slate-600
-                   peer-checked:bg-primary-600 peer-checked:border-primary-600 transition-colors duration-150
-                   peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2">
-        @if (agreedToTerms) {
-          <app-icon name="check" [size]="12" [strokeWidth]="3" class="text-white" />
-        }
-      </span>
+      <input type="checkbox" class="checkbox mt-0.5" required
+             [(ngModel)]="agreedToTerms" name="agreedToTerms">
       <span class="text-sm text-slate-600 dark:text-slate-300 leading-snug">
         I agree to the
         <a routerLink="/terms" target="_blank" class="text-primary-600 dark:text-primary-400 font-medium hover:underline">Terms of Service</a>
@@ -103,14 +96,14 @@
 
   <div class="relative my-5 lg:my-4">
     <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
-    <div class="relative flex justify-center"><span class="bg-white/90 dark:bg-slate-900/80 px-3 text-xs font-medium text-slate-400 dark:text-slate-500">or continue with</span></div>
+    <div class="relative flex justify-center"><span class="bg-white/90 dark:bg-slate-900/80 px-3 text-xs font-medium text-slate-500 dark:text-slate-400">or continue with</span></div>
   </div>
 
   <app-social-buttons [loading]="googleLoading()" (google)="onSocial('Google')" />
 
   <p class="text-center text-sm text-slate-500 dark:text-slate-400 mt-6 lg:mt-5">
     Already have an account?
-    <a routerLink="/login" class="text-primary-600 dark:text-primary-400 font-semibold hover:underline ml-1">Sign in</a>
+    <a routerLink="/login" [queryParams]="authLinkParams" class="text-primary-600 dark:text-primary-400 font-semibold hover:underline ml-1">Sign in</a>
   </p>
 
 </app-auth-layout>

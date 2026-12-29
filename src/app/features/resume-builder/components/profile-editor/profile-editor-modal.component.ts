@@ -21,7 +21,7 @@ import { PersonalInfoFormComponent } from '../editor/personal-info-form/personal
         <div class="flex items-start justify-between px-6 py-5 border-b border-hairline dark:border-slate-800 shrink-0">
           <div>
             <h2 class="text-lg font-extrabold text-gray-900 dark:text-white">Edit Profile</h2>
-            <p class="text-xs text-gray-400 dark:text-slate-500 mt-0.5">Changes save instantly and appear in your resume preview.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Changes save instantly and appear in your resume preview.</p>
           </div>
           <button type="button" (click)="close.emit()" aria-label="Close"
                   class="p-1.5 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors shrink-0">

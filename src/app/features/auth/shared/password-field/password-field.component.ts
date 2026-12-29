@@ -13,7 +13,7 @@ let uid = 0;
     <div>
       <label [for]="id" class="sr-only">{{ label() }}</label>
       <div class="relative">
-        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
+        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
           <app-icon name="lock" [size]="18" />
         </span>
         <input
@@ -32,7 +32,9 @@ let uid = 0;
           class="input pl-11 pr-11 lg:py-3.5 lg:text-[15px]"
         />
         <button type="button" (click)="visible.set(!visible())"
-          class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+          class="absolute right-1 top-1/2 -translate-y-1/2 grid place-items-center h-9 w-9
+                 rounded-[var(--radius-sm)] text-slate-400 hover:text-slate-600 dark:hover:text-slate-300
+                 focus:outline-none focus-visible:[box-shadow:var(--ring-focus)] transition-colors"
           [attr.aria-label]="visible() ? 'Hide password' : 'Show password'">
           <app-icon [name]="visible() ? 'eye-off' : 'eye'" [size]="18" />
         </button>

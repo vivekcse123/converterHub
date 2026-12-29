@@ -58,7 +58,6 @@
 .twocol-sidebar {
   flex: 0 0 35%;
   padding: 16pt 12pt 14mm 14pt;
-  background: #f8fafc;
   min-width: 0;
 }
 
@@ -189,4 +188,16 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* Full-height sidebar panel. The fill is painted on the page root, not on the
+   sidebar element: a background on the sidebar stops where its content ends,
+   leaving a half-coloured panel on short resumes and on the last page of long
+   ones. The root fragments across pages, so Chromium repeats this strip on
+   every exported page. */
+.twocol-tpl {
+  background-image: linear-gradient(#f8fafc, #f8fafc);
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: 35% 100%;
 }

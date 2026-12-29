@@ -130,7 +130,7 @@ type ViewState = 'upload' | 'analyzing' | 'report';
             <span class="text-sm font-bold text-slate-700 dark:text-slate-200">Overall ATS Score</span>
             <span class="text-sm font-extrabold text-emerald-600">88%</span>
           </div>
-          <p class="text-[11px] text-slate-400 pt-1">Illustrative example — your real report includes 12 scored dimensions.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">Illustrative example — your real report includes 12 scored dimensions.</p>
         </div>
       </div>
     </section>

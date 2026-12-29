@@ -186,13 +186,13 @@
       <section class="card p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="heading-3">Portfolio</h2>
-          <a routerLink="/portfolio" class="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline">Edit</a>
+          <a routerLink="/portfolio/dashboard" class="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline">Edit</a>
         </div>
         @if (portfolioStore.loading()) {
           <app-skeleton height="3rem" />
         } @else if (!portfolioStore.portfolio() || portfolioStore.portfolio()?.status !== 'published' && !portfolioStore.portfolio()?.username) {
           <app-empty-state icon="layout-grid" title="No portfolio yet" description="Build a personal site to showcase your work.">
-            <a routerLink="/portfolio" class="btn-primary">Create Portfolio</a>
+            <a routerLink="/portfolio/edit" class="btn-primary">Create Portfolio</a>
           </app-empty-state>
         } @else {
           <div class="flex items-center gap-3">

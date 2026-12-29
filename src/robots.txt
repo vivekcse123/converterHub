@@ -15,4 +15,13 @@ Disallow: /reset-password/
 Disallow: /r/
 Allow: /p/
 
+# Portfolio builder: the landing page and template previews are public
+# marketing surfaces and should be indexed. The editor and the owner's
+# management dashboard are per-user app screens behind authGuard — a crawler
+# following them only ever reaches a login redirect.
+Allow: /portfolio
+Allow: /portfolio/templates
+Disallow: /portfolio/edit
+Disallow: /portfolio/dashboard
+
 Sitemap: https://www.apnaconverter.com/sitemap.xml

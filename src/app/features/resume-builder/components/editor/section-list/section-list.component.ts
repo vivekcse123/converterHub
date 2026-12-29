@@ -138,13 +138,13 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
               (click)="togglePersonal()">
               <span class="block text-sm font-semibold text-gray-700 dark:text-slate-200 truncate">Personal Info</span>
               @if (!reorderMode()) {
-                <span class="block text-[11px] text-gray-400 dark:text-slate-500 truncate">{{ sectionDescriptions.personal }}</span>
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400 truncate">{{ sectionDescriptions.personal }}</span>
               }
             </button>
 
             @if (reorderMode()) {
               <!-- "Always first" badge in reorder mode -->
-              <span class="text-[10px] font-medium text-gray-400 dark:text-slate-500 shrink-0 mr-1">Always first</span>
+              <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400 shrink-0 mr-1">Always first</span>
             } @else {
               <!-- Expand chevron in normal mode -->
               <button
@@ -172,7 +172,7 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
 
         <!-- Reorderable sections -->
         @if (!reorderMode() && searchQuery().trim() && visibleSections().length === 0) {
-          <p class="text-xs text-gray-400 dark:text-slate-500 text-center py-4">No sections match "{{ searchQuery() }}"</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 text-center py-4">No sections match "{{ searchQuery() }}"</p>
         }
 
         <div cdkDropList cdkDropListOrientation="vertical" class="space-y-2.5"
@@ -195,7 +195,7 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
                       aria-hidden="true"
                       class="select-none shrink-0 mr-1 leading-none transition-colors duration-[250ms]"
                       [class]="reorderMode()
-                        ? 'cursor-grab active:cursor-grabbing text-gray-400 dark:text-slate-500 hover:text-primary-500 dark:hover:text-primary-400 text-base'
+                        ? 'cursor-grab active:cursor-grabbing text-slate-500 dark:text-slate-400 hover:text-primary-500 dark:hover:text-primary-400 text-base'
                         : 'cursor-grab active:cursor-grabbing text-gray-300 dark:text-slate-600 hover:text-gray-500 dark:hover:text-slate-400 text-base'"
                       title="Drag to reorder">⠿</span>
 
@@ -205,7 +205,7 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
                   <span class="flex flex-col shrink-0 mr-1.5">
                     <button
                       type="button"
-                      class="p-0.5 rounded text-gray-400 dark:text-slate-500 enabled:hover:text-primary-600 dark:enabled:hover:text-primary-400
+                      class="p-0.5 rounded text-slate-500 dark:text-slate-400 enabled:hover:text-primary-600 dark:enabled:hover:text-primary-400
                              disabled:opacity-30 disabled:cursor-not-allowed
                              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                       [disabled]="i === 0"
@@ -217,7 +217,7 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
                     </button>
                     <button
                       type="button"
-                      class="p-0.5 rounded text-gray-400 dark:text-slate-500 enabled:hover:text-primary-600 dark:enabled:hover:text-primary-400
+                      class="p-0.5 rounded text-slate-500 dark:text-slate-400 enabled:hover:text-primary-600 dark:enabled:hover:text-primary-400
                              disabled:opacity-30 disabled:cursor-not-allowed
                              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                       [disabled]="i === r.sectionOrder.length - 1"
@@ -251,11 +251,11 @@ const SECTION_VISUALS: Record<string, SectionVisual> = {
                   <span class="block text-sm font-semibold text-gray-700 dark:text-slate-200 truncate">
                     {{ store.sectionLabel(r, section) }}
                     @if (!isVisible(r, section)) {
-                      <span class="ml-1 text-[10px] font-normal text-gray-400 dark:text-slate-500 normal-case">hidden</span>
+                      <span class="ml-1 text-[10px] font-normal text-slate-500 dark:text-slate-400 normal-case">hidden</span>
                     }
                   </span>
                   @if (!reorderMode()) {
-                    <span class="block text-[11px] text-gray-400 dark:text-slate-500 truncate">{{ sectionDescriptions[kind(section)] }}</span>
+                    <span class="block text-[11px] text-slate-500 dark:text-slate-400 truncate">{{ sectionDescriptions[kind(section)] }}</span>
                   }
                 </button>
 

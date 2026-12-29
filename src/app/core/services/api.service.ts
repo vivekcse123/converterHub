@@ -1,16 +1,35 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpEventType, HttpRequest } from '@angular/common/http';
 import { Observable, map, filter, catchError, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { HttpCacheService } from './http-cache.service';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly base = environment.apiUrl;
+  private readonly cache = inject(HttpCacheService);
 
   constructor(private http: HttpClient) {}
 
   get<T>(path: string): Observable<T> {
     return this.http.get<T>(`${this.base}/${path}`);
+  }
+
+  /**
+   * A GET whose response is shared for `ttlMs`, so repeated views and
+   * concurrent callers don't each hit the network.
+   *
+   * Opt-in by design — see HttpCacheService. Do not use this for payment,
+   * entitlement or auth responses: serving a stale subscription state could
+   * show Pro features to an account that no longer has them.
+   */
+  getCached<T>(path: string, ttlMs = 30_000): Observable<T> {
+    return this.cache.get<T>(`GET:${path}`, () => this.get<T>(path), ttlMs);
+  }
+
+  /** Drops cached GETs for a path or path prefix, after a mutation. */
+  invalidate(pathOrPrefix: string): void {
+    this.cache.invalidate(`GET:${pathOrPrefix}`);
   }
 
   post<T>(path: string, body: unknown): Observable<T> {

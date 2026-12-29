@@ -5,7 +5,6 @@
 /* LEFT sidebar: dark navy */
 .ng-sidebar {
   flex: 0 0 33%;
-  background: #0f172a;
   color: #e2e8f0;
   padding: 8mm 7mm 8mm 10mm;
 }
@@ -79,4 +78,16 @@
   color: var(--r-accent, #d97706);
   font-size: 5pt;
   top: 4px;
+}
+
+/* Full-height sidebar panel. The fill is painted on the page root, not on the
+   sidebar element: a background on the sidebar stops where its content ends,
+   leaving a half-coloured panel on short resumes and on the last page of long
+   ones. The root fragments across pages, so Chromium repeats this strip on
+   every exported page. */
+.ng-tpl {
+  background-image: linear-gradient(#0f172a, #0f172a);
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-size: 33% 100%;
 }

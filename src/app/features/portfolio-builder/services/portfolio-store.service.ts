@@ -26,6 +26,37 @@ function clone<T>(value: T): T {
   return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 }
 
+
+/**
+ * Turns a save failure into something a customer can act on.
+ *
+ * Mongoose validation errors were being surfaced verbatim, so a server running
+ * an older build answered a perfectly valid portfolio with
+ * "`achievements` is not a valid enum value for path `type`." — which tells
+ * the customer nothing and looks like data corruption. The section-type enum
+ * is the tell-tale: the only way to hit it is a frontend that knows about
+ * section types the deployed API does not, i.e. a version skew between the two
+ * deployments, not anything wrong with the portfolio.
+ */
+function describeSaveError(err: any): string {
+  const raw = String(err?.error?.message ?? err?.message ?? '');
+
+  if (/is not a valid enum value for path `type`/.test(raw)) {
+    const types = Array.from(raw.matchAll(/`([a-z]+)` is not a valid enum value/g)).map(m => m[1]);
+    const list = types.length ? types.join(', ') : 'some sections';
+    return `The server is running an older version that doesn't know about these section types yet: ${list}. `
+      + `Your work is safe and still in the editor — it just can't be saved until the API is updated. `
+      + `Remove those sections to save now, or try again once the backend is deployed.`;
+  }
+  if (err?.status === 403) return 'That change needs a Pro subscription.';
+  if (err?.status === 409) return 'That portfolio URL is already taken. Pick another in Settings.';
+  if (err?.status === 401) return 'Your session expired. Sign in again — your changes are still in the editor.';
+  if (err?.status === 0 || err?.status === undefined) {
+    return 'Could not reach the server. Your changes are still here; they will save when the connection returns.';
+  }
+  return raw || 'Could not save your changes.';
+}
+
 @Injectable({ providedIn: 'root' })
 export class PortfolioStoreService {
   private api  = inject(ApiService);
@@ -144,7 +175,7 @@ export class PortfolioStoreService {
       this.lastError.set('');
     } catch (err: any) {
       this.saveState.set('error');
-      this.lastError.set(err?.error?.message || 'Could not save your changes.');
+      this.lastError.set(describeSaveError(err));
     }
   }
 
@@ -163,7 +194,7 @@ export class PortfolioStoreService {
       return true;
     } catch (err: any) {
       this.saveState.set('error');
-      this.lastError.set(err?.error?.message || 'Could not save your changes.');
+      this.lastError.set(describeSaveError(err));
       return false;
     }
   }
@@ -179,7 +210,7 @@ export class PortfolioStoreService {
       this.dirtySincePublish.set(false);
       return { ok: true };
     } catch (err: any) {
-      return { ok: false, message: err?.error?.message || 'Could not publish.' };
+      return { ok: false, message: describeSaveError(err) };
     }
   }
 

@@ -13,7 +13,7 @@ import { ConverterService } from '../../core/services/converter.service';
       accept="image/*,application/pdf,.pdf,.txt"
       [multiple]="true"
       uploadLabel="Drop the files you want to bundle"
-      uploadSublabel="Images, PDFs and text files — add as many as you need"
+      uploadSublabel="Images, PDFs and text files. Add as many as you need"
       actionLabel="Create ZIP archive"
       downloadLabel="Download ZIP"
       [convert]="convert" />

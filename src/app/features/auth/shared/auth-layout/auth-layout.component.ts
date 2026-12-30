@@ -104,6 +104,6 @@ export class AuthLayoutComponent {
   readonly theme = inject(ThemeService);
 
   headline = input('Welcome to ApnaConverter');
-  subheadline = input('Convert, build, and manage your files and documents — all in one place.');
+  subheadline = input('Convert, build, and manage your files and documents, all in one place.');
   features = input<string[]>(DEFAULT_FEATURES);
 }

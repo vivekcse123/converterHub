@@ -1,5 +1,5 @@
 <app-tool-shell toolId="bg-remover" width="3xl"
-  privacyNote="Runs entirely in your browser — your photo is never uploaded to a server.">
+  privacyNote="Runs entirely in your browser. Your photo is never uploaded to a server.">
 
   <div class="card p-6 md:p-8">
     <!-- Upload -->
@@ -7,7 +7,7 @@
       accept="image/jpeg,image/png,image/webp,image/bmp,image/gif"
       [multiple]="false" [maxSizeMB]="30"
       label="Drop a photo here"
-      sublabel="JPG, PNG, WebP or GIF — processed entirely on your device, never uploaded"
+      sublabel="JPG, PNG, WebP or GIF, processed entirely on your device and never uploaded"
       (filesSelected)="onFile($event)" />
 
     @if (originalFile() && !cutout()) {

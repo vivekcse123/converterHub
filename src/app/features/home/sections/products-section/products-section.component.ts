@@ -44,7 +44,7 @@ interface ProductCategory {
             <h2 class="display-2">Everything you need, in one place.</h2>
           </div>
           <p class="section-subtitle max-w-sm sm:text-right">
-            From your first resume to a live portfolio — eight focused product families,
+            From your first resume to a live portfolio: eight focused product families,
             not forty scattered tools.
           </p>
         </div>
@@ -104,12 +104,12 @@ export class ProductsSectionComponent {
 
   readonly products: ProductCategory[] = [
     { title: 'Resume Builder', desc: 'ATS-optimized resumes with live scoring, AI bullet points and a one-click print-ready PDF.', route: '/resume-builder', wide: true, meta: '77 templates · live ATS score', iconPath: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
-    { title: 'Portfolio Builder', desc: 'A hosted, shareable portfolio page with your bio, projects and skills — live in minutes.', route: '/portfolio', wide: true, meta: '5 templates · free hosting', iconPath: 'M12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9-9 4.03-9 9 4.03 9 9 9zM3 12h18M12 3c2.2 2.6 2.2 15.4 0 18M12 3c-2.2 2.6-2.2 15.4 0 18' },
+    { title: 'Portfolio Builder', desc: 'A hosted, shareable portfolio page with your bio, projects and skills, live in minutes.', route: '/portfolio', wide: true, meta: '5 templates · free hosting', iconPath: 'M12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9-9 4.03-9 9 4.03 9 9 9zM3 12h18M12 3c2.2 2.6 2.2 15.4 0 18M12 3c-2.2 2.6-2.2 15.4 0 18' },
     { title: 'PDF Tools', desc: 'Merge, split, compress, sign and edit PDFs in the browser.', route: '/tools', queryParams: { category: 'pdf' }, iconPath: 'M4 6a2 2 0 012-2h7l5 5v9a2 2 0 01-2 2H6a2 2 0 01-2-2V6z M13 4v5h5 M9 15h6' },
     { title: 'Image Tools', desc: 'Convert, resize, crop and compress photos and graphics.', route: '/tools', queryParams: { category: 'image' }, iconPath: 'M3 5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5z M8.5 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z M21 15l-5-5-9 9' },
     { title: 'ATS Checker', desc: 'Instant ATS score, keyword gaps and fixes before you apply.', route: '/ats-resume-checker', iconPath: 'M9 12.5l2 2 4-4.5M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z' },
     { title: 'AI Tools', desc: 'AI writing, rewriting and scoring built into every builder.', route: '/resume-builder', queryParams: { ai: 'writer' }, iconPath: 'M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z' },
-    { title: 'File Converters', desc: 'Word, Excel, CSV, HTML, Markdown and more — every common document and image format.', route: '/tools', wide: true, meta: '38 tools · no sign-up', iconPath: 'M4 4v5h5 M20 20v-5h-5 M5.6 15A8 8 0 0119 9M18.4 9A8 8 0 015 15' },
+    { title: 'File Converters', desc: 'Word, Excel, CSV, HTML, Markdown and more: every common document and image format.', route: '/tools', wide: true, meta: '38 tools · no sign-up', iconPath: 'M4 4v5h5 M20 20v-5h-5 M5.6 15A8 8 0 0119 9M18.4 9A8 8 0 015 15' },
     { title: 'Document Tools', desc: 'Extract, organize and transform documents in bulk, straight from the browser.', route: '/tools', queryParams: { category: 'document' }, wide: true, meta: 'Bulk · OCR · reorder', iconPath: 'M3 7a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z' },
   ];
 }

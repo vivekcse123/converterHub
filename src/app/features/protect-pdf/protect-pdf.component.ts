@@ -40,7 +40,7 @@ import { ConverterService } from '../../core/services/converter.service';
                  placeholder="Restricts editing, printing and copying"
                  [ngModel]="ownerPassword()" (ngModelChange)="ownerPassword.set($event)" />
           <p class="mt-1.5 text-xs text-content-muted">
-            Set a different password here to allow reading but restrict changes. Keep a copy — it cannot be recovered.
+            Set a different password here to allow reading but restrict changes. Keep a copy. It cannot be recovered.
           </p>
         </div>
       </div>

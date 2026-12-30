@@ -76,7 +76,7 @@ export class StatsComponent {
     {
       value: '38',
       label: 'Tools, all free',
-      detail: 'Counted from the tools registry — browse every one of them.',
+      detail: 'Counted from the tools registry. Browse every one of them.',
       icon: 'layout-grid',
       route: '/tools',
     },

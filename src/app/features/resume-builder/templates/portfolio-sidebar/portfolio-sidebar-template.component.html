@@ -23,7 +23,7 @@
                 <h2 class="pfs-heading">Projects</h2>
                 @for (proj of resume().projects; track proj.id) {
                   <div class="resume-entry mb-2">
-                    <p class="font-bold text-[10.5pt]">{{ proj.name }}@if (proj.techStack) { <span class="font-normal text-slate-500"> — {{ proj.techStack }}</span> }</p>
+                    <p class="font-bold text-[10.5pt]">{{ proj.name }}@if (proj.techStack) { <span class="font-normal text-slate-500"> ({{ proj.techStack }})</span> }</p>
                     @if (proj.bullets.length) {
                       <ul class="list-disc pl-4 mt-0.5 space-y-0.5">
                         @for (bullet of proj.bullets; track $index) {
@@ -148,7 +148,7 @@
               @if (resume().languages.length) {
                 <h2 class="pfs-side-heading">Languages</h2>
                 @for (lang of resume().languages; track lang.id) {
-                  <p class="text-[8.5pt] leading-snug text-white/85">{{ lang.name }} — {{ lang.proficiency }}</p>
+                  <p class="text-[8.5pt] leading-snug text-white/85">{{ lang.name }} ({{ lang.proficiency }})</p>
                 }
               }
             }

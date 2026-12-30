@@ -8,7 +8,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 const STAGES = [
   'Parsing resume',
   'Detecting sections',
-  'Analyzing with AI — grammar, achievements, ATS compatibility',
+  'Analyzing with AI: grammar, achievements, ATS compatibility',
   'Calculating scores',
 ];
 

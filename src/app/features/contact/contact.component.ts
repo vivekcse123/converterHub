@@ -9,7 +9,7 @@ import type { IconName } from '../../shared/data/icon-paths.data';
   standalone: true,
   imports: [RouterLink, PageHeaderComponent, IconComponent],
   template: `
-    <app-page-header heading="Contact Us" subheading="Questions, bug reports or feedback — we read every message and reply within 1–2 business days." />
+    <app-page-header heading="Contact Us" subheading="Questions, bug reports or feedback. We read every message and reply within 1–2 business days." />
 
     <div class="container-app max-w-3xl py-16 space-y-14 text-slate-700 dark:text-slate-300">
 

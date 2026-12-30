@@ -53,7 +53,7 @@
             <h2 class="cft-heading">Projects</h2>
             @for (proj of resume().projects; track proj.id) {
               <div class="resume-entry mb-2">
-                <p class="font-bold text-[10.5pt]">{{ proj.name }}@if (proj.techStack) { <span class="font-normal text-slate-500"> — {{ proj.techStack }}</span> }</p>
+                <p class="font-bold text-[10.5pt]">{{ proj.name }}@if (proj.techStack) { <span class="font-normal text-slate-500"> ({{ proj.techStack }})</span> }</p>
                 @if (proj.bullets.length) {
                   <ul class="list-disc pl-4 mt-0.5 space-y-0.5">
                     @for (bullet of proj.bullets; track $index) {
@@ -100,7 +100,7 @@
             @for (cert of resume().certifications; track cert.id) {
               <p class="text-[10pt] leading-snug">
                 <span class="font-semibold">{{ cert.name }}</span>
-                @if (cert.issuer) { — {{ cert.issuer }} }
+                @if (cert.issuer) { <span>, {{ cert.issuer }}</span> }
                 @if (cert.date) { <span class="text-slate-500"> ({{ monthYear(cert.date) }})</span> }
               </p>
             }

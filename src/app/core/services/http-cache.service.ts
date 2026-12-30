@@ -38,6 +38,7 @@ const MAX_ENTRIES = 100;
 export class HttpCacheService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly entries = new Map<string, CacheEntry>();
+  private readonly clearListeners = new Set<() => void>();
 
   /** Hit/miss counters, surfaced for verification. */
   private hits = 0;
@@ -72,17 +73,52 @@ export class HttpCacheService {
     return stream$;
   }
 
-  /** Drops one key, or every key matching a prefix. Use after a mutation. */
+  /**
+   * Drops every key equal to, or starting with, `keyOrPrefix`. Use after a
+   * mutation.
+   *
+   * This used to `return` as soon as an exact key matched, which made it wrong
+   * in the most common case: `GET:admin/users` is a real key (the unfiltered
+   * first page), so invalidating after suspending a user deleted that one entry
+   * and left `GET:admin/users?page=2&role=support` and `GET:admin/users/<id>`
+   * holding pre-mutation responses until their TTL ran out. The admin would fix
+   * something, navigate, and watch it appear unfixed.
+   *
+   * Always sweeping costs one pass over a map capped at MAX_ENTRIES.
+   */
   invalidate(keyOrPrefix: string): void {
-    if (this.entries.delete(keyOrPrefix)) return;
     for (const key of [...this.entries.keys()]) {
-      if (key.startsWith(keyOrPrefix)) this.entries.delete(key);
+      if (key === keyOrPrefix || key.startsWith(keyOrPrefix)) this.entries.delete(key);
     }
   }
 
   /** Drops everything. Called on login and logout — never leak across accounts. */
   clear(): void {
     this.entries.clear();
+    for (const listener of this.clearListeners) {
+      // One bad listener must not stop the rest from clearing. Failing to
+      // clear is the dangerous direction here, so swallow and continue.
+      try { listener(); } catch { /* ignore */ }
+    }
+  }
+
+  /**
+   * Registers a callback to run whenever the cache is cleared, i.e. on every
+   * login and logout.
+   *
+   * This exists for state that is account-scoped but lives outside this map —
+   * `AdminPermissionService` holds a `loaded` flag and a permission Set that
+   * must not survive a change of account. Those services register here rather
+   * than `AuthService` importing them, deliberately: `AuthService` is in the
+   * initial bundle, so importing the admin services from it would pull the
+   * whole admin data layer into the main chunk for every anonymous visitor.
+   *
+   * Registration happens when the dependent service is first constructed, which
+   * for admin state is when the lazy admin route loads — the only time it has
+   * anything to forget.
+   */
+  onClear(listener: () => void): void {
+    this.clearListeners.add(listener);
   }
 
   /** Cache effectiveness, for before/after measurement. */

@@ -160,7 +160,7 @@ export class PortfoliosListComponent implements OnInit {
   }
 
   ownerLabel(p: AdminPortfolio): string {
-    return typeof p.userId === 'string' ? p.userId : (p.userId?.name || p.userId?.email || '—');
+    return typeof p.userId === 'string' ? p.userId : (p.userId?.name || p.userId?.email || '-');
   }
 
   openDetail(id: string): void { this.detailId.set(id); }

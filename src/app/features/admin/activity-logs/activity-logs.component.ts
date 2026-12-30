@@ -14,7 +14,7 @@ import { ActivityLogEntry } from '../../../core/models/admin.model';
     <div class="max-w-7xl mx-auto space-y-5">
       <div>
         <h1 class="heading-1">Activity Logs</h1>
-        <p class="mt-1 text-[0.8125rem] text-content-muted">Audit trail of admin actions — this log starts tracking from when it shipped, no historical backfill.</p>
+        <p class="mt-1 text-[0.8125rem] text-content-muted">Audit trail of admin actions. This log starts tracking from when it shipped, with no historical backfill.</p>
       </div>
 
       <div class="card-elevated p-4 flex flex-wrap items-center gap-2.5">
@@ -28,7 +28,7 @@ import { ActivityLogEntry } from '../../../core/models/admin.model';
             @for (i of [1,2,3,4,5]; track i) { <div class="h-12 rounded bg-slate-100 dark:bg-slate-800 animate-pulse"></div> }
           </div>
         } @else if (logs().length === 0) {
-          <p class="p-10 text-center text-content-muted text-sm">No activity recorded yet — this log starts tracking from today.</p>
+          <p class="p-10 text-center text-content-muted text-sm">No activity recorded yet. This log starts tracking from today.</p>
         } @else {
           <div class="divide-y divide-border">
             @for (entry of logs(); track entry._id) {
@@ -37,7 +37,7 @@ import { ActivityLogEntry } from '../../../core/models/admin.model';
                   <p class="text-sm text-content-primary">
                     <span class="font-semibold">{{ entry.actorEmail }}</span>
                     <span class="text-content-muted"> ({{ entry.actorRole }})</span>
-                    — <span class="font-medium">{{ entry.action }}</span>
+                    <span class="font-medium">{{ entry.action }}</span>
                     @if (entry.targetLabel) { <span class="text-content-muted"> on {{ entry.targetType }} "{{ entry.targetLabel }}"</span> }
                   </p>
                   <p class="text-xs text-content-muted shrink-0">{{ entry.createdAt | date: 'medium' }}</p>

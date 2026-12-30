@@ -32,7 +32,7 @@ import { IconName } from '../../data/icon-paths.data';
 })
 export class AdminStatTileComponent {
   label = input.required<string>();
-  value = input<string | number>('—');
+  value = input<string | number>('-');
   icon = input<IconName | null>(null);
   loading = input(false);
   delta = input<number | null>(null);

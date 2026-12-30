@@ -51,6 +51,7 @@ export class SelectivePreloadingStrategy implements PreloadingStrategy {
     if (!this.isBrowser) return of(null);
     if (route.data?.['preload'] !== true) return of(null);
     if (this.isConnectionConstrained()) return of(null);
+    if (this.isStandalonePage()) return of(null);
 
     this.queue.next(load);
     // Resolve immediately: the actual load is handled by the serialised queue
@@ -68,6 +69,30 @@ export class SelectivePreloadingStrategy implements PreloadingStrategy {
       if (typeof ric === 'function') ric(() => resolve(), { timeout: 3000 });
       else setTimeout(resolve, 1500);
     });
+  }
+
+  /**
+   * Pages that are somebody's website rather than part of this site.
+   *
+   * A visitor on `/p/<username>` has followed a link to a personal portfolio.
+   * They are not browsing ApnaConverter, and the route renders with
+   * `hideShell: true`, so there is no header, nav or footer from which the
+   * preloaded routes could even be reached. Measured on a published portfolio,
+   * preloading was fetching 50 lazy chunks for tools, pricing, resume templates
+   * and login — none of them reachable, all of them competing with the one
+   * request that page actually needs.
+   *
+   * Full-screen template previews are the same case: chrome-less, single
+   * purpose, entered to look at one thing.
+   *
+   * Matched on the path rather than on route data because `preload()` is
+   * called per candidate route and is not told which route is currently
+   * active. Keep this in step with the `hideShell` routes in
+   * `app.routes.ts` and `portfolio-builder.routes.ts`.
+   */
+  private isStandalonePage(): boolean {
+    const path = globalThis.location?.pathname ?? '';
+    return path.startsWith('/p/') || /^\/portfolio\/templates\/[^/]+/.test(path);
   }
 
   /** Never spend a metered or slow connection's bandwidth on speculative chunks. */

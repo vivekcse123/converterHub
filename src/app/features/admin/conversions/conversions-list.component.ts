@@ -80,7 +80,7 @@ type ConvTab = 'history' | 'queue';
                       <td class="text-content-secondary"><span class="block truncate">{{ c.user?.email || 'Guest' }}</span></td>
                       <td><app-badge [variant]="c.status === 'completed' ? 'success' : c.status === 'failed' ? 'danger' : 'warning'" size="sm">{{ c.status | titlecase }}</app-badge></td>
                       <td class="text-content-muted whitespace-nowrap tabular-nums">{{ formatBytes(c.inputSizeBytes) }}</td>
-                      <td class="text-content-muted whitespace-nowrap tabular-nums">{{ c.processingTimeMs ? (c.processingTimeMs / 1000 | number: '1.1-1') + 's' : '—' }}</td>
+                      <td class="text-content-muted whitespace-nowrap tabular-nums">{{ c.processingTimeMs ? (c.processingTimeMs / 1000 | number: '1.1-1') + 's' : '-' }}</td>
                       <td class="text-content-muted whitespace-nowrap">{{ c.createdAt | date: 'short' }}</td>
                     </tr>
                   }
@@ -98,11 +98,11 @@ type ConvTab = 'history' | 'queue';
         </div>
       } @else {
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
-          <app-admin-stat-tile label="Waiting" [loading]="queueLoading()" [value]="queue()?.waiting ?? '—'" />
-          <app-admin-stat-tile label="Active" [loading]="queueLoading()" [value]="queue()?.active ?? '—'" />
-          <app-admin-stat-tile label="Completed" [loading]="queueLoading()" [value]="queue()?.completed ?? '—'" />
-          <app-admin-stat-tile label="Failed" [loading]="queueLoading()" [value]="queue()?.failed ?? '—'" />
-          <app-admin-stat-tile label="Delayed" [loading]="queueLoading()" [value]="queue()?.delayed ?? '—'" />
+          <app-admin-stat-tile label="Waiting" [loading]="queueLoading()" [value]="queue()?.waiting ?? '-'" />
+          <app-admin-stat-tile label="Active" [loading]="queueLoading()" [value]="queue()?.active ?? '-'" />
+          <app-admin-stat-tile label="Completed" [loading]="queueLoading()" [value]="queue()?.completed ?? '-'" />
+          <app-admin-stat-tile label="Failed" [loading]="queueLoading()" [value]="queue()?.failed ?? '-'" />
+          <app-admin-stat-tile label="Delayed" [loading]="queueLoading()" [value]="queue()?.delayed ?? '-'" />
         </div>
 
         <div class="card-bordered overflow-hidden">
@@ -221,7 +221,7 @@ export class ConversionsListComponent implements OnInit {
   }
 
   formatBytes(bytes?: number): string {
-    if (!bytes) return '—';
+    if (!bytes) return '-';
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;

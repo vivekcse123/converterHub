@@ -42,6 +42,28 @@ export const PLAN_PRICES = {
 } as const;
 
 /**
+ * Portfolio Only — ₹299 / 12 months, added 2026-12-30.
+ *
+ * Kept OUT of PLAN_PRICES on purpose. `PaidPlan` is derived from that object
+ * and is used throughout the resume builder to mean "a Complete package
+ * plan"; widening it here would make every `PaidPlan` call site silently
+ * accept a plan that grants none of the resume features they gate on.
+ *
+ * Mirrors PLANS.portfolio_yearly in backend config/plans.js. The server
+ * decides what is charged — this is display only.
+ *
+ * NOT RECURRING. It is a one-time 12-month order, so nothing here may say
+ * "renews automatically"; `billedAs` states the real behaviour.
+ */
+export const PORTFOLIO_PLAN = {
+  paise:    29900,
+  display:  '₹299',
+  period:   '/yr',
+  tagline:  'Portfolio templates only',
+  billedAs: 'One payment for 12 months · Does not auto-renew',
+} as const;
+
+/**
  * Purchasable plans only. Retired plans are deliberately absent from
  * PLAN_PRICES — `PaidPlan` is derived from it, so anything listed there is
  * purchasable as far as the type system is concerned, and a withdrawn plan
@@ -80,7 +102,16 @@ export interface PlanFeatureRow {
 //                        checked in ai.controller.js checkAiLimit().
 //     ATS scans          SUBSCRIPTION_PLANS.atsScansPerDay — 2 free, 20 Pro,
 //                        checked in atsChecker.controller.js.
-//     portfolio          portfolio.routes.js is behind requiresPro.
+//     portfolio          CORRECTED 2026-12-30. portfolio.routes.js is NOT
+//                        behind requiresPro any more — it was removed from
+//                        save, publish and upload, so building AND publishing
+//                        a portfolio (public URL, SEO, contact form, visitor
+//                        count) is FREE. The only portfolio thing the server
+//                        withholds is the 3 premium templates, enforced
+//                        per-template in portfolio.controller.js saveDraft
+//                        via hasCapability(PORTFOLIO_PREMIUM_TEMPLATES).
+//                        The Portfolio Only plan (₹299/yr) buys exactly that
+//                        capability and nothing else.
 //     cover letter       ai.routes.js /resume/cover-letter behind requiresPro
 //                        (added 2026-12-27; was client-side gated only).
 //
@@ -105,7 +136,7 @@ export interface PlanFeatureRow {
 export const FEATURE_TABLE: Array<PlanFeatureRow & { section?: string }> = [
   { section: 'Resume Builder', label: '', freeVal: '', proVal: '', freeOk: false, proOk: false },
   { label: 'Templates',              freeVal: '55 free',        proVal: 'All 77',            freeOk: true,  proOk: true  },
-  { label: 'Premium templates',      freeVal: '—',              proVal: '22 exclusive',      freeOk: false, proOk: true  },
+  { label: 'Premium templates',      freeVal: '-',              proVal: '22 exclusive',      freeOk: false, proOk: true  },
   { label: 'Resumes saved',          freeVal: 'No limit',       proVal: 'No limit',          freeOk: true,  proOk: true  },
   { label: 'PDF / Word downloads',   freeVal: 'No plan limit',  proVal: 'No plan limit',     freeOk: true,  proOk: true  },
   { label: 'Watermark',              freeVal: 'Premium only',   proVal: 'Never',             freeOk: true,  proOk: true  },
@@ -114,8 +145,10 @@ export const FEATURE_TABLE: Array<PlanFeatureRow & { section?: string }> = [
   { label: 'AI requests',            freeVal: '3 per day',      proVal: '50 per day',        freeOk: true,  proOk: true  },
   { label: 'AI writing assistant',   freeVal: 'Within 3/day',   proVal: 'Within 50/day',     freeOk: true,  proOk: true  },
   { section: 'Career Tools', label: '', freeVal: '', proVal: '', freeOk: false, proOk: false },
-  { label: 'Cover Letter Builder',   freeVal: '—',              proVal: 'Within 50/day',     freeOk: false, proOk: true  },
-  { label: 'Portfolio Builder',      freeVal: '—',              proVal: 'Public URL',        freeOk: false, proOk: true  },
+  { label: 'Cover Letter Builder',   freeVal: '-',              proVal: 'Within 50/day',     freeOk: false, proOk: true  },
+  { label: 'Portfolio Builder',      freeVal: 'Included',       proVal: 'Included',          freeOk: true,  proOk: true  },
+  { label: 'Portfolio public URL',   freeVal: 'Included',       proVal: 'Included',          freeOk: true,  proOk: true  },
+  { label: 'Portfolio templates',    freeVal: '2 free',         proVal: 'All 5',             freeOk: true,  proOk: true  },
   { label: 'Biodata Maker',          freeVal: 'Included',       proVal: 'Included',          freeOk: true,  proOk: true  },
 ];
 
@@ -129,7 +162,8 @@ export const FREE_PLAN_BULLETS = [
   { text: 'Premium templates',              ok: false },
   { text: 'Premium designs without stamp',  ok: false },
   { text: 'Cover Letter Builder',           ok: false },
-  { text: 'Portfolio Builder',              ok: false },
+  { text: 'Portfolio Builder + public URL', ok: true  },
+  { text: 'Premium portfolio templates',    ok: false },
   { text: 'Job Tracker',                    ok: false },
 ];
 
@@ -139,7 +173,7 @@ export const PRO_HIGHLIGHTS = [
   { svgPath: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',            label: 'No cap on resumes or downloads'},
   { svgPath: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z', label: 'AI Writing Assistant' },
   { svgPath: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',                  label: 'Cover Letter Builder'         },
-  { svgPath: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z', label: 'Portfolio Builder' },
+  { svgPath: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z', label: 'All 5 portfolio templates' },
   { svgPath: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',              label: 'All Future Pro Features'     },
 ];
 
@@ -150,7 +184,7 @@ export const PRO_FULL_LIST = [
   '20 ATS scans per day (free plan gets 2)',
   '50 AI requests per day (free plan gets 3)',
   'Cover Letter Builder (within the 50 AI requests/day)',
-  'Portfolio Builder with public URL',
+  'All 5 portfolio templates (3 premium) — also sold alone at ₹299/yr',
   'Job Application Tracker',
   'Early access to new templates',
   'Priority support',
@@ -159,6 +193,36 @@ export const PRO_FULL_LIST = [
 // 'Exclusive yearly-only designs' was dropped with the savings copy: no
 // template in resume-templates.data.ts is gated to the yearly plan, so it was
 // a claim the product does not implement.
+/**
+ * Portfolio Only bullets.
+ *
+ * Every line is either something the plan genuinely unlocks, or something
+ * labelled as already free. Nothing here is a capability the server does not
+ * withhold — listing "create a portfolio" as a paid benefit would be charging
+ * for what the free tier already has.
+ */
+export const PORTFOLIO_PLAN_BULLETS = [
+  { text: 'All 5 portfolio templates, including the 3 premium designs', ok: true },
+  { text: 'Executive Pro, Developer Studio & Freelancer Studio',        ok: true },
+  { text: 'Switch between templates anytime, content is kept',          ok: true },
+  { text: 'Everything in the free portfolio builder, included',         ok: true },
+  { text: 'Resume premium templates',                                   ok: false },
+  { text: 'Cover Letter Builder',                                       ok: false },
+  { text: 'Job Tracker',                                                ok: false },
+  { text: 'Pro AI & ATS daily limits',                                  ok: false },
+];
+
+/** Free portfolio features — true for everyone, listed so the ₹299 card can
+ *  be honest about what is NOT exclusive to it. */
+export const PORTFOLIO_FREE_BULLETS = [
+  'Build and publish a portfolio',
+  'Your own apnaconverter.com/p/ URL',
+  '2 free templates',
+  'SEO settings & social preview',
+  'Working contact form',
+  'Visitor count',
+];
+
 export const YEARLY_EXTRA = [
   'Everything in Monthly',
   'One payment a year instead of twelve',

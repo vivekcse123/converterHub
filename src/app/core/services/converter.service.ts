@@ -24,6 +24,17 @@ export class ConverterService {
   /** True when a conversion has been running for > STUCK_THRESHOLD_MS */
   readonly isStuck        = signal<boolean>(false);
 
+  /**
+   * Download lifecycle, reported honestly.
+   *
+   * There is deliberately no "completed" state. The file is handed to the
+   * browser's own download manager, and a page cannot observe whether that
+   * transfer finished, so claiming completion would be a guess shown as a
+   * fact. `started` is the furthest this can truthfully report.
+   */
+  readonly downloadState = signal<'idle' | 'checking' | 'started' | 'failed'>('idle');
+  readonly downloadError = signal<string>('');
+
   private processingTicker?: ReturnType<typeof setInterval>;
   private stuckTimer?: ReturnType<typeof setTimeout>;
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -32,25 +43,103 @@ export class ConverterService {
 
   constructor(private api: ApiService) {}
 
-  downloadResult(res: ConversionResult): void {
+  /**
+   * Hand a finished conversion to the browser.
+   *
+   * Two things drive the shape of this:
+   *
+   * 1. The saved filename is decided by the SERVER. `a.download` is ignored on
+   *    cross-origin links, and in production the page and the files are on
+   *    different hosts, so the name comes from Content-Disposition on a token
+   *    the backend signed. Setting `download` here is still worth doing for
+   *    the same-origin dev setup, but it is not what makes the name correct.
+   *
+   * 2. It checks before it navigates. Previously this fired an anchor click
+   *    and reported nothing, so an expired token or a file that no longer
+   *    existed produced a silent no-op — or worse, replaced the app with a
+   *    JSON error page. A HEAD first means a dead link is reported as a dead
+   *    link. The async gap is safe because the actual save is triggered by the
+   *    server's `Content-Disposition: attachment` on an ordinary same-tab
+   *    navigation, which is not gated on a user gesture.
+   */
+  async downloadResult(res: ConversionResult): Promise<void> {
     if (!this.isBrowser) return;
-    // Direct link: avoids async blob-fetch that loses user-gesture context on
-    // iOS Safari / Android Chrome.
-    // The backend now signs every download URL with a per-file `dl` token, so
-    // guests and signed-in users alike can download with no extra credential.
-    // The JWT fallback stays for any URL minted before that change.
-    const token = this.auth.token();
-    const alreadySigned = /[?&]dl=/.test(res.downloadUrl);
-    const href = alreadySigned || !token
-      ? res.downloadUrl
-      : `${res.downloadUrl}${res.downloadUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
+    // Repeated taps are common on mobile, where the first tap gives no visible
+    // feedback until the browser's download UI appears.
+    if (this.downloadState() === 'checking') return;
+
+    this.downloadState.set('checking');
+    this.downloadError.set('');
+
+    const href = this.signedDownloadHref(res);
+
+    const reachable = await this.probeDownload(href);
+    if (!reachable.ok) {
+      this.downloadState.set('failed');
+      this.downloadError.set(reachable.message);
+      if (reachable.expired) this._notifyDownloadExpired();
+      else this.notify.error('Download failed', reachable.message);
+      return;
+    }
+
     const a = document.createElement('a');
     a.href     = href;
     a.download = res.fileName;
     a.rel      = 'noopener';
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
+    // Removing the anchor in the same tick can cancel the download in some
+    // WebKit builds; let the click settle first.
+    setTimeout(() => a.remove(), 1000);
+    this.downloadState.set('started');
+  }
+
+  /** Reset after the user acknowledges a failure, so Retry is available. */
+  resetDownloadState(): void {
+    this.downloadState.set('idle');
+    this.downloadError.set('');
+  }
+
+  private signedDownloadHref(res: ConversionResult): string {
+    // The backend signs every download URL with a per-file `dl` token, so
+    // guests and signed-in users alike can download with no extra credential.
+    // The JWT fallback stays for any URL minted before that change.
+    const token = this.auth.token();
+    const alreadySigned = /[?&]dl=/.test(res.downloadUrl);
+    return alreadySigned || !token
+      ? res.downloadUrl
+      : `${res.downloadUrl}${res.downloadUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
+  }
+
+  /**
+   * Is the file still there? A HEAD costs one round trip and no body, and it
+   * is the difference between "nothing happened" and a message that says what
+   * went wrong. A network error is treated as reachable rather than blocking
+   * the download: a false negative here would stop a download that would
+   * otherwise have worked.
+   */
+  private async probeDownload(href: string): Promise<{ ok: boolean; expired: boolean; message: string }> {
+    try {
+      const resp = await fetch(href, { method: 'HEAD', credentials: 'omit' });
+      if (resp.ok) return { ok: true, expired: false, message: '' };
+      if (resp.status === 401 || resp.status === 403) {
+        return { ok: false, expired: true, message: 'This download link has expired.' };
+      }
+      if (resp.status === 404) {
+        return {
+          ok: false, expired: true,
+          message: 'This file is no longer on the server. Converted files are kept for a limited time.',
+        };
+      }
+      if (resp.status === 429) {
+        return { ok: false, expired: false, message: 'Too many downloads just now. Wait a moment and try again.' };
+      }
+      return { ok: false, expired: false, message: `The server refused the download (HTTP ${resp.status}).` };
+    } catch {
+      // Offline, CORS, or a blocked HEAD — do not punish the user for a probe
+      // that could not run. Fall through and let the browser try.
+      return { ok: true, expired: false, message: '' };
+    }
   }
 
   private _notifyDownloadExpired(): void {
@@ -98,6 +187,8 @@ export class ConverterService {
 
   textToPdf(text: string): Observable<ConversionResult> {
     this.isConverting.set(true);
+    // A new conversion invalidates whatever the last download reported.
+    this.resetDownloadState();
     this.uploadProgress.set(20);
     this.progressLabel.set('Processing…');
     this.isStuck.set(false);
@@ -274,6 +365,8 @@ export class ConverterService {
    */
   private doUploadFd(endpoint: string, fd: FormData): Observable<ConversionResult> {
     this.isConverting.set(true);
+    // A new conversion invalidates whatever the last download reported.
+    this.resetDownloadState();
     this.uploadProgress.set(0);
     this.progressLabel.set('Uploading…');
     this.isStuck.set(false);

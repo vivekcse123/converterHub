@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { PortfolioTemplateMeta } from '../../data/portfolio-templates.data';
 import { demoPortfolioForTemplate } from '../../data/portfolio-demo-content.data';
 import { DeviceMode } from '../workspace/live-preview.component';
+import { templateComponentSignal } from '../../themes/shared/template-loader';
 
 const DEVICE_WIDTH: Record<DeviceMode, number> = {
   desktop: 1440, laptop: 1366, tablet: 768, mobile: 390,
@@ -76,7 +77,7 @@ const DEVICE_WIDTH: Record<DeviceMode, number> = {
         <div class="bg-white shrink-0 w-full"
              [class]="device() === 'desktop' ? '' : 'sm:rounded-xl overflow-hidden shadow-2xl'"
              [style.max-width.px]="device() === 'desktop' ? null : width()">
-          <ng-container [ngComponentOutlet]="template().component"
+          <ng-container [ngComponentOutlet]="templateComponent()"
                         [ngComponentOutletInputs]="inputs()" />
         </div>
       </div>
@@ -85,6 +86,7 @@ const DEVICE_WIDTH: Record<DeviceMode, number> = {
 })
 export class TemplatePreviewModalComponent {
   readonly template = input.required<PortfolioTemplateMeta>();
+  readonly templateComponent = templateComponentSignal(computed(() => this.template().id));
   /** True when the viewer can't adopt this template on their current plan. */
   readonly locked = input(false);
 

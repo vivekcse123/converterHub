@@ -25,7 +25,7 @@ import { ConverterService } from '../../core/services/converter.service';
                placeholder="Leave blank for permission-only restrictions"
                [ngModel]="password()" (ngModelChange)="password.set($event)" />
         <p class="mt-1.5 text-xs text-content-muted">
-          Some PDFs only restrict printing or copying and open without a password — leave this blank for those.
+          Some PDFs only restrict printing or copying and open without a password. Leave this blank for those.
         </p>
       </div>
     </app-converter-tool>

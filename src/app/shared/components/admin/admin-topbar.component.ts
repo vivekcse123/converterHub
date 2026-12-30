@@ -83,7 +83,7 @@ const STATUS_LABEL: Record<string, string> = {
                 @for (entry of recentActivity(); track entry._id) {
                   <div class="px-2.5 py-2 border-b border-border last:border-0">
                     <p class="text-sm text-content-primary">
-                      <span class="font-medium">{{ entry.actorEmail }}</span> — {{ entry.action }}
+                      <span class="font-medium">{{ entry.actorEmail }}</span>: {{ entry.action }}
                       @if (entry.targetLabel) { <span class="text-content-muted">({{ entry.targetLabel }})</span> }
                     </p>
                     <p class="text-[11px] text-content-muted">{{ entry.createdAt | date: 'short' }}</p>
@@ -131,7 +131,7 @@ const STATUS_LABEL: Record<string, string> = {
               </div>
               <div class="text-right">
                 <p class="text-[10px] font-bold uppercase tracking-wide text-content-muted">Last login</p>
-                <p class="text-xs font-semibold text-content-secondary mt-1.5">{{ (auth.user()?.lastLoginAt | date: 'mediumDate') ?? '—' }}</p>
+                <p class="text-xs font-semibold text-content-secondary mt-1.5">{{ (auth.user()?.lastLoginAt | date: 'mediumDate') ?? '-' }}</p>
               </div>
             </div>
 

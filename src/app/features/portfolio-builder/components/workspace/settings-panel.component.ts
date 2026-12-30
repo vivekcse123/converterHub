@@ -152,7 +152,7 @@ export class PortfolioSettingsPanelComponent {
 
   readonly defaultTitle = computed(() => {
     const p = this.store.portfolio();
-    return p ? `${getDisplayName(p)} — Portfolio` : 'Your portfolio';
+    return p ? `${getDisplayName(p)}'s portfolio` : 'Your portfolio';
   });
 
   readonly defaultDescription = computed(() => {

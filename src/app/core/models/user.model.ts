@@ -8,7 +8,9 @@
   isSuspended: boolean;
   banReason?:  string;
   subscription?: {
-    plan:                   'free' | 'monthly' | 'yearly' | 'lifetime';
+    /** Keep in step with the plan enum in backend models/User.js.
+     *  'portfolio_yearly' is a PARTIAL plan: paid, but not Pro. */
+    plan:                   'free' | 'monthly' | 'yearly' | 'lifetime' | 'portfolio_yearly';
     status:                 'free' | 'active' | 'past_due' | 'cancelled' | 'expired';
     razorpaySubscriptionId?: string;
     currentPeriodStart?:    string;

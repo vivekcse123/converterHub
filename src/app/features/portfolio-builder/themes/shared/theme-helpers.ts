@@ -289,5 +289,5 @@ export function formatDateRange(start?: string, end?: string, current?: boolean)
   if (!from && !to) return '';
   if (!from) return to;
   if (!to) return from;
-  return `${from} — ${to}`;
+  return `${from} to ${to}`;
 }

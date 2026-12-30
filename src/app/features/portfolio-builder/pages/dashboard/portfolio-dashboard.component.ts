@@ -45,7 +45,7 @@ const SITE_ORIGIN = 'https://www.apnaconverter.com';
             </h1>
             <p class="mt-3 text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
               Pick a template, add your work, and publish a personal site at your own
-              address — no code, no hosting to set up.
+              address, with no code and no hosting to set up.
             </p>
             <div class="mt-6 flex flex-wrap gap-3">
               <a routerLink="/portfolio/edit"
@@ -144,7 +144,7 @@ const SITE_ORIGIN = 'https://www.apnaconverter.com';
                   </div>
                 } @else {
                   <p class="text-[12.5px] text-amber-700 dark:text-amber-400 mb-3">
-                    You haven't claimed a URL yet — set one in the editor's Settings tab.
+                    You haven't claimed a URL yet. Set one in the editor's Settings tab.
                   </p>
                 }
 

@@ -224,13 +224,13 @@ export class UpgradeModalComponent implements OnInit {
    */
   readonly comparisonRows = [
     { label: 'Templates',         free: '55 free',     pro: 'All 77 ✓'       },
-    { label: 'Premium templates', free: '—',           pro: '22 unlocked ✓'  },
+    { label: 'Premium templates', free: '-',           pro: '22 unlocked ✓'  },
     { label: 'Watermark',         free: 'On premium',  pro: 'Never ✓'        },
     { label: 'Resumes saved',     free: 'No limit',    pro: 'No limit ✓'     },
     { label: 'AI requests',       free: '3 / day',     pro: '50 / day ✓'     },
     { label: 'ATS scans',         free: '2 / day',     pro: '20 / day ✓'     },
-    { label: 'Cover Letter',      free: '—',           pro: '✓ Included'     },
-    { label: 'Portfolio',         free: '—',           pro: '✓ Public URL'   },
+    { label: 'Cover Letter',      free: '-',           pro: '✓ Included'     },
+    { label: 'Portfolio',         free: '-',           pro: '✓ Public URL'   },
   ];
 
   ngOnInit(): void {

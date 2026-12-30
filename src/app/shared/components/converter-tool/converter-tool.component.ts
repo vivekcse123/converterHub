@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, input, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, input, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ToolShellComponent } from '../tool-shell/tool-shell.component';
 import { FileUploadComponent } from '../file-upload/file-upload.component';
@@ -99,15 +99,33 @@ export type ConvertFn = (files: File[]) => Observable<ConversionResult>;
               @if (result()!.size) { <span class="text-content-muted">· {{ formatSize(result()!.size) }}</span> }
             </p>
             <div class="mt-5 flex flex-col sm:flex-row gap-2.5 justify-center">
-              <button type="button" (click)="converter.downloadResult(result()!)" class="btn-primary">
-                <app-icon name="download" [size]="17" />
-                {{ downloadLabel() }}
+              <button type="button" (click)="converter.downloadResult(result()!)"
+                      [disabled]="dlChecking()"
+                      class="btn-primary min-h-[44px]">
+                @if (dlChecking()) {
+                  <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
+                } @else {
+                  <app-icon name="download" [size]="17" />
+                }
+                {{ dlChecking() ? 'Preparing…' : dlFailed() ? 'Try again' : downloadLabel() }}
               </button>
-              <button type="button" (click)="reset()" class="btn-secondary">
+              <button type="button" (click)="reset()" class="btn-secondary min-h-[44px]">
                 <app-icon name="refresh" [size]="17" />
                 Convert another
               </button>
             </div>
+
+            <!-- Says what actually happened. Clicking Download used to give no
+                 feedback at all when the link had expired or the file was gone. -->
+            @if (dlFailed()) {
+              <p class="mt-3 text-[0.8125rem] text-danger-600 dark:text-danger-400" role="alert">
+                {{ converter.downloadError() }}
+              </p>
+            } @else if (dlStarted()) {
+              <p class="mt-3 text-[0.8125rem] text-content-muted" role="status">
+                Download started. Check your browser downloads.
+              </p>
+            }
           </div>
         }
       </div>
@@ -137,6 +155,10 @@ export class ConverterToolComponent {
   downloadLabel = input<string>('Download');
 
   readonly converter = inject(ConverterService);
+
+  readonly dlChecking = computed(() => this.converter.downloadState() === 'checking');
+  readonly dlFailed   = computed(() => this.converter.downloadState() === 'failed');
+  readonly dlStarted  = computed(() => this.converter.downloadState() === 'started');
   private readonly notify = inject(NotificationService);
 
   readonly steps = [
@@ -177,6 +199,7 @@ export class ConverterToolComponent {
     this.result.set(null);
     this.error.set(null);
     this.converter.uploadProgress.set(0);
+    this.converter.resetDownloadState();
   }
 
   /** 1 = awaiting a file, 2 = file chosen / converting, 3 = result ready. */

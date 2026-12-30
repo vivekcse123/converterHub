@@ -105,8 +105,8 @@ export class LineChartComponent {
   }
 
   valueAt(s: LineSeries, i: number | null): number | string {
-    if (i === null) return '—';
-    return s.points[i]?.y ?? '—';
+    if (i === null) return '-';
+    return s.points[i]?.y ?? '-';
   }
 
   pointYAt(s: { pointsY: number[] }, i: number | null): number {

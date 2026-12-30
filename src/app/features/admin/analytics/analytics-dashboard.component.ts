@@ -84,7 +84,7 @@ const PLAN_LABEL: Record<string, string> = { free: 'Free', monthly: 'Monthly', y
                   <td class="px-5 py-2.5 font-medium text-content-primary">{{ t._id }}</td>
                   <td class="px-5 py-2.5 text-content-secondary tabular-nums">{{ t.count }}</td>
                   <td class="px-5 py-2.5 text-content-secondary tabular-nums">{{ t.failed }}</td>
-                  <td class="px-5 py-2.5 text-content-muted">{{ t.avgTime ? (t.avgTime / 1000).toFixed(1) + 's' : '—' }}</td>
+                  <td class="px-5 py-2.5 text-content-muted">{{ t.avgTime ? (t.avgTime / 1000).toFixed(1) + 's' : '-' }}</td>
                 </tr>
               }
             </tbody>

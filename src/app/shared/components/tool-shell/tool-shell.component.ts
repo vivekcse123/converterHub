@@ -93,7 +93,7 @@ import type { IconName } from '../../data/icon-paths.data';
       <section aria-labelledby="related-tools-heading" class="border-t border-border bg-elevated">
         <div class="container-app max-w-5xl py-10 sm:py-12">
           <h2 id="related-tools-heading" class="heading-2">Related tools</h2>
-          <p class="mt-1.5 text-[0.875rem] text-content-secondary">Other tools people use alongside this one — all free, no sign-up.</p>
+          <p class="mt-1.5 text-[0.875rem] text-content-secondary">Other tools people use alongside this one, all free with no sign-up.</p>
 
           <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 list-none p-0">
             @for (tool of related(); track tool.id) {

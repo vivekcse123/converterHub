@@ -113,7 +113,7 @@
             @for (cert of resume().certifications; track cert.id) {
               <p class="text-[10pt] leading-snug">
                 <span class="font-semibold">{{ cert.name }}</span>
-                @if (cert.issuer) { — {{ cert.issuer }} }
+                @if (cert.issuer) { <span>, {{ cert.issuer }}</span> }
                 @if (cert.date) { <span class="text-slate-500"> ({{ monthYear(cert.date) }})</span> }
               </p>
             }

@@ -92,7 +92,7 @@ interface AiFeatureCard {
             <p class="eyebrow mb-3">AI features</p>
             <h2 class="display-2">Let AI handle the blank page.</h2>
             <p class="section-subtitle mt-4">
-              Built into the resume and cover letter builder — no separate app, no extra sign-up.
+              Built into the resume and cover letter builder. No separate app, no extra sign-up.
             </p>
 
             <ul class="mt-8">

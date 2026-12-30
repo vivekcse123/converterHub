@@ -45,13 +45,13 @@ type ViewState = 'upload' | 'analyzing' | 'report';
 
         <p class="mx-auto mt-5 max-w-2xl text-[0.9375rem] leading-relaxed text-navy-300 sm:text-base">
           Our AI reviews your resume the way a recruiter, an ATS parser and a professional editor
-          would — grammar, achievements, formatting and ATS compatibility, with a section-by-section
+          would, covering grammar, achievements, formatting and ATS compatibility, with a section-by-section
           score and exact fixes.
         </p>
 
         <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
           <button (click)="scrollToChecker()" class="btn-primary btn-lg">
-            Check my ATS score — free
+            Check my ATS score (free)
           </button>
           <a routerLink="/resume-builder"
              class="btn btn-lg border border-white/20 bg-white/5 text-white hover:border-white/35 hover:bg-white/10">
@@ -130,7 +130,7 @@ type ViewState = 'upload' | 'analyzing' | 'report';
             <span class="text-sm font-bold text-slate-700 dark:text-slate-200">Overall ATS Score</span>
             <span class="text-sm font-extrabold text-emerald-600">88%</span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">Illustrative example — your real report includes 12 scored dimensions.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">Illustrative example. Your real report includes 12 scored dimensions.</p>
         </div>
       </div>
     </section>
@@ -273,16 +273,16 @@ export class AtsResumeCheckerComponent implements OnInit, OnDestroy {
   ];
 
   readonly features = [
-    { icon: '🔍', bg: 'bg-emerald-100 dark:bg-emerald-900/30', title: 'Real AI Deep Analysis',     desc: 'Genuine Gemini-backed review of grammar, achievements, and ATS compatibility — not a random score.' },
-    { icon: '📊', bg: 'bg-teal-100 dark:bg-teal-900/30',     title: '12 Section Scores',           desc: 'ATS compatibility, formatting, grammar, spelling, structure, readability, keywords, and more — each explained.' },
+    { icon: '🔍', bg: 'bg-emerald-100 dark:bg-emerald-900/30', title: 'Real AI Deep Analysis',     desc: 'Genuine Gemini-backed review of grammar, achievements, and ATS compatibility, not a random score.' },
+    { icon: '📊', bg: 'bg-teal-100 dark:bg-teal-900/30',     title: '12 Section Scores',           desc: 'ATS compatibility, formatting, grammar, spelling, structure, readability, keywords, and more, each explained.' },
     { icon: '🖍️', bg: 'bg-cyan-100 dark:bg-cyan-900/30',     title: 'Inline Issue Highlighting',   desc: 'Every issue is located directly inside your resume preview, not buried in a generic list.' },
-    { icon: '🎯', bg: 'bg-blue-100 dark:bg-blue-900/30',     title: 'Exact Fixes',                 desc: 'Every issue includes a concrete suggestion — a rewritten sentence, correct spelling, a stronger verb.' },
+    { icon: '🎯', bg: 'bg-blue-100 dark:bg-blue-900/30',     title: 'Exact Fixes',                 desc: 'Every issue includes a concrete suggestion: a rewritten sentence, correct spelling, a stronger verb.' },
     { icon: '👔', bg: 'bg-primary-100 dark:bg-primary-900/30', title: 'Recruiter-Style Verdict',   desc: 'A realistic "Interview Ready / Borderline / Needs Work" assessment, not just a number.' },
     { icon: '🆓', bg: 'bg-amber-100 dark:bg-amber-900/30',   title: 'Free Daily Scans',            desc: 'Free accounts get real deep scans every day. No signup required to try it.' },
   ];
 
   readonly faqs = [
-    { q: 'What is an ATS resume checker?', a: 'An ATS resume checker analyzes your resume the way Applicant Tracking Systems and recruiters do. Ours uses real AI analysis — grammar, achievement quality, formatting, and ATS compatibility — to give you a genuinely measured score, not a guess.' },
+    { q: 'What is an ATS resume checker?', a: 'An ATS resume checker analyzes your resume the way Applicant Tracking Systems and recruiters do. Ours uses real AI analysis of grammar, achievement quality, formatting, and ATS compatibility to give you a genuinely measured score, not a guess.' },
     { q: 'Is the ATS checker completely free?', a: 'Yes! You get real deep AI scans for free every day, with no signup required to try it. Create a free account for more daily scans.' },
     { q: 'How does ATS affect my job application?', a: 'Most large companies use ATS software to filter applications before a recruiter sees them. Studies show that over 75% of resumes are rejected by ATS before reaching a human. A good ATS score dramatically increases your chances of getting an interview call.' },
     { q: 'What ATS score should I aim for?', a: 'Aim for 80% or above. Scores between 70-80% are acceptable but need improvement. Below 70% means your resume is likely to be filtered out. Our templates are specifically designed to help you achieve 80%+ scores easily.' },

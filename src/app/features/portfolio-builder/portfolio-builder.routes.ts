@@ -76,7 +76,7 @@ export const portfolioBuilderRoutes: Routes = [
     title: 'My Portfolio | ApnaConverter',
     data: {
       description:
-        'Manage your portfolio website — publish, unpublish, share your public URL and track visitors.',
+        'Manage your portfolio website: publish, unpublish, share your public URL and track visitors.',
     },
   },
   {

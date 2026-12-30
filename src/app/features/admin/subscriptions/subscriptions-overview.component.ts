@@ -10,7 +10,7 @@ import { BadgeComponent } from '../../../shared/components/badge/badge.component
 import { AdminStatTileComponent } from '../../../shared/components/admin/admin-stat-tile.component';
 import { AdminPayment } from '../../../core/models/admin.model';
 import { User } from '../../../core/models/user.model';
-import { PLAN_PRICES } from '../../resume-builder/data/plan-features';
+import { PLAN_PRICES, PORTFOLIO_PLAN } from '../../resume-builder/data/plan-features';
 
 type Tab = 'subscriptions' | 'payments';
 type SubStatus = 'active' | 'cancelled' | 'past_due' | 'expired' | 'free';
@@ -61,15 +61,49 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
       <!-- ── Subscription mix ───────────────────────────────────────────── -->
       <section class="space-y-2.5">
         <h2 class="eyebrow">Subscriptions</h2>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <app-admin-stat-tile label="Active"              [loading]="statLoading()" [value]="statStr(subStats()?.totalActive)" />
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <app-admin-stat-tile label="Active (all paid)"   [loading]="statLoading()" [value]="statStr(subStats()?.totalActive)" />
           <app-admin-stat-tile label="Monthly"             [loading]="statLoading()" [value]="statStr(subStats()?.totalMonthly)" />
           <app-admin-stat-tile label="Yearly"              [loading]="statLoading()" [value]="statStr(subStats()?.totalYearly)" />
+          <app-admin-stat-tile label="Portfolio Only"      [loading]="statLoading()" [value]="statStr(subStats()?.totalPortfolioOnly)" />
           <app-admin-stat-tile label="Expiring in 7 days"  [loading]="statLoading()" [value]="statStr(subStats()?.expiringSoon)" />
         </div>
         <p class="text-xs text-content-muted">
-          Monthly {{ priceMonthly }} · Yearly {{ priceYearly }} · Lifetime is closed to new purchases; existing lifetime customers keep access.
+          Monthly {{ priceMonthly }} · Yearly {{ priceYearly }} · Portfolio Only {{ pricePortfolio }},
+          one payment with no auto-renew · Lifetime is closed to new purchases; existing lifetime
+          customers keep access.
         </p>
+        <p class="text-xs text-content-muted">
+          "Active (all paid)" counts every paying plan. Portfolio Only customers are paying but are
+          <strong>not</strong> Pro: they hold the premium portfolio templates only, so they are shown
+          separately rather than folded into a single Pro figure.
+        </p>
+
+        <!-- Revenue by plan. Needed to answer "is the ₹299 plan worth keeping",
+             which the four time-bucket tiles above cannot: they sum every plan. -->
+        @if (revenue()?.byPlan?.length) {
+          <div class="card-bordered overflow-hidden mt-1">
+            <table class="w-full text-sm">
+              <caption class="sr-only">Captured revenue by plan</caption>
+              <thead class="bg-surface-light text-xs text-content-muted">
+                <tr>
+                  <th scope="col" class="text-left font-medium px-3 py-2">Plan</th>
+                  <th scope="col" class="text-right font-medium px-3 py-2">Payments</th>
+                  <th scope="col" class="text-right font-medium px-3 py-2">Captured revenue</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of revenue()!.byPlan!; track row.plan) {
+                  <tr class="border-t border-border">
+                    <td class="px-3 py-2 text-content-primary">{{ planLabel(row.plan) }}</td>
+                    <td class="px-3 py-2 text-right text-content-secondary numeric">{{ row.count }}</td>
+                    <td class="px-3 py-2 text-right text-content-primary numeric">{{ money(row.revenue) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
       </section>
 
       <!-- ── Tabs ───────────────────────────────────────────────────────── -->
@@ -105,6 +139,7 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
               <option value="monthly">Monthly</option>
               <option value="yearly">Yearly</option>
               <option value="lifetime">Lifetime</option>
+              <option value="portfolio_yearly">Portfolio Only</option>
             </select>
             @if (hasSubFilters()) {
               <button type="button" class="btn btn-ghost btn-xs" (click)="clearSubFilters()">Clear</button>
@@ -152,11 +187,11 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
                     @for (u of subs(); track u._id) {
                       <tr class="cursor-pointer" (click)="openDetail(u)">
                         <td>
-                          <p class="font-medium text-content-primary">{{ u.name || '—' }}</p>
+                          <p class="font-medium text-content-primary">{{ u.name || '-' }}</p>
                           <p class="text-xs text-content-muted">{{ u.email }}</p>
                         </td>
                         <td>
-                          <p class="text-content-primary">{{ (u.subscription?.plan || 'free') | titlecase }}</p>
+                          <p class="text-content-primary">{{ planLabel(u.subscription?.plan) }}</p>
                           <p class="text-xs text-content-muted">{{ billingCycle(u) }}</p>
                         </td>
                         <td class="numeric text-content-secondary">{{ rateFor(u) }}</td>
@@ -166,10 +201,10 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
                             <span class="block text-[10px] text-content-muted mt-1">Admin granted</span>
                           }
                         </td>
-                        <td class="text-content-muted">{{ u.subscription?.currentPeriodStart ? (u.subscription!.currentPeriodStart | date: 'mediumDate') : '—' }}</td>
+                        <td class="text-content-muted">{{ u.subscription?.currentPeriodStart ? (u.subscription!.currentPeriodStart | date: 'mediumDate') : '-' }}</td>
                         <td class="text-content-muted">
                           @if (u.subscription?.plan === 'lifetime') { <span class="text-content-secondary">Never</span> }
-                          @else { {{ u.subscription?.currentPeriodEnd ? (u.subscription!.currentPeriodEnd | date: 'mediumDate') : '—' }} }
+                          @else { {{ u.subscription?.currentPeriodEnd ? (u.subscription!.currentPeriodEnd | date: 'mediumDate') : '-' }} }
                         </td>
                         <td class="text-xs">{{ renewalNote(u) }}</td>
                         <td class="text-right" (click)="$event.stopPropagation()">
@@ -199,13 +234,13 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
                   <button type="button" class="w-full text-left p-3.5 hover:bg-surface-light transition-colors" (click)="openDetail(u)">
                     <div class="flex items-start justify-between gap-3">
                       <div class="min-w-0">
-                        <p class="font-medium text-content-primary truncate">{{ u.name || '—' }}</p>
+                        <p class="font-medium text-content-primary truncate">{{ u.name || '-' }}</p>
                         <p class="text-xs text-content-muted truncate">{{ u.email }}</p>
                       </div>
                       <app-badge [variant]="state(u).variant" size="sm">{{ state(u).label }}</app-badge>
                     </div>
                     <dl class="grid grid-cols-2 gap-x-3 gap-y-1 mt-2.5 text-xs">
-                      <div class="flex gap-1.5"><dt class="text-content-muted">Plan</dt><dd class="text-content-secondary">{{ (u.subscription?.plan || 'free') | titlecase }}</dd></div>
+                      <div class="flex gap-1.5"><dt class="text-content-muted">Plan</dt><dd class="text-content-secondary">{{ planLabel(u.subscription?.plan) }}</dd></div>
                       <div class="flex gap-1.5"><dt class="text-content-muted">Rate</dt><dd class="text-content-secondary numeric">{{ rateFor(u) }}</dd></div>
                       <div class="flex gap-1.5 col-span-2"><dt class="text-content-muted">Renewal</dt><dd class="text-content-secondary">{{ renewalNote(u) }}</dd></div>
                     </dl>
@@ -245,6 +280,7 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
               <option value="monthly">Monthly</option>
               <option value="yearly">Yearly</option>
               <option value="lifetime">Lifetime</option>
+              <option value="portfolio_yearly">Portfolio Only</option>
             </select>
             @if (statusFilter || planFilter) {
               <button type="button" class="btn btn-ghost btn-xs" (click)="statusFilter=''; planFilter=''; onPayFilterChange()">Clear</button>
@@ -277,12 +313,12 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
                   } @else {
                     @for (p of payments(); track p._id) {
                       <tr>
-                        <td class="text-content-secondary numeric">{{ p.invoiceNumber || '—' }}</td>
+                        <td class="text-content-secondary numeric">{{ p.invoiceNumber || '-' }}</td>
                         <td>
                           <p class="text-content-primary">{{ ownerName(p) }}</p>
                           @if (ownerEmail(p)) { <p class="text-xs text-content-muted">{{ ownerEmail(p) }}</p> }
                         </td>
-                        <td class="text-content-secondary">{{ p.plan | titlecase }}</td>
+                        <td class="text-content-secondary">{{ planLabel(p.plan) }}</td>
                         <td class="font-medium text-content-primary numeric">{{ paise(p.amount) }}</td>
                         <td><app-badge [variant]="payVariant(p.status)" size="sm">{{ p.status | titlecase }}</app-badge></td>
                         <td class="text-content-muted">{{ p.createdAt | date: 'mediumDate' }}</td>
@@ -309,12 +345,12 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
                     <div class="flex items-start justify-between gap-3">
                       <div class="min-w-0">
                         <p class="font-medium text-content-primary truncate">{{ ownerName(p) }}</p>
-                        <p class="text-xs text-content-muted numeric">{{ p.invoiceNumber || '—' }}</p>
+                        <p class="text-xs text-content-muted numeric">{{ p.invoiceNumber || '-' }}</p>
                       </div>
                       <app-badge [variant]="payVariant(p.status)" size="sm">{{ p.status | titlecase }}</app-badge>
                     </div>
                     <div class="flex items-center justify-between mt-2 text-xs">
-                      <span class="text-content-muted">{{ p.plan | titlecase }} · {{ p.createdAt | date: 'mediumDate' }}</span>
+                      <span class="text-content-muted">{{ planLabel(p.plan) }} · {{ p.createdAt | date: 'mediumDate' }}</span>
                       <span class="font-medium text-content-primary numeric">{{ paise(p.amount) }}</span>
                     </div>
                     @if (perms.can('payments.manage') && p.status === 'captured') {
@@ -348,7 +384,7 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
 
           <div class="sticky top-0 bg-elevated flex items-start justify-between gap-3 px-5 py-4 border-b border-border z-10">
             <div class="min-w-0">
-              <h2 class="heading-3 truncate">{{ u.name || '—' }}</h2>
+              <h2 class="heading-3 truncate">{{ u.name || '-' }}</h2>
               <p class="text-xs text-content-muted truncate">{{ u.email }}</p>
             </div>
             <button type="button" class="btn-icon-sm btn-ghost shrink-0" (click)="closeDetail()" aria-label="Close">
@@ -363,12 +399,12 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
             </div>
 
             <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-              <div><dt class="text-xs text-content-muted">Plan</dt><dd class="text-content-primary mt-0.5">{{ (u.subscription?.plan || 'free') | titlecase }}</dd></div>
+              <div><dt class="text-xs text-content-muted">Plan</dt><dd class="text-content-primary mt-0.5">{{ planLabel(u.subscription?.plan) }}</dd></div>
               <div><dt class="text-xs text-content-muted">Billing</dt><dd class="text-content-primary mt-0.5">{{ billingCycle(u) }}</dd></div>
               <div><dt class="text-xs text-content-muted">Current rate</dt><dd class="text-content-primary mt-0.5 numeric">{{ rateFor(u) }}</dd></div>
               <div><dt class="text-xs text-content-muted">Admin granted</dt><dd class="text-content-primary mt-0.5">{{ u.subscription?.grantedByAdmin ? 'Yes' : 'No' }}</dd></div>
-              <div><dt class="text-xs text-content-muted">Started</dt><dd class="text-content-primary mt-0.5">{{ u.subscription?.currentPeriodStart ? (u.subscription!.currentPeriodStart | date: 'medium') : '—' }}</dd></div>
-              <div><dt class="text-xs text-content-muted">Period ends</dt><dd class="text-content-primary mt-0.5">{{ u.subscription?.plan === 'lifetime' ? 'Never' : (u.subscription?.currentPeriodEnd ? (u.subscription!.currentPeriodEnd | date: 'medium') : '—') }}</dd></div>
+              <div><dt class="text-xs text-content-muted">Started</dt><dd class="text-content-primary mt-0.5">{{ u.subscription?.currentPeriodStart ? (u.subscription!.currentPeriodStart | date: 'medium') : '-' }}</dd></div>
+              <div><dt class="text-xs text-content-muted">Period ends</dt><dd class="text-content-primary mt-0.5">{{ u.subscription?.plan === 'lifetime' ? 'Never' : (u.subscription?.currentPeriodEnd ? (u.subscription!.currentPeriodEnd | date: 'medium') : '-') }}</dd></div>
               <div class="col-span-2"><dt class="text-xs text-content-muted">Renewal</dt><dd class="text-content-primary mt-0.5">{{ renewalNote(u) }}</dd></div>
               @if (u.subscription?.cancelAtPeriodEnd) {
                 <div class="col-span-2 rounded-[var(--radius-md)] border border-warning-200 bg-warning-50 px-3 py-2.5 dark:border-warning-800/60 dark:bg-warning-950/40">
@@ -392,7 +428,7 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
                     <li class="flex items-center justify-between gap-3 px-3 py-2.5">
                       <div class="min-w-0">
                         <p class="text-xs font-medium text-content-primary numeric">{{ paise(p.amount) }}</p>
-                        <p class="text-[11px] text-content-muted">{{ p.plan | titlecase }} · {{ p.createdAt | date: 'mediumDate' }}</p>
+                        <p class="text-[11px] text-content-muted">{{ planLabel(p.plan) }} · {{ p.createdAt | date: 'mediumDate' }}</p>
                       </div>
                       <app-badge [variant]="payVariant(p.status)" size="sm">{{ p.status | titlecase }}</app-badge>
                     </li>
@@ -429,11 +465,36 @@ export class SubscriptionsOverviewComponent implements OnInit {
   // this component. Never hardcode a figure here.
   readonly priceMonthly = PLAN_PRICES.monthly.display + PLAN_PRICES.monthly.period;
   readonly priceYearly  = PLAN_PRICES.yearly.display + PLAN_PRICES.yearly.period;
+  readonly pricePortfolio = PORTFOLIO_PLAN.display + PORTFOLIO_PLAN.period;
+
+  /** Human label for a plan key, so 'portfolio_yearly' never reaches the UI
+   *  as "Portfolio_yearly" via the titlecase pipe. */
+  planLabel(plan?: string | null): string {
+    switch (plan) {
+      case 'monthly':          return 'Monthly';
+      case 'yearly':           return 'Yearly';
+      case 'lifetime':         return 'Lifetime';
+      case 'portfolio_yearly': return 'Portfolio Only';
+      default:                 return 'Free';
+    }
+  }
 
   readonly revLoading  = signal(true);
   readonly statLoading = signal(true);
-  readonly revenue  = signal<{ today: string; thisMonth: string; thisYear: string; total: string } | null>(null);
-  readonly subStats = signal<{ totalActive: number; totalMonthly: number; totalYearly: number; expiringSoon: number } | null>(null);
+  readonly revenue  = signal<{
+    today: string; thisMonth: string; thisYear: string; total: string;
+    /** Captured revenue split by plan, highest first. Captured only — a
+     *  `created` row is an abandoned checkout, not money. */
+    byPlan?: { plan: string; revenue: string; count: number }[];
+  } | null>(null);
+  readonly subStats = signal<{
+    totalActive: number; totalMonthly: number; totalYearly: number; expiringSoon: number;
+    /** Holders of the ₹299 portfolio plan. Counted apart from Complete
+     *  because they are paying customers who are deliberately NOT Pro, so
+     *  rolling them into one "active" figure would overstate Pro reach. */
+    totalPortfolioOnly?: number;
+    totalComplete?: number;
+  } | null>(null);
 
   // ── Subscriptions tab ──────────────────────────────────────────────────
   readonly loading  = signal(true);
@@ -540,8 +601,8 @@ export class SubscriptionsOverviewComponent implements OnInit {
 
   // ── Presentation helpers ───────────────────────────────────────────────
   /** Revenue endpoint returns pre-formatted strings; only add the symbol. */
-  money(v: string | undefined): string { return v == null || v === '' ? '—' : `₹${v}`; }
-  statStr(v: number | undefined): string { return v == null ? '—' : v.toLocaleString('en-IN'); }
+  money(v: string | undefined): string { return v == null || v === '' ? '-' : `₹${v}`; }
+  statStr(v: number | undefined): string { return v == null ? '-' : v.toLocaleString('en-IN'); }
   paise(amount: number): string { return `₹${(amount / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
 
   state(u: User): { label: string; variant: 'success' | 'warning' | 'danger' | 'neutral' | 'info'; hint: string } {
@@ -549,16 +610,22 @@ export class SubscriptionsOverviewComponent implements OnInit {
     return SUB_STATE[s] ?? SUB_STATE.free;
   }
 
+  /** Any plan that represents a payment — Portfolio Only included, since it
+   *  is money taken and must appear in the paid-subscriber view. */
   isPaid(u: User): boolean {
-    return ['monthly', 'yearly', 'lifetime'].includes(u.subscription?.plan ?? 'free');
+    return ['monthly', 'yearly', 'lifetime', 'portfolio_yearly']
+      .includes(u.subscription?.plan ?? 'free');
   }
 
   billingCycle(u: User): string {
     switch (u.subscription?.plan) {
-      case 'monthly':  return 'Billed monthly';
-      case 'yearly':   return 'Billed yearly';
-      case 'lifetime': return 'One-time';
-      default:         return '—';
+      case 'monthly':          return 'Billed monthly';
+      case 'yearly':           return 'Billed yearly';
+      case 'lifetime':         return 'One-time';
+      // Spelled out because support will be asked "when does this renew?" and
+      // the answer is that it does not: there is no mandate to cancel.
+      case 'portfolio_yearly': return 'One-time, 12 months (no auto-renew)';
+      default:                 return '-';
     }
   }
 
@@ -577,15 +644,15 @@ export class SubscriptionsOverviewComponent implements OnInit {
       // so there is no current rate to quote. These customers keep their access;
       // what they actually paid is in their payment history in the drawer.
       case 'lifetime': return 'Paid once';
-      default:         return '—';
+      default:         return '-';
     }
   }
 
   /** Only states the server actually records — never a guessed date. */
   renewalNote(u: User): string {
     const sub = u.subscription;
-    if (!sub || sub.plan === 'free') return '—';
-    if (sub.plan === 'lifetime') return 'No renewal — lifetime access';
+    if (!sub || sub.plan === 'free') return '-';
+    if (sub.plan === 'lifetime') return 'No renewal (lifetime access)';
     if (sub.cancelAtPeriodEnd || sub.status === 'cancelled') return 'Will not renew';
     if (sub.status === 'expired') return 'Lapsed';
     if (sub.status === 'past_due') return 'Payment retrying';
@@ -593,11 +660,11 @@ export class SubscriptionsOverviewComponent implements OnInit {
       const days = Math.ceil((new Date(sub.currentPeriodEnd).getTime() - Date.now()) / 86_400_000);
       return days >= 0 ? `Renews in ${days} day${days === 1 ? '' : 's'}` : 'Renewal overdue';
     }
-    return '—';
+    return '-';
   }
 
   ownerName(p: AdminPayment): string {
-    return typeof p.userId === 'string' ? p.userId : (p.userId?.name || p.userId?.email || '—');
+    return typeof p.userId === 'string' ? p.userId : (p.userId?.name || p.userId?.email || '-');
   }
   ownerEmail(p: AdminPayment): string {
     return typeof p.userId === 'string' ? '' : (p.userId?.name ? (p.userId?.email ?? '') : '');

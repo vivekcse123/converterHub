@@ -3,13 +3,14 @@ import {
 } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../../../core/services/auth.service';
+import { AuthService, CAPABILITY } from '../../../../core/services/auth.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import {
   PORTFOLIO_TEMPLATES, PortfolioTemplateMeta, canUseTemplate, getTemplateMeta,
 } from '../../data/portfolio-templates.data';
 import { demoPortfolioForTemplate } from '../../data/portfolio-demo-content.data';
 import { DeviceMode } from '../../components/workspace/live-preview.component';
+import { templateComponentSignal } from '../../themes/shared/template-loader';
 
 const DEVICE_WIDTH: Record<DeviceMode, number> = {
   desktop: 1440, laptop: 1366, tablet: 768, mobile: 390,
@@ -84,7 +85,7 @@ const DEVICE_WIDTH: Record<DeviceMode, number> = {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5" aria-hidden="true">
               <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 118 0v4"/>
             </svg>
-            <span class="hidden sm:inline ml-1.5">Unlock with Pro</span><span class="sm:hidden ml-1">Pro</span>
+            <span class="hidden sm:inline ml-1.5">Unlock from &#8377;299</span><span class="sm:hidden ml-1">&#8377;299</span>
           </a>
         } @else {
           <a [routerLink]="useLink()" [queryParams]="useParams()" class="shrink-0 btn btn-primary btn-sm">
@@ -98,7 +99,7 @@ const DEVICE_WIDTH: Record<DeviceMode, number> = {
         <div class="bg-white shrink-0 w-full"
              [class]="device() === 'desktop' ? '' : 'sm:rounded-xl overflow-hidden shadow-2xl'"
              [style.max-width.px]="device() === 'desktop' ? null : width()">
-          <ng-container [ngComponentOutlet]="template().component"
+          <ng-container [ngComponentOutlet]="templateComponent()"
                         [ngComponentOutletInputs]="inputs()" />
         </div>
       </div>
@@ -138,11 +139,15 @@ export class TemplatePreviewPageComponent implements OnInit {
   private readonly templateId = signal<string>(PORTFOLIO_TEMPLATES[0].id);
 
   readonly template = computed<PortfolioTemplateMeta>(() => getTemplateMeta(this.templateId()));
+  readonly templateComponent = templateComponentSignal(this.templateId);
 
-  /** Premium template + no Pro entitlement. Guests see the Pro call too, which
+  /** Premium template + no premium-template entitlement. Guests see the call too, which
    *  is accurate: they cannot adopt it on a free account either. */
   readonly needsPro = computed(() =>
-    !canUseTemplate(this.template().id, this.auth.isLoggedIn() && this.auth.isPro()));
+    !canUseTemplate(
+      this.template().id,
+      this.auth.isLoggedIn() && this.auth.hasCapability(CAPABILITY.PORTFOLIO_PREMIUM_TEMPLATES),
+    ));
 
   readonly inputs = computed(() => ({
     portfolio: demoPortfolioForTemplate(this.template().id),
@@ -184,10 +189,10 @@ export class TemplatePreviewPageComponent implements OnInit {
 
       this.templateId.set(meta.id);
       this.seo.setPage({
-        title: `${meta.name} — Portfolio Template Preview | ApnaConverter`,
+        title: `${meta.name}: Portfolio Template Preview | ApnaConverter`,
         description:
           `${meta.summary} Preview the ${meta.name} portfolio template live, then build and ` +
-          `publish your own personal website — no coding required.`,
+          `publish your own personal website, with no coding required.`,
         canonical: `https://www.apnaconverter.com/portfolio/templates/${meta.id}`,
       });
     });

@@ -56,8 +56,8 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
             </h1>
 
             <p class="mt-6 text-lg leading-relaxed text-content-secondary">
-              Resumes, portfolios, cover letters and 38 file tools — designed to get you
-              noticed, built to get you hired.
+              Resumes, portfolios, cover letters and 38 file tools, designed to get you
+              noticed and built to get you hired.
             </p>
 
             <div class="mt-8 flex flex-col sm:flex-row gap-3">

@@ -49,8 +49,8 @@ interface TrustPoint {
           <p class="eyebrow mb-3 justify-center">Checkable, not impressive</p>
           <h2 class="display-2">No account, no watermark, no catch</h2>
           <p class="section-subtitle mt-4">
-            Every claim here is something you can verify on your first visit —
-            we would rather be checkable than impressive.
+            Every claim here is something you can verify on your first visit.
+            We would rather be checkable than impressive.
           </p>
         </div>
 
@@ -80,8 +80,8 @@ interface TrustPoint {
              class="font-semibold text-primary-600 underline decoration-primary-300 underline-offset-4
                     hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2
                     focus-visible:ring-primary-500 rounded dark:text-primary-400 dark:hover:text-primary-300"
-            >Browse all 38 tools</a>
-          — no sign-up required to use them.
+            >Browse all 38 tools</a>.
+          No sign-up is required to use them.
         </p>
       </div>
     </section>
@@ -102,7 +102,7 @@ export class TestimonialsComponent {
     {
       icon: 'layout-grid',
       title: '38 tools in one place',
-      body: 'PDF, image and document conversion plus resume, biodata and portfolio builders — one consistent interface.',
+      body: 'PDF, image and document conversion plus resume, biodata and portfolio builders in one consistent interface.',
     },
     {
       icon: 'lock',

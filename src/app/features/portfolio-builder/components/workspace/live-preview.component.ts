@@ -5,6 +5,7 @@ import { NgComponentOutlet } from '@angular/common';
 import { PANEL_STYLES } from './panel-scroll';
 import { PortfolioData } from '../../models/portfolio.model';
 import { getTemplateMeta } from '../../data/portfolio-templates.data';
+import { templateComponentSignal } from '../../themes/shared/template-loader';
 
 export type DeviceMode = 'desktop' | 'laptop' | 'tablet' | 'mobile';
 
@@ -48,7 +49,7 @@ const DEVICE_WIDTH: Record<DeviceMode, number> = {
                       ? 'bg-white dark:bg-slate-700 shadow-sm text-primary-600 dark:text-primary-400'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'"
                     [attr.aria-pressed]="device() === d.mode"
-                    [attr.aria-label]="d.label + ' — ' + width(d.mode) + 'px'"
+                    [attr.aria-label]="d.label + ', ' + width(d.mode) + 'px'"
                     [title]="d.label + ' (' + width(d.mode) + 'px)'">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="w-4 h-4" aria-hidden="true">
                 <path [attr.d]="d.icon"/>
@@ -86,7 +87,8 @@ export class LivePreviewComponent {
     { mode: 'mobile',  label: 'Mobile',  icon: 'M7.5 2.5h9v19h-9zM11 18.5h2' },
   ];
 
-  readonly templateComponent = computed(() => getTemplateMeta(this.portfolio().theme.templateId).component);
+  readonly templateComponent = templateComponentSignal(
+    computed(() => this.portfolio().theme.templateId));
 
   /** `live` is false here: the contact form must not deliver mail from a preview. */
   readonly inputs = computed(() => ({ portfolio: this.portfolio(), live: false }));

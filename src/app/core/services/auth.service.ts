@@ -6,8 +6,43 @@ import { ApiService } from './api.service';
 import { User, AuthResponse } from '../models/user.model';
 import { HttpCacheService } from './http-cache.service';
 
+/**
+ * Capability keys. The authoritative copy is CAP in backend
+ * config/plans.js — the server enforces these; this map only decides what the
+ * UI offers, and must never be the thing that grants access.
+ */
+export const CAPABILITY = {
+  PORTFOLIO_PREMIUM_TEMPLATES: 'portfolio.premiumTemplates',
+  RESUME_PREMIUM_TEMPLATES:    'resume.premiumTemplates',
+  COVER_LETTER:                'coverLetter',
+  JOB_TRACKER:                 'jobTracker',
+  PRO_QUOTAS:                  'proQuotas',
+} as const;
+
+export type Capability = (typeof CAPABILITY)[keyof typeof CAPABILITY];
+
+const COMPLETE_CAPABILITIES: Capability[] = Object.values(CAPABILITY);
+
+/** Mirrors PLANS[...].capabilities in backend config/plans.js. */
+const PLAN_CAPABILITIES: Record<string, Capability[]> = {
+  monthly:          COMPLETE_CAPABILITIES,
+  yearly:           COMPLETE_CAPABILITIES,
+  lifetime:         COMPLETE_CAPABILITIES,
+  // Portfolio Only buys exactly one thing. Everything else the portfolio
+  // builder does was already free for everybody, so there is nothing more
+  // here to unlock.
+  portfolio_yearly: [CAPABILITY.PORTFOLIO_PREMIUM_TEMPLATES],
+};
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  /** Every plan that represents a payment, Portfolio Only included.
+   *  Mirrors PAID_PLAN_KEYS in backend config/plans.js. */
+  private static readonly PAID_PLANS = ['monthly','yearly','lifetime','portfolio_yearly'];
+  /** The subset that grants the COMPLETE package.
+   *  Mirrors FULL_PRO_PLANS in backend config/plans.js. */
+  private static readonly FULL_PRO_PLANS = ['monthly','yearly','lifetime'];
+
   /** Mirrors RENEWAL_GRACE_MS in backend utils/entitlement.js. Razorpay
    *  charges at cycle end and the period is extended by the resulting
    *  webhook, so a paying customer is briefly past their stored period end
@@ -47,16 +82,36 @@ export class AuthService {
    *      `past_due` qualify, because the period already bought has not ended,
    *   3. the period itself has not elapsed (lifetime has no period).
    */
-  readonly isPro       = computed(() => {
-    if (['admin','superadmin'].includes(this._user()?.role ?? '')) return true;
+  /**
+   * Is ANY paid plan currently inside its paid period?
+   *
+   * Split out from `isPro` when the Portfolio Only plan arrived. Period
+   * validity and "which product did they buy" are two different questions,
+   * and conflating them is what would make a partial plan either grant
+   * everything or grant nothing.
+   *
+   * Mirrors hasActiveSubscription() in backend utils/entitlement.js.
+   */
+  private readonly subscriptionLive = computed(() => {
     const sub = this._user()?.subscription;
-    if (!sub || !['monthly','yearly','lifetime'].includes(sub.plan ?? '')) return false;
+    if (!sub || !AuthService.PAID_PLANS.includes(sub.plan ?? '')) return false;
     if (!['active','past_due','cancelled'].includes(sub.status ?? '')) return false;
     if (sub.plan === 'lifetime') return true;
     if (!sub.currentPeriodEnd) return true;   // fail open, as the server does
     const end = new Date(sub.currentPeriodEnd).getTime();
     if (Number.isNaN(end)) return true;       // unparseable — fail open
     return Date.now() <= end + AuthService.RENEWAL_GRACE_MS;
+  });
+
+  /**
+   * Holds the COMPLETE package. Deliberately false for Portfolio Only, which
+   * is a paid plan but not this one — see `hasCapability` for partial plans.
+   * Mirrors resolveIsPro() in backend utils/entitlement.js.
+   */
+  readonly isPro       = computed(() => {
+    if (['admin','superadmin'].includes(this._user()?.role ?? '')) return true;
+    if (!this.subscriptionLive()) return false;
+    return AuthService.FULL_PRO_PLANS.includes(this._user()?.subscription?.plan ?? '');
   });
   readonly isPremium   = this.isPro; // alias
   /**
@@ -68,12 +123,30 @@ export class AuthService {
    * every Pro feature was (correctly) refused — the badge contradicted the
    * behaviour and made a real expiry look like a bug.
    */
-  readonly currentPlan = computed((): 'free' | 'monthly' | 'yearly' | 'lifetime' => {
-    if (!this.isPro()) return 'free';
+  readonly currentPlan = computed((): 'free' | 'monthly' | 'yearly' | 'lifetime' | 'portfolio_yearly' => {
+    // Gated on subscriptionLive, not isPro: a Portfolio Only customer is not
+    // Pro but is a paying customer, and reporting them as "free" would make
+    // the pricing page offer them a plan they already hold.
+    if (!this.subscriptionLive()) return 'free';
     const plan = this._user()?.subscription?.plan;
-    if (plan === 'monthly' || plan === 'yearly' || plan === 'lifetime') return plan;
+    if (plan === 'monthly' || plan === 'yearly' || plan === 'lifetime' || plan === 'portfolio_yearly') return plan;
     return 'free';
   });
+
+  /**
+   * Does the user hold `cap` right now?
+   *
+   * The client half of the capability model; the server enforces the same map
+   * in config/plans.js and is the real boundary. Use this — not `isPro()` —
+   * for anything a partial plan can unlock, or Portfolio Only customers get
+   * their own templates locked in the UI they paid to use.
+   */
+  hasCapability(cap: Capability): boolean {
+    if (['admin','superadmin'].includes(this._user()?.role ?? '')) return true;
+    if (!this.subscriptionLive()) return false;
+    const plan = this._user()?.subscription?.plan ?? '';
+    return (PLAN_CAPABILITIES[plan] ?? []).includes(cap);
+  }
   readonly subscriptionEnd = computed(() => this._user()?.subscription?.currentPeriodEnd ?? null);
 
   constructor(private api: ApiService, private router: Router) {}

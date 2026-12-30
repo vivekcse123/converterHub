@@ -37,7 +37,7 @@ function demo<T extends object>(type: PortfolioSectionType, id: string, config: 
 const DEMO_SECTIONS: PortfolioSection[] = [
   demo('hero', 'demo-hero', {
     headline: 'Alex Rivera',
-    subheadline: 'Product engineer and design partner. I build fast, accessible web products — from first prototype to production scale.',
+    subheadline: 'Product engineer and design partner. I build fast, accessible web products, from first prototype to production scale.',
     photoUrl: IMG.portrait,
     ctaLabel: 'View my work',
     ctaUrl: '#demo-projects',
@@ -49,7 +49,7 @@ const DEMO_SECTIONS: PortfolioSection[] = [
   }),
 
   demo('about', 'demo-about', {
-    body: "I'm a product engineer with eight years spent shipping software that people actually use — two early-stage startups, one scale-up, and a steady line of independent client work in between.\n\nI care about the unglamorous parts: page weight, keyboard access, error states, and the handful of decisions that make a product feel considered rather than assembled.",
+    body: "I'm a product engineer with eight years spent shipping software that people actually use: two early-stage startups, one scale-up, and a steady line of independent client work in between.\n\nI care about the unglamorous parts: page weight, keyboard access, error states, and the handful of decisions that make a product feel considered rather than assembled.",
     highlights: ['8+ years shipping products', 'Design systems & accessibility', 'Open-source maintainer', 'Mentors junior engineers'],
     imageUrl: IMG.studio,
   }),
@@ -115,7 +115,7 @@ const DEMO_SECTIONS: PortfolioSection[] = [
   demo('services', 'demo-services', {
     items: [
       { title: 'Product engineering', priceFrom: 'From ₹1,20,000',
-        description: 'End-to-end delivery for a focused scope — I work as an embedded engineer on your team, not a black box.',
+        description: 'End-to-end delivery for a focused scope. I work as an embedded engineer on your team, not a black box.',
         bullets: ['Discovery and scoping', 'Build and ship', 'Handover with documentation'] },
       { title: 'Frontend architecture review', priceFrom: 'From ₹45,000',
         description: 'A structured audit of an existing codebase with a prioritised, costed remediation plan.',
@@ -135,7 +135,7 @@ const DEMO_SECTIONS: PortfolioSection[] = [
 
   demo('achievements', 'demo-achievements', {
     items: [
-      { title: 'Speaker — JSConf India', issuer: 'JSConf', date: '2024',
+      { title: 'Speaker at JSConf India', issuer: 'JSConf', date: '2024',
         description: 'Talk on shipping accessible real-time interfaces without a framework rewrite.' },
       { title: 'Engineering Excellence Award', issuer: 'Northwind', date: '2023',
         description: 'Awarded for the rendering pipeline rebuild.' },
@@ -153,7 +153,7 @@ const DEMO_SECTIONS: PortfolioSection[] = [
 
   demo('testimonials', 'demo-testimonials', {
     items: [
-      { quote: 'Alex is one of the strongest engineers I have worked with — technically sharp, but just as good at bringing the rest of the team along with the decision.',
+      { quote: 'Alex is one of the strongest engineers I have worked with: technically sharp, but just as good at bringing the rest of the team along with the decision.',
         author: 'Sarah Chen', role: 'Director of Engineering, Northwind', avatarUrl: IMG.avatar1 },
       { quote: 'Rare combination of deep technical skill and genuine product sense. Every milestone landed ahead of schedule, and the handover was spotless.',
         author: 'Marcus Lee', role: 'Founder, Lumen Pay', avatarUrl: IMG.avatar2 },
@@ -210,7 +210,7 @@ export const DEMO_PORTFOLIO: PortfolioData = {
     twitter: 'https://twitter.com',
     website: 'https://example.com',
   },
-  metaTitle: 'Alex Rivera — Product Engineer',
+  metaTitle: 'Alex Rivera, Product Engineer',
   sections: DEMO_SECTIONS,
   theme: { ...DEFAULT_THEME },
 };

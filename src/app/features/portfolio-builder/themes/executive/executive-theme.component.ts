@@ -206,7 +206,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                     <article class="ex-engagement">
                       @if (p.imageUrl) {
                         <figure class="ex-engagement-art">
-                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — engagement image'" width="300" height="200" loading="lazy" pfImg="cover">
+                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="'Engagement image for ' + p.title" width="300" height="200" loading="lazy" pfImg="cover">
                         </figure>
                       }
                       <div class="ex-engagement-body">
@@ -538,7 +538,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
       padding-left: 1.2rem; position: relative;
     }
     .ex-points li::before {
-      content: '—'; position: absolute; left: 0; color: var(--pf-accent); font-size: .8em; top: .1em;
+      content: '·'; position: absolute; left: 0; color: var(--pf-accent); font-size: .8em; top: .1em;
     }
 
     /* ── Ruled index lists ── */

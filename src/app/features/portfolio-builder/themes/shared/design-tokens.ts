@@ -92,10 +92,10 @@ export const FONT_STACKS: Record<string, string> = {
 };
 
 export const FONT_LABELS: Record<string, string> = {
-  inter: 'Inter — modern sans',
-  poppins: 'Poppins — geometric sans',
-  georgia: 'Georgia — classic serif',
-  'jetbrains-mono': 'JetBrains Mono — technical',
+  inter: 'Inter (modern sans)',
+  poppins: 'Poppins (geometric sans)',
+  georgia: 'Georgia (classic serif)',
+  'jetbrains-mono': 'JetBrains Mono (technical)',
 };
 
 /** `clamp()` ramps so headings shrink properly on a 390px phone without a

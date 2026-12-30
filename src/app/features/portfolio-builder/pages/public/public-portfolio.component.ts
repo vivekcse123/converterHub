@@ -13,6 +13,7 @@ import {
 } from '../../models/portfolio.model';
 import { getTemplateMeta } from '../../data/portfolio-templates.data';
 import { cfg, publishedSections } from '../../themes/shared/theme-helpers';
+import { templateComponentSignal } from '../../themes/shared/template-loader';
 
 const SITE_URL = 'https://www.apnaconverter.com';
 
@@ -81,8 +82,8 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
   readonly loading   = signal(true);
   readonly portfolio = signal<PortfolioData | null>(null);
 
-  readonly templateComponent = computed(() =>
-    getTemplateMeta(this.portfolio()?.theme.templateId).component);
+  readonly templateComponent = templateComponentSignal(
+    computed(() => this.portfolio()?.theme.templateId));
 
   async ngOnInit(): Promise<void> {
     const username = this.route.snapshot.paramMap.get('username') ?? '';
@@ -118,7 +119,7 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
 
     const description = p.metaDescription
       || (aboutBody ? aboutBody.replace(/\s+/g, ' ').trim().slice(0, 158) : '')
-      || `${displayName}${tagline ? ' — ' + tagline : ''}. Portfolio, projects and contact details.`;
+      || `${displayName}${tagline ? ': ' + tagline : ''}. Portfolio, projects and contact details.`;
 
     // The sharing image falls back to the profile photo, and both are resolved
     // to absolute URLs — a host-relative /portfolio-media path is not fetchable
@@ -126,7 +127,7 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
     const shareImage = resolveMediaUrl(p.ogImageUrl || getProfilePhoto(p));
 
     this.seo.setPage({
-      title: p.metaTitle || `${displayName}${tagline ? ' — ' + tagline : ''} | Portfolio`,
+      title: p.metaTitle || `${displayName}${tagline ? ': ' + tagline : ''} | Portfolio`,
       description,
       canonical: pageUrl,
       ogType: 'profile',
@@ -148,7 +149,7 @@ export class PublicPortfolioComponent implements OnInit, OnDestroy {
     this.jsonLd.setJsonLd('public-portfolio', {
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
-      name: `${displayName} — Portfolio`,
+      name: `${displayName}'s Portfolio`,
       url: pageUrl,
       mainEntity: {
         '@type': 'Person',

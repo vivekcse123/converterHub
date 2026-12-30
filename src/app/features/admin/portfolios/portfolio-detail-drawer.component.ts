@@ -34,7 +34,7 @@ import { AdminPortfolio } from '../../../core/models/admin.model';
           <div class="p-5 space-y-4">
             <div class="grid grid-cols-2 gap-3 text-sm">
               <div class="card-bordered p-3"><p class="text-content-muted">Views</p><p class="text-lg font-bold text-content-primary">{{ p.views }}</p></div>
-              <div class="card-bordered p-3"><p class="text-content-muted">Theme</p><p class="text-lg font-bold text-content-primary">{{ p.theme?.templateId || '—' | titlecase }}</p></div>
+              <div class="card-bordered p-3"><p class="text-content-muted">Theme</p><p class="text-lg font-bold text-content-primary">{{ p.theme?.templateId || '-' | titlecase }}</p></div>
             </div>
 
             <div class="text-sm space-y-1.5">
@@ -94,7 +94,7 @@ export class PortfolioDetailDrawerComponent implements OnInit {
 
   ownerLabel(): string {
     const u = this.portfolio()?.userId;
-    return typeof u === 'string' ? u : (u?.name ? `${u.name} (${u.email})` : '—');
+    return typeof u === 'string' ? u : (u?.name ? `${u.name} (${u.email})` : '-');
   }
 
   toggleFeatured(): void {

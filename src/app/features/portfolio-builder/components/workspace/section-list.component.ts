@@ -79,7 +79,7 @@ import { PfSwitchComponent } from '../fields/fields';
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3" aria-hidden="true">
                           <path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>
                         </svg>
-                        Empty — hidden until you add content
+                        Empty, hidden until you add content
                       </span>
                     }
                   </button>

@@ -328,7 +328,7 @@ import { AiAssistButtonComponent } from '../ai/ai-assist-button.component';
             <!-- ══ Testimonials ══ -->
             @case ('testimonials') {
               <p class="text-[11.5px] text-slate-500 dark:text-slate-400 -mt-1">
-                Only add quotes people actually gave you — a published portfolio with invented
+                Only add quotes people actually gave you. A published portfolio with invented
                 testimonials is worse than one with none.
               </p>
               @for (item of c.testimonials(s).items; track i; let i = $index) {

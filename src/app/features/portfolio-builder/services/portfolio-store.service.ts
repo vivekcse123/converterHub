@@ -15,6 +15,8 @@ import {
   uid,
 } from '../models/portfolio.model';
 import { canUseTemplate, getTemplateMeta } from '../data/portfolio-templates.data';
+import { CAPABILITY } from '../../../core/services/auth.service';
+import { CACHE_TTL } from '../../../core/services/cache-policy';
 
 const AUTOSAVE_DEBOUNCE_MS = 1000;
 const MAX_HISTORY = 40;
@@ -45,12 +47,12 @@ function describeSaveError(err: any): string {
     const types = Array.from(raw.matchAll(/`([a-z]+)` is not a valid enum value/g)).map(m => m[1]);
     const list = types.length ? types.join(', ') : 'some sections';
     return `The server is running an older version that doesn't know about these section types yet: ${list}. `
-      + `Your work is safe and still in the editor — it just can't be saved until the API is updated. `
+      + `Your work is safe and still in the editor. It just can't be saved until the API is updated. `
       + `Remove those sections to save now, or try again once the backend is deployed.`;
   }
   if (err?.status === 403) return 'That change needs a Pro subscription.';
   if (err?.status === 409) return 'That portfolio URL is already taken. Pick another in Settings.';
-  if (err?.status === 401) return 'Your session expired. Sign in again — your changes are still in the editor.';
+  if (err?.status === 401) return 'Your session expired. Sign in again. Your changes are still in the editor.';
   if (err?.status === 0 || err?.status === undefined) {
     return 'Could not reach the server. Your changes are still here; they will save when the connection returns.';
   }
@@ -79,7 +81,18 @@ export class PortfolioStoreService {
     return id ? this.portfolio()?.sections.find(s => s.id === id) ?? null : null;
   });
 
-  readonly isPro = computed(() => this.auth.isPro());
+  /**
+   * May the user apply the 3 PREMIUM templates?
+   *
+   * Was `isPro`, which became wrong when the ₹299 Portfolio Only plan landed:
+   * those customers have isPro === false yet have paid for exactly these
+   * templates, so an isPro check locked the only thing they bought. Named for
+   * the question it answers so it cannot be reused as a general Pro check.
+   * Mirrors hasCapability(user, CAP.PORTFOLIO_PREMIUM_TEMPLATES) on the
+   * server, which is the enforcing side.
+   */
+  readonly canUsePremiumTemplates = computed(() =>
+    this.auth.hasCapability(CAPABILITY.PORTFOLIO_PREMIUM_TEMPLATES));
 
   readonly template = computed(() => getTemplateMeta(this.portfolio()?.theme.templateId));
 
@@ -88,7 +101,7 @@ export class PortfolioStoreService {
    *  The published site keeps rendering; only further edits are nudged. */
   readonly templateLocked = computed(() => {
     const p = this.portfolio();
-    return !!p && !canUseTemplate(p.theme.templateId, this.isPro());
+    return !!p && !canUseTemplate(p.theme.templateId, this.canUsePremiumTemplates());
   });
 
   readonly isPublished = computed(() => {
@@ -136,12 +149,19 @@ export class PortfolioStoreService {
   readonly canUndo = signal(false);
   readonly canRedo = signal(false);
 
-  /** Loads the caller's own portfolio (draft), or a blank one to start from. */
+  /**
+   * Loads the caller's own portfolio (draft), or a blank one to start from.
+   *
+   * Cached, because the normal path through this feature is dashboard → edit →
+   * dashboard and each leg used to re-fetch the same document. Every mutation
+   * below invalidates it, so the cache can only ever be stale with respect to
+   * another device, never to an edit made here.
+   */
   async load(): Promise<void> {
     if (!this.auth.isLoggedIn()) return;
     this.loading.set(true);
     try {
-      const res = await firstValueFrom(this.api.get<any>('portfolio'));
+      const res = await firstValueFrom(this.api.getCached<any>('portfolio', CACHE_TTL.DETAIL));
       const doc = res.data?.portfolio;
       this.portfolio.set(doc ? mapServerPortfolio(doc, 'draft') : createBlankPortfolio());
       this.dirtySincePublish.set(false);
@@ -169,6 +189,9 @@ export class PortfolioStoreService {
     if (!p || !p.username) { this.saveState.set('idle'); return; }
     try {
       const res = await firstValueFrom(this.api.put<any>('portfolio', p));
+      // The saved document is now the truth; drop the cached pre-save copy
+      // so the dashboard does not read back what this just replaced.
+      this.api.invalidate('portfolio');
       const saved = res.data?.portfolio;
       if (saved) this.portfolio.set(mapServerPortfolio(saved, 'draft'));
       this.saveState.set('saved');
@@ -187,6 +210,9 @@ export class PortfolioStoreService {
     this.saveState.set('saving');
     try {
       const res = await firstValueFrom(this.api.put<any>('portfolio', p));
+      // The saved document is now the truth; drop the cached pre-save copy
+      // so the dashboard does not read back what this just replaced.
+      this.api.invalidate('portfolio');
       const saved = res.data?.portfolio;
       if (saved) this.portfolio.set(mapServerPortfolio(saved, 'draft'));
       this.saveState.set('saved');
@@ -205,6 +231,7 @@ export class PortfolioStoreService {
     if (!(await this.saveNow())) return { ok: false, message: this.lastError() || 'Save failed, so nothing was published.' };
     try {
       const res = await firstValueFrom(this.api.post<any>('portfolio/publish', {}));
+      this.api.invalidate('portfolio');
       const doc = res.data?.portfolio;
       if (doc) this.portfolio.set(mapServerPortfolio(doc, 'draft'));
       this.dirtySincePublish.set(false);
@@ -217,6 +244,7 @@ export class PortfolioStoreService {
   async unpublish(): Promise<boolean> {
     try {
       const res = await firstValueFrom(this.api.post<any>('portfolio/unpublish', {}));
+      this.api.invalidate('portfolio');
       const doc = res.data?.portfolio;
       if (doc) this.portfolio.set(mapServerPortfolio(doc, 'draft'));
       return true;
@@ -321,7 +349,7 @@ export class PortfolioStoreService {
    * "change template without losing content" guarantee.
    */
   selectTemplate(templateId: string): { ok: boolean; message?: string } {
-    if (!canUseTemplate(templateId, this.isPro())) {
+    if (!canUseTemplate(templateId, this.canUsePremiumTemplates())) {
       return { ok: false, message: 'That template is part of Pro.' };
     }
     const meta = getTemplateMeta(templateId);
@@ -440,7 +468,7 @@ export class PortfolioStoreService {
   /** Seeds a brand-new portfolio and saves it, ending onboarding step one. */
   async createWith(username: string, templateId: string): Promise<{ ok: boolean; message?: string }> {
     const meta = getTemplateMeta(templateId);
-    if (!canUseTemplate(meta.id, this.isPro())) {
+    if (!canUseTemplate(meta.id, this.canUsePremiumTemplates())) {
       return { ok: false, message: 'That template is part of Pro.' };
     }
     const blank = createBlankPortfolio();

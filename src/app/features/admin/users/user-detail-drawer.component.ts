@@ -120,7 +120,7 @@ type Tab = 'account' | 'subscription' | 'usage' | 'sessions' | 'billing';
                   <div class="grid grid-cols-2 gap-3 text-sm">
                     <div><p class="text-content-muted">Plan</p><p class="font-semibold text-content-primary">{{ u.subscription?.plan || 'free' | titlecase }}</p></div>
                     <div><p class="text-content-muted">Status</p><p class="font-semibold text-content-primary">{{ u.subscription?.status || 'free' | titlecase }}</p></div>
-                    <div><p class="text-content-muted">Renews / expires</p><p class="font-semibold text-content-primary">{{ (u.subscription?.currentPeriodEnd | date: 'mediumDate') || '—' }}</p></div>
+                    <div><p class="text-content-muted">Renews / expires</p><p class="font-semibold text-content-primary">{{ (u.subscription?.currentPeriodEnd | date: 'mediumDate') || '-' }}</p></div>
                     <div><p class="text-content-muted">Granted by admin</p><p class="font-semibold text-content-primary">{{ u.subscription?.grantedByAdmin ? 'Yes' : 'No' }}</p></div>
                   </div>
 

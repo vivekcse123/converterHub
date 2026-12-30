@@ -3,7 +3,7 @@
   <div class="container-app max-w-3xl mx-auto">
     <div class="text-center mb-12">
       <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">Start Free. Upgrade When Ready.</h2>
-      <p class="text-slate-500 dark:text-slate-400 text-sm">One plan, every Pro feature. No hidden fees, no add-ons.</p>
+      <p class="text-slate-500 dark:text-slate-400 text-sm">Every Pro feature in one plan, or just the portfolio templates. No hidden fees, no add-ons.</p>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
@@ -62,7 +62,16 @@
 
     </div>
 
-    <p class="text-center text-xs text-slate-400 mt-4">
+    <!-- The Portfolio Only plan is named here rather than given a fourth card:
+         this is a preview of the main offer, and a partial plan standing beside
+         the Complete ones at equal weight would read as a cheaper version of
+         them instead of a narrower one. The pricing page carries the full card. -->
+    <p class="text-center text-xs text-slate-400 mt-5">
+      Only want a portfolio?
+      <a routerLink="/pricing" class="text-primary-500 hover:underline font-semibold">Portfolio Only is ₹299 for 12 months</a>
+      — the 3 premium portfolio templates, nothing from the resume builder.
+    </p>
+    <p class="text-center text-xs text-slate-400 mt-2">
       <a routerLink="/pricing" class="text-primary-500 hover:underline">See the full Free vs Pro comparison</a> · Cancel anytime.
     </p>
   </div>

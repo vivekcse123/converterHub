@@ -13,7 +13,7 @@ export const DASHBOARD_ROUTES: Routes = [
         path: '',
         loadComponent: () => import('./pages/home/dashboard-home.component').then((m) => m.DashboardHomeComponent),
         title: 'Dashboard | ApnaConverter',
-        data: { description: 'Your ApnaConverter dashboard — resumes, portfolios, conversions, and account overview.' },
+        data: { description: 'Your ApnaConverter dashboard: resumes, portfolios, conversions, and account overview.' },
       },
       {
         path: 'job-tracker',

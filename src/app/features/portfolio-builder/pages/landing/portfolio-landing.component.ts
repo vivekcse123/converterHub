@@ -49,8 +49,8 @@ import { TemplateThumbComponent } from '../../components/template-gallery/templa
             </h1>
 
             <p class="mt-5 section-subtitle max-w-xl">
-              Create, customise and publish a professional personal website — no coding, no
-              hosting to configure, no template wrestling. Pick a design, add your projects
+              Create, customise and publish a professional personal website, with no coding, no
+              hosting to configure and no template wrestling. Pick a design, add your projects
               and experience, and go live at your own address in an afternoon.
             </p>
 
@@ -119,7 +119,7 @@ import { TemplateThumbComponent } from '../../components/template-gallery/templa
             </figure>
 
             <p class="mt-3 text-[12.5px] text-content-muted text-center">
-              Each preview is the real template rendered live with sample content — not a mockup.
+              Each preview is the real template rendered live with sample content, not a mockup.
             </p>
           </div>
         </div>
@@ -157,7 +157,7 @@ import { TemplateThumbComponent } from '../../components/template-gallery/templa
             <h2 class="lp-heading">Five genuinely different websites.</h2>
             <p class="mt-4 section-subtitle">
               Two are free to use and publish. Three come with Pro. Open any one of them
-              full-screen before you create an account — no sign-up to look around.
+              full-screen before you create an account. No sign-up to look around.
             </p>
           </div>
           <a routerLink="/portfolio/templates" class="btn btn-outline shrink-0">
@@ -171,7 +171,16 @@ import { TemplateThumbComponent } from '../../components/template-gallery/templa
               <a [routerLink]="['/portfolio/templates', t.id]"
                  class="relative block aspect-[4/3] border-b border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                  [attr.aria-label]="'Preview the ' + t.name + ' template'">
-                <app-template-thumb [templateId]="t.id" />
+                <!-- Deferred until scrolled to. Each thumb mounts a complete
+                     theme component and imports that theme's chunk; eagerly
+                     there were six live portfolio websites on this page before
+                     first paint, five of them below the fold. The placeholder
+                     holds the same box, so nothing reflows when it swaps in. -->
+                @defer (on viewport) {
+                  <app-template-thumb [templateId]="t.id" />
+                } @placeholder {
+                  <div class="absolute inset-0 bg-surface-light"></div>
+                }
                 <span class="absolute top-2.5 right-2.5 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md"
                       [class]="t.tier === 'premium'
                         ? 'bg-warning-500 text-navy-900'
@@ -205,7 +214,7 @@ import { TemplateThumbComponent } from '../../components/template-gallery/templa
           <article class="lp-card p-5 flex flex-col justify-center bg-surface-light">
             <h3 class="heading-3">Free or Pro?</h3>
             <p class="mt-2 text-[13px] leading-relaxed text-content-secondary">
-              On a free template you get the complete builder — every section, full design
+              On a free template you get the complete builder: every section, full design
               control, your own public URL and unlimited edits. Pro unlocks the three
               premium templates. Switching template never changes your content.
             </p>
@@ -226,7 +235,7 @@ import { TemplateThumbComponent } from '../../components/template-gallery/templa
           <h2 class="lp-heading">Everything a personal site needs.</h2>
           <p class="mt-4 section-subtitle">
             Add only the sections you want, in any order. Each one is a real editor with
-            real fields — not a text box pretending to be a website.
+            real fields, not a text box pretending to be a website.
           </p>
         </div>
 
@@ -312,7 +321,7 @@ export class PortfolioLandingComponent implements OnInit {
     {
       n: '01',
       title: 'Choose a professional template',
-      body: 'Five designs built for different kinds of work — developer, designer, freelancer, ' +
+      body: 'Five designs built for different kinds of work: developer, designer, freelancer, ' +
         'senior professional. Preview each one full-screen first, and switch whenever you like.',
     },
     {
@@ -341,7 +350,7 @@ export class PortfolioLandingComponent implements OnInit {
         'Hero with your name, role, photo and call-to-action',
         'About section with a longer story and highlights',
         'Availability badge and location',
-        'Social links — LinkedIn, GitHub, X, Dribbble, Behance and more',
+        'Social links: LinkedIn, GitHub, X, Dribbble, Behance and more',
       ],
     },
     {
@@ -369,7 +378,7 @@ export class PortfolioLandingComponent implements OnInit {
       icon: 'M4 5h16v14H4zM4 7l8 6 8-6',
       items: [
         'A working contact form that emails you the enquiry',
-        'Downloadable CV — upload a PDF or link a resume you built here',
+        'Downloadable CV: upload a PDF or link a resume you built here',
         'Email, phone and location, shown only if you add them',
       ],
     },
@@ -430,7 +439,7 @@ export class PortfolioLandingComponent implements OnInit {
 
   ngOnInit(): void {
     this.seo.setPage({
-      title: 'Portfolio Website Builder — Build & Publish Your Portfolio | ApnaConverter',
+      title: 'Portfolio Website Builder: Build & Publish Your Portfolio | ApnaConverter',
       description:
         'Create a professional portfolio website without coding. Five designer templates, ' +
         'full design control, a working contact form and your own public URL. Two templates free.',

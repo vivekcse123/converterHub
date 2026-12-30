@@ -3,7 +3,10 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { SubscriptionService } from '../../services/subscription.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { PLAN_PRICES, FEATURE_TABLE, FREE_PLAN_BULLETS, PRO_FULL_LIST, YEARLY_EXTRA } from '../../data/plan-features';
+import {
+  PLAN_PRICES, PORTFOLIO_PLAN, FEATURE_TABLE, FREE_PLAN_BULLETS,
+  PRO_FULL_LIST, YEARLY_EXTRA, PORTFOLIO_PLAN_BULLETS,
+} from '../../data/plan-features';
 
 @Component({
   selector: 'app-resume-pricing',
@@ -32,7 +35,7 @@ import { PLAN_PRICES, FEATURE_TABLE, FREE_PLAN_BULLETS, PRO_FULL_LIST, YEARLY_EX
           </h1>
           <p class="mx-auto mt-5 max-w-2xl text-[0.9375rem] leading-relaxed text-navy-300 sm:text-base">
             Resume builder · Cover letters · Portfolio · Job tracker · AI assistant · Premium
-            templates — the full platform for less than the price of a coffee.
+            templates. The full platform for less than the price of a coffee.
           </p>
 
           <div class="mt-8 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2
@@ -47,7 +50,7 @@ import { PLAN_PRICES, FEATURE_TABLE, FREE_PLAN_BULLETS, PRO_FULL_LIST, YEARLY_EX
       <div class="container-app pb-14 max-w-5xl mx-auto">
 
         <!-- Why upgrade - 4 value cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-14">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-14" style="margin-top: 10px">
           @for (v of whyCards; track v.title) {
             <div class="card p-5 text-center transition-colors hover:border-primary-300">
               <div class="mx-auto mb-3 h-9 w-9 text-primary-600 dark:text-primary-400" aria-hidden="true">
@@ -62,7 +65,7 @@ import { PLAN_PRICES, FEATURE_TABLE, FREE_PLAN_BULLETS, PRO_FULL_LIST, YEARLY_EX
         </div>
 
         <!-- Plans grid -->
-        <div class="grid grid-cols-1 gap-4 mb-14 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 mb-14 sm:grid-cols-2 lg:grid-cols-4">
 
           <!-- Free -->
           <div class="card relative flex flex-col p-6">
@@ -168,6 +171,62 @@ import { PLAN_PRICES, FEATURE_TABLE, FREE_PLAN_BULLETS, PRO_FULL_LIST, YEARLY_EX
             }
           </div>
 
+          <!-- ── Portfolio Only ──────────────────────────────────────────
+               A PARTIAL plan, and the card has to read as one. It sits last
+               and unstyled-as-featured on purpose: the Complete plans are the
+               main offer, and this one exists for people who only want the
+               portfolio templates. Everything the free tier already gives is
+               listed under "Already free", never as a paid benefit. -->
+          <div class="card relative flex flex-col p-6"
+               [class.border-success-500]="auth.currentPlan() === 'portfolio_yearly'">
+            <div class="mb-5">
+              <p class="text-[11px] font-bold uppercase tracking-widest mb-1 text-content-secondary">
+                Portfolio Only
+              </p>
+              <p class="text-[2.25rem] font-bold tracking-[-0.025em] text-content-primary numeric">
+                {{ portfolioPrice.display }}<span class="text-base font-semibold text-content-muted">{{ portfolioPrice.period }}</span>
+              </p>
+              <p class="mt-1 text-xs text-content-muted">{{ portfolioPrice.billedAs }}</p>
+            </div>
+
+            <ul class="space-y-2 text-[13px] flex-1 mb-4">
+              @for (f of portfolioBullets; track f.text) {
+                <li class="flex items-start gap-1.5">
+                  <svg class="mt-0.5 h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="3" aria-hidden="true"
+                       [class]="f.ok ? 'text-success-fg' : 'text-content-muted'">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          [attr.d]="f.ok ? 'M5 13l4 4L19 7' : 'M6 6l12 12M18 6L6 18'"/>
+                  </svg>
+                  <span [class]="f.ok ? 'text-content-primary' : 'text-content-muted'">{{ f.text }}</span>
+                </li>
+              }
+            </ul>
+
+            <p class="mb-4 rounded-[var(--radius-sm)] bg-surface-light px-3 py-2 text-[11.5px] leading-relaxed text-content-muted">
+              Building and publishing a portfolio, your public URL and the 2 free
+              templates are <strong class="text-content-secondary">already free</strong> —
+              this plan adds the 3 premium designs.
+            </p>
+
+            @if (auth.isPro()) {
+              <div class="btn-secondary btn-sm w-full justify-center cursor-default opacity-70">
+                Included in your plan
+              </div>
+            } @else if (auth.currentPlan() === 'portfolio_yearly') {
+              <div class="inline-flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)]
+                          bg-success-50 px-3 py-2 text-[13px] font-semibold text-success-700
+                          dark:bg-success-950/50 dark:text-success-300">
+                Portfolio plan active
+              </div>
+            } @else {
+              <button class="btn-secondary btn-sm w-full"
+                      [disabled]="loading() === 'portfolio'" (click)="buyPortfolio()">
+                {{ loading() === 'portfolio' ? 'Opening...' : 'Get Portfolio Plan' }}
+              </button>
+            }
+          </div>
+
         </div>
 
         <!-- Full feature comparison -->
@@ -204,7 +263,7 @@ import { PLAN_PRICES, FEATURE_TABLE, FREE_PLAN_BULLETS, PRO_FULL_LIST, YEARLY_EX
         <div class="mx-auto mb-14 max-w-3xl">
           <h2 class="heading-1 mb-2 text-center">Limits, renewal and cancellation</h2>
           <p class="mb-8 text-center text-sm text-content-muted">
-            The exact numbers the product enforces — no asterisks.
+            The exact numbers the product enforces. No asterisks.
           </p>
 
           <div class="grid gap-3 sm:grid-cols-3">
@@ -221,7 +280,7 @@ import { PLAN_PRICES, FEATURE_TABLE, FREE_PLAN_BULLETS, PRO_FULL_LIST, YEARLY_EX
             <p class="mt-2 text-[0.8125rem] leading-relaxed text-content-secondary">
               Saved resumes, PDF and Word downloads, and template access carry no per-plan
               limit on either Free or Pro. Downloads share one abuse guard of 10 requests
-              per 10 minutes, applied identically to both plans — it is not a plan
+              per 10 minutes, applied identically to both plans. It is not a plan
               difference and it resets on its own.
             </p>
           </div>
@@ -275,9 +334,11 @@ export class ResumePricingComponent implements OnInit {
   readonly auth    = inject(AuthService);
   readonly subs    = inject(SubscriptionService);
   readonly router  = inject(Router);
-  readonly loading = signal<'monthly' | 'yearly' | null>(null);
+  readonly loading = signal<'monthly' | 'yearly' | 'portfolio' | null>(null);
 
-  readonly prices       = PLAN_PRICES;
+  readonly prices           = PLAN_PRICES;
+  readonly portfolioPrice   = PORTFOLIO_PLAN;
+  readonly portfolioBullets = PORTFOLIO_PLAN_BULLETS;
   readonly freeBullets  = FREE_PLAN_BULLETS;
   readonly proList      = PRO_FULL_LIST;
   readonly yearlyExtra  = YEARLY_EXTRA;
@@ -297,6 +358,25 @@ export class ResumePricingComponent implements OnInit {
     const ok = await this.subs.subscribe(plan);
     this.loading.set(null);
     if (ok) this.router.navigate(['/resume-builder']);
+  }
+
+  /**
+   * Buys Portfolio Only and sends the customer to the portfolio builder —
+   * not to /resume-builder, which is where `subscribe()` goes. This plan buys
+   * nothing in the resume builder, so landing them there would show them a
+   * product they still cannot use.
+   */
+  async buyPortfolio() {
+    if (!this.auth.isLoggedIn()) {
+      this.router.navigate(['/login'], {
+        queryParams: { returnUrl: '/pricing' },
+      });
+      return;
+    }
+    this.loading.set('portfolio');
+    const ok = await this.subs.buyPortfolioPlan();
+    this.loading.set(null);
+    if (ok) this.router.navigate(['/portfolio/templates']);
   }
 
   readonly whyCards = [
@@ -322,14 +402,17 @@ export class ResumePricingComponent implements OnInit {
     },
     {
       title: 'Renewal & cancelling',
-      body: 'Monthly renews every month and Yearly renews once a year, automatically, until cancelled. Cancelling keeps Pro until the end of the period you already paid for — it is not cut off immediately.',
+      body: 'Monthly renews every month and Yearly renews once a year, automatically, until cancelled. Cancelling keeps Pro until the end of the period you already paid for; it is not cut off immediately. Portfolio Only does NOT auto-renew: it is one payment for 12 months and then simply stops, so there is nothing to cancel.',
     },
   ];
 
   readonly faqs = [
-    { q: 'What happens when I hit a daily limit?', a: 'AI requests and ATS scans are capped per day — 3 and 2 on Free, 50 and 20 on Pro. When you reach the cap the feature returns a clear message and becomes available again after midnight UTC. Nothing you have already created is affected, and saved resumes, downloads and templates are never capped.' },
+    { q: 'What happens when I hit a daily limit?', a: 'AI requests and ATS scans are capped per day: 3 and 2 on Free, 50 and 20 on Pro. When you reach the cap the feature returns a clear message and becomes available again after midnight UTC. Nothing you have already created is affected, and saved resumes, downloads and templates are never capped.' },
     { q: 'Can I preview premium templates before upgrading?', a: 'Yes - click any template and see a live preview with your own resume data. You only need to upgrade to download the watermark-free PDF.' },
     { q: "Monthly vs Yearly - what's different?", a: 'Only how often you are billed - the Pro features are identical. Monthly is ₹49 charged every month, which is 12 × ₹49 = ₹588 over a year. Yearly is ₹599 charged once a year. So the yearly plan is ₹11 more across a full year, not less: it is not a discount, and we are not presenting it as one. What it gives you is one renewal to deal with instead of twelve. Pick whichever billing rhythm suits you.' },
+    { q: 'What exactly does the ₹299 Portfolio Only plan include?', a: 'It unlocks the three premium portfolio templates — Executive Pro, Developer Studio and Freelancer Studio — for 12 months. It does not include anything from the resume builder: no premium resume templates, no cover letter builder, no job tracker, and the free daily AI and ATS limits still apply. Building and publishing a portfolio, your public apnaconverter.com/p/ URL and the two free portfolio templates are free for everyone and are not part of what you are paying for here.' },
+    { q: 'Does the Portfolio Only plan renew automatically?', a: 'No. It is a single payment covering 12 months. Nothing is charged again and there is no mandate on your card, so there is nothing to cancel — when the 12 months are up the premium templates lock again and you can buy another year if you want one. Your portfolio itself stays published either way, on one of the two free templates.' },
+    { q: 'I have Monthly or Yearly Pro — do I need the Portfolio plan?', a: 'No. Every Complete plan already includes all five portfolio templates, so buying Portfolio Only on top would get you nothing. The checkout blocks it rather than taking the payment.' },
     { q: 'Can I cancel anytime?', a: 'Yes - cancel from your dashboard at any time. You keep Pro access until your billing period ends. No questions asked.' },
     { q: 'What payment methods are accepted?', a: 'UPI, credit/debit cards, net banking, and all major wallets via Razorpay - India\'s most trusted payment gateway.' },
     { q: 'Do I get new templates automatically?', a: 'Yes. Pro subscribers instantly get every new template we release - no extra charges, ever.' },

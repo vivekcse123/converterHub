@@ -180,7 +180,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                       <article class="mn-project">
                         @if (p.imageUrl) {
                           <a class="mn-project-shot" [pfAnchor]="normalizeUrl(p.url || p.githubUrl)" [attr.target]="p.url || p.githubUrl ? '_blank' : null" rel="noopener">
-                            <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — project screenshot'" loading="lazy" width="360" height="225" pfImg="cover">
+                            <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="'Screenshot of ' + p.title" loading="lazy" width="360" height="225" pfImg="cover">
                           </a>
                         }
                         <div class="mn-project-body">

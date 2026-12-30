@@ -33,7 +33,7 @@ type FormState = 'idle' | 'sending' | 'sent' | 'error';
           <circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>
         </svg>
         <p class="font-semibold" [style.color]="'var(--pf-heading)'">Message sent</p>
-        <p class="text-sm mt-1" [style.color]="'var(--pf-muted)'">Thanks for reaching out — you'll get a reply soon.</p>
+        <p class="text-sm mt-1" [style.color]="'var(--pf-muted)'">Thanks for reaching out. You'll get a reply soon.</p>
       </div>
     } @else {
       <form (ngSubmit)="submit()" novalidate class="grid gap-3.5 sm:grid-cols-2">
@@ -147,7 +147,7 @@ export class PortfolioContactFormComponent {
     }
 
     if (!this.live() || !this.username()) {
-      this.error.set('This is a preview — the form will deliver messages once your portfolio is published.');
+      this.error.set('This is a preview. The form will deliver messages once your portfolio is published.');
       return;
     }
 

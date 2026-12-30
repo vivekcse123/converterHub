@@ -1,10 +1,5 @@
 import { Type } from '@angular/core';
 import { PortfolioTheme, TemplateId, resolveTemplateId } from '../models/portfolio.model';
-import { MinimalThemeComponent } from '../themes/minimal/minimal-theme.component';
-import { CreativeThemeComponent } from '../themes/creative/creative-theme.component';
-import { ExecutiveThemeComponent } from '../themes/executive/executive-theme.component';
-import { DevstudioThemeComponent } from '../themes/devstudio/devstudio-theme.component';
-import { FreelanceThemeComponent } from '../themes/freelance/freelance-theme.component';
 
 /**
  * The portfolio template registry — five templates, deliberately.
@@ -31,7 +26,19 @@ export interface PortfolioTemplateMeta {
   summary: string;
   /** "Ideal for…" — the professions this template is designed around. */
   suitedTo: string;
-  component: Type<{ portfolio: unknown }>;
+  /**
+   * Imports this template's component on demand.
+   *
+   * These were five static imports, which put all five themes — 204 KB raw,
+   * 41 KB gzipped — into one chunk that every route touching this registry had
+   * to download. A published portfolio at `/p/<username>` renders exactly one
+   * template, and was paying for five.
+   *
+   * Resolve it through `loadTemplateComponent` in `themes/shared/template-loader.ts`
+   * rather than calling this directly; that memoises the import so a gallery
+   * showing the same template twice does not import it twice.
+   */
+  load: () => Promise<Type<{ portfolio: unknown }>>;
   tier: TemplateTier;
   categories: TemplateCategory[];
   /** What visually distinguishes this template, shown as feature bullets. */
@@ -52,10 +59,11 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplateMeta[] = [
     description: 'Editorial whitespace, a label rail and hairline rules. No cards, no noise.',
     summary:
       'A clean professional personal site where hierarchy comes from type and whitespace rather than boxes. ' +
-      'Each section is a two-column spread — a small uppercase label on the left, content on the right — ' +
+      'Each section is a two-column spread, with a small uppercase label on the left and content on the right, ' +
       'separated by hairline rules.',
     suitedTo: 'Developers, engineers and job seekers',
-    component: MinimalThemeComponent as unknown as Type<{ portfolio: unknown }>,
+    load: () => import('../themes/minimal/minimal-theme.component')
+      .then(m => m.MinimalThemeComponent as unknown as Type<{ portfolio: unknown }>),
     tier: 'free',
     categories: ['Developer', 'Professional'],
     highlights: ['Two-column label rail', 'Hairline section rules', 'Generous whitespace', 'Portrait hero'],
@@ -75,7 +83,8 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplateMeta[] = [
       'every section carries a two-digit index, and the work gallery alternates its asymmetry down the page ' +
       'so each project gets a full visual beat.',
     suitedTo: 'Designers, freelancers and creative professionals',
-    component: CreativeThemeComponent as unknown as Type<{ portfolio: unknown }>,
+    load: () => import('../themes/creative/creative-theme.component')
+      .then(m => m.CreativeThemeComponent as unknown as Type<{ portfolio: unknown }>),
     tier: 'free',
     categories: ['Designer', 'Freelancer'],
     highlights: ['Oversized display headings', 'Numbered section index', 'Alternating work gallery', 'Scroll reveals'],
@@ -95,7 +104,8 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplateMeta[] = [
       'section headings are letterspaced small caps centred between hairlines, and experience runs down a ' +
       'year rail. Nothing is rounded and nothing floats.',
     suitedTo: 'Senior professionals, consultants and managers',
-    component: ExecutiveThemeComponent as unknown as Type<{ portfolio: unknown }>,
+    load: () => import('../themes/executive/executive-theme.component')
+      .then(m => m.ExecutiveThemeComponent as unknown as Type<{ portfolio: unknown }>),
     tier: 'premium',
     categories: ['Professional'],
     highlights: ['Serif masthead', 'Year-rail timeline', 'Ruled index lists', 'Serif pull quotes'],
@@ -109,13 +119,14 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplateMeta[] = [
   {
     id: 'devstudio',
     name: 'Developer Studio',
-    description: 'Dark engineering surface — mono labels, bordered cells and repo-style project cards.',
+    description: 'Dark engineering surface with mono labels, bordered cells and repo-style project cards.',
     summary:
       'A technical site that reads like tooling. Section labels are monospaced source comments, content sits ' +
       'in explicit bordered cells over a faint grid, and the hero is a window chrome rendering your profile ' +
       'as JSON assembled from your own fields.',
     suitedTo: 'Software engineers and technical professionals',
-    component: DevstudioThemeComponent as unknown as Type<{ portfolio: unknown }>,
+    load: () => import('../themes/devstudio/devstudio-theme.component')
+      .then(m => m.DevstudioThemeComponent as unknown as Type<{ portfolio: unknown }>),
     tier: 'premium',
     categories: ['Developer'],
     highlights: ['Window-chrome hero', 'Repo-style project cards', 'Tech stack matrix', 'Engineering grid'],
@@ -135,7 +146,8 @@ export const PORTFOLIO_TEMPLATES: PortfolioTemplateMeta[] = [
       'pill sits above a centred hero with paired CTAs, services are priced cards, and each case study leads ' +
       'with the outcome it produced.',
     suitedTo: 'Freelancers, consultants and independent professionals',
-    component: FreelanceThemeComponent as unknown as Type<{ portfolio: unknown }>,
+    load: () => import('../themes/freelance/freelance-theme.component')
+      .then(m => m.FreelanceThemeComponent as unknown as Type<{ portfolio: unknown }>),
     tier: 'premium',
     categories: ['Freelancer', 'Designer'],
     highlights: ['Live availability pill', 'Priced service cards', 'Outcome-led case studies', 'Enquiry-first contact'],
@@ -163,8 +175,14 @@ export function getTemplateMeta(id: string | undefined | null): PortfolioTemplat
  * ones require an active Pro entitlement. The server enforces the same rule on
  * save — this is the UI half, not the security boundary.
  */
-export function canUseTemplate(id: string, isPro: boolean): boolean {
-  return isPro || getTemplateMeta(id).tier === 'free';
+/**
+ * @param hasPremiumAccess whether the user holds the premium-portfolio-template
+ *   capability — through the Complete package OR the ₹299 Portfolio Only plan.
+ *   Pass auth.hasCapability(CAPABILITY.PORTFOLIO_PREMIUM_TEMPLATES), NOT
+ *   auth.isPro(), which is false for a paying Portfolio Only customer.
+ */
+export function canUseTemplate(id: string, hasPremiumAccess: boolean): boolean {
+  return hasPremiumAccess || getTemplateMeta(id).tier === 'free';
 }
 
 export const FREE_TEMPLATE_IDS: TemplateId[] =

@@ -18,6 +18,7 @@ import { PortfolioSettingsPanelComponent } from '../../components/workspace/sett
 import { LivePreviewComponent } from '../../components/workspace/live-preview.component';
 import { OnboardingWizardComponent } from '../../components/workspace/onboarding-wizard.component';
 import { PANEL_STYLES } from '../../components/workspace/panel-scroll';
+import { templateComponentSignal } from '../../themes/shared/template-loader';
 
 type LeftTab = 'content' | 'settings';
 type Drawer = 'content' | 'design' | 'settings';
@@ -71,7 +72,16 @@ type Drawer = 'content' | 'design' | 'settings';
   styles: [PANEL_STYLES, `
     /* The editor owns the viewport: the document must never scroll behind it.
        dvh follows mobile browser chrome as it hides and shows; the vh line is
-       the fallback for engines without dvh and is intentionally first. */
+       the fallback for engines without dvh and is intentionally first.
+
+       Only the three-pane workspace may wear this class. A Tailwind utility
+       CANNOT loosen it: view encapsulation rewrites the selector to
+       .pf-editor-root[_ngcontent-xxx], specificity 0-2-0, which outranks a
+       bare utility class at 0-1-0. The onboarding wizard used to sit on this
+       class alongside an overflow-y-auto utility for exactly that reason, and
+       silently never scrolled, stranding the Continue button below the fold.
+       Anything that needs to scroll the page belongs outside this class, not
+       beside a utility that loses the cascade. */
     .pf-editor-root {
       height: 100vh;
       height: 100dvh;
@@ -100,9 +110,10 @@ type Drawer = 'content' | 'design' | 'settings';
         </div>
       </div>
     } @else if (showOnboarding()) {
-      <div class="pf-editor-root overflow-y-auto pf-scroll">
-        <app-onboarding-wizard [presetTemplate]="presetTemplate()" (done)="onOnboarded()" />
-      </div>
+      <!-- Deliberately NOT .pf-editor-root: the wizard is an ordinary flow
+           document that the page scrolls, not a pane layout that owns the
+           viewport. See the note on .pf-editor-root below. -->
+      <app-onboarding-wizard [presetTemplate]="presetTemplate()" (done)="onOnboarded()" />
     } @else {
       @if (store.portfolio(); as p) {
       <div class="pf-editor-root flex flex-col bg-slate-50 dark:bg-slate-950">
@@ -117,7 +128,7 @@ type Drawer = 'content' | 'design' | 'settings';
           <div class="shrink-0 px-3 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900">
             <p class="text-[12px] text-amber-900 dark:text-amber-200">
               <strong>{{ store.template().name }}</strong> is a Pro template and your plan no longer includes it.
-              Your published site is unaffected — but to switch to another premium design,
+              Your published site is unaffected, but to switch to another premium design,
               <a href="/pricing?upgrade=portfolio-templates" class="font-bold underline">upgrade to Pro</a>.
             </p>
           </div>
@@ -338,8 +349,8 @@ export class PortfolioEditorComponent implements OnInit {
     }
   });
 
-  readonly templateComponent = computed(() =>
-    getTemplateMeta(this.store.portfolio()?.theme.templateId).component);
+  readonly templateComponent = templateComponentSignal(
+    computed(() => this.store.portfolio()?.theme.templateId));
 
   readonly showOnboarding = computed(() => this.store.isNew() && !this.onboarded());
 

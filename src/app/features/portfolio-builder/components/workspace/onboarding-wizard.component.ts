@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, computed, effect, inject, input, output, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PortfolioStoreService } from '../../services/portfolio-store.service';
 import { PORTFOLIO_TEMPLATES, canUseTemplate, getTemplateMeta } from '../../data/portfolio-templates.data';
@@ -20,9 +21,25 @@ import { TemplateThumbComponent } from '../template-gallery/template-thumb.compo
   imports: [RouterLink, PfTextComponent, PfTextareaComponent, PfImageComponent, TemplateThumbComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
+  styles: [`
+    /* The wizard is a normal flow document: the PAGE scrolls it, so there is
+       deliberately no height cap and no overflow rule here. min-height only
+       guarantees the background reaches the fold when a step is short; it
+       never clips, because content taller than the viewport simply makes the
+       document taller. The vh line is the fallback for engines without dvh. */
+    .pf-wizard-root {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Pushes the nav bar to the bottom on short steps, so it reads as a footer
+       rather than floating directly under a single small card. */
+    .pf-wizard-body { flex: 1 1 auto; }
+  `],
   template: `
-    <div class="min-h-full bg-slate-50 dark:bg-slate-950">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14">
+    <div class="pf-wizard-root bg-slate-50 dark:bg-slate-950">
+      <div class="pf-wizard-body max-w-5xl w-full mx-auto px-4 sm:px-6 pt-8 sm:pt-14 pb-6">
 
         <!-- Progress -->
         <div class="mb-8 sm:mb-10">
@@ -55,9 +72,9 @@ import { TemplateThumbComponent } from '../template-gallery/template-thumb.compo
               Pick the site that fits you. You can switch at any time without losing your content.
             </p>
 
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-wizard-grid class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               @for (t of templates; track t.id) {
-                <button type="button" (click)="pickTemplate(t.id)"
+                <button type="button" (click)="pickTemplate(t.id)" data-wizard-card
                         class="group text-left rounded-2xl border-2 overflow-hidden bg-white dark:bg-slate-900 transition-all"
                         [class]="chosenTemplate() === t.id
                           ? 'border-primary-500 shadow-[0_12px_28px_-16px_rgba(37,99,235,0.6)]'
@@ -128,7 +145,7 @@ import { TemplateThumbComponent } from '../template-gallery/template-thumb.compo
           <!-- ── 3. Identity ── -->
           @case (3) {
             <p class="text-[14px] text-slate-600 dark:text-slate-300 mb-6 max-w-2xl">
-              Just the essentials — everything else you can add in the editor.
+              Just the essentials. Everything else you can add in the editor.
             </p>
 
             <div class="max-w-xl grid gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
@@ -140,7 +157,7 @@ import { TemplateThumbComponent } from '../template-gallery/template-thumb.compo
                            hint="One or two sentences. This sits directly under your name."
                            (valueChange)="role.set($event)" />
               <pf-image label="Profile photo" [value]="photoUrl()" kind="avatar" shape="circle"
-                        hint="Optional — you can add one later."
+                        hint="Optional. You can add one later."
                         (valueChange)="photoUrl.set($event)" />
             </div>
           }
@@ -150,8 +167,21 @@ import { TemplateThumbComponent } from '../template-gallery/template-thumb.compo
           <p class="mt-5 text-[13px] font-medium text-red-600 dark:text-red-400" role="alert">{{ error() }}</p>
         }
 
-        <!-- Nav -->
-        <div class="mt-8 flex items-center gap-3">
+      </div>
+
+      <!-- Wizard nav.
+
+           Sticky rather than merely in-flow: step 1's template grid is taller
+           than the viewport on every laptop size, and Continue sitting at the
+           very end of it is how users got stranded. Pinning it to bottom 0
+           holds the bar at the fold while content remains below, and releases
+           it once the page is scrolled to the end, so it never double-stacks
+           over the document's own bottom edge. It is the last element in flow,
+           so it hides nothing permanently; the body above carries pb-6 so the
+           final card clears it. -->
+      <div data-wizard-nav class="sticky bottom-0 z-10 shrink-0 border-t border-slate-200 dark:border-slate-800
+                  bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-sm">
+        <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center gap-3">
           @if (step() > 1) {
             <button type="button" (click)="back()"
                     class="text-[13px] font-semibold px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition-colors">
@@ -189,6 +219,7 @@ export class OnboardingWizardComponent {
   readonly presetTemplate = input<string>('');
 
   readonly store = inject(PortfolioStoreService);
+  private readonly doc = inject(DOCUMENT);
   readonly templates = PORTFOLIO_TEMPLATES;
 
   readonly step = signal<1 | 2 | 3>(1);
@@ -219,6 +250,19 @@ export class OnboardingWizardComponent {
   });
 
   constructor() {
+    // Step 1's grid is taller than the viewport, so advancing from a scrolled
+    // position would drop the user partway down a short step 2 with its
+    // heading off screen — it reads as nothing having happened. The page is
+    // the scroller now, so reset it on every step change. Instant, not
+    // smooth: a step change is a context switch, not a journey through the
+    // page, and smooth here would also fight `prefers-reduced-motion`.
+    effect(() => {
+      this.step();
+      const win = this.doc.defaultView;
+      if (!win) return;                       // SSR / prerender: no window
+      win.scrollTo({ top: 0, behavior: 'auto' });
+    });
+
     effect(() => {
       const preset = this.presetTemplate();
       if (!preset) return;
@@ -233,7 +277,7 @@ export class OnboardingWizardComponent {
   }
 
   usable(id: string): boolean {
-    return canUseTemplate(id, this.store.isPro());
+    return canUseTemplate(id, this.store.canUsePremiumTemplates());
   }
 
   pickTemplate(id: string): void {
@@ -251,11 +295,11 @@ export class OnboardingWizardComponent {
   urlHint(): string {
     switch (this.store.usernameStatus()) {
       case 'checking': return 'Checking availability…';
-      case 'available': return 'Available — this one is yours.';
+      case 'available': return 'Available. This one is yours.';
       case 'taken': return 'Someone already has that address. Try another.';
       case 'invalid': return 'Use 3–50 letters, numbers, hyphens or underscores.';
       default: return this.username().length && this.username().length < 3
-        ? 'A little longer, please — at least 3 characters.'
+        ? 'A little longer, please. At least 3 characters.'
         : 'Letters, numbers and hyphens.';
     }
   }

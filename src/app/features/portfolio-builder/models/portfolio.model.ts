@@ -71,7 +71,7 @@ export const SECTION_CATALOGUE: SectionTypeMeta[] = [
     icon: 'M4 5h16v14H4zM4 6l8 6 8-6' },
   { type: 'social', label: 'Social Links', blurb: 'A dedicated row of profile links', singular: true,
     icon: 'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 3.9M15.4 6.6L8.6 10.5' },
-  { type: 'custom', label: 'Custom Section', blurb: 'Anything else — free text or cards', singular: false,
+  { type: 'custom', label: 'Custom Section', blurb: 'Anything else: free text or cards', singular: false,
     icon: 'M12 5v14M5 12h14' },
 ];
 

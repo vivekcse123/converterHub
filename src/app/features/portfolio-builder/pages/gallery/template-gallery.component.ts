@@ -47,7 +47,7 @@ type Filter = 'all' | 'free' | 'premium' | string;
           </h1>
           <p class="mt-3 text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
             Five genuinely different personal websites. Every preview below is the real
-            template, rendered live — switch any time without losing your content.
+            template, rendered live. Switch any time without losing your content.
           </p>
         </div>
 
@@ -138,18 +138,20 @@ type Filter = 'all' | 'free' | 'premium' | string;
           }
         </div>
 
-        @if (hasLocked() && !store.isPro()) {
+        @if (hasLocked() && !store.canUsePremiumTemplates()) {
           <div class="mt-8 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             <h2 class="text-[15px] font-bold text-slate-900 dark:text-white">About free and premium</h2>
             <p class="mt-2 text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
-              Professional Minimal and Creative Portfolio are free — you can build, customise
+              Professional Minimal and Creative Portfolio are free. You can build, customise
               and publish a complete website on either, with your own URL. Executive Pro,
-              Developer Studio and Freelancer Studio are part of Pro. Switching templates
-              never affects your content.
+              Developer Studio and Freelancer Studio need either the Portfolio plan
+              (&#8377;299 once, 12 months, these templates only) or any Complete plan
+              (from &#8377;49/month, which adds the resume builder, cover letters and the
+              job tracker). Switching templates never affects your content.
             </p>
             <a routerLink="/pricing" [queryParams]="{ upgrade: 'portfolio-templates' }"
                class="mt-4 inline-flex items-center text-[13px] font-bold px-4 py-2.5 min-h-[42px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white transition-colors">
-              See Pro plans
+              Compare both plans
             </a>
           </div>
         }
@@ -186,7 +188,7 @@ export class TemplateGalleryComponent implements OnInit {
   readonly visible = computed(() => this.matching(this.filter()));
 
   readonly hasLocked = computed(() =>
-    PORTFOLIO_TEMPLATES.some(t => !canUseTemplate(t.id, this.store.isPro())));
+    PORTFOLIO_TEMPLATES.some(t => !canUseTemplate(t.id, this.store.canUsePremiumTemplates())));
 
   private matching(filter: Filter): PortfolioTemplateMeta[] {
     if (filter === 'all') return PORTFOLIO_TEMPLATES;
@@ -203,7 +205,7 @@ export class TemplateGalleryComponent implements OnInit {
   }
 
   locked(id: string): boolean {
-    return !canUseTemplate(id, this.store.isPro());
+    return !canUseTemplate(id, this.store.canUsePremiumTemplates());
   }
 
   lowerFirst(value: string): string {
@@ -214,7 +216,7 @@ export class TemplateGalleryComponent implements OnInit {
     this.seo.setPage({
       title: 'Portfolio Templates | ApnaConverter',
       description:
-        'Five professionally designed portfolio website templates — two free, three premium. ' +
+        'Five professionally designed portfolio website templates: two free, three premium. ' +
         'Preview each one live, then build and publish your personal site without writing code.',
       canonical: 'https://www.apnaconverter.com/portfolio/templates',
     });

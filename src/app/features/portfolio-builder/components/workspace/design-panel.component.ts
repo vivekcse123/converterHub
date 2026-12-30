@@ -214,28 +214,28 @@ export class DesignPanelComponent {
     { value: 'compact', label: 'Compact' }, { value: 'default', label: 'Default' }, { value: 'large', label: 'Large' },
   ];
   readonly widthOptions = [
-    { value: 'narrow', label: 'Narrow — 880px' }, { value: 'wide', label: 'Wide — 1140px' },
+    { value: 'narrow', label: 'Narrow (880px)' }, { value: 'wide', label: 'Wide (1140px)' },
   ];
   readonly spacingOptions = [
     { value: 'compact', label: 'Compact' }, { value: 'default', label: 'Balanced' }, { value: 'roomy', label: 'Roomy' },
   ];
   readonly radiusOptions = [
-    { value: 'sharp', label: 'Sharp — no rounding' }, { value: 'rounded', label: 'Rounded' }, { value: 'pill', label: 'Soft — heavily rounded' },
+    { value: 'sharp', label: 'Sharp (no rounding)' }, { value: 'rounded', label: 'Rounded' }, { value: 'pill', label: 'Soft (heavily rounded)' },
   ];
   readonly buttonOptions = [
     { value: 'solid', label: 'Solid' }, { value: 'outline', label: 'Outline' }, { value: 'soft', label: 'Soft tint' },
   ];
   readonly navOptions = [
-    { value: 'minimal', label: 'Minimal — hairline' }, { value: 'solid', label: 'Solid bar' },
+    { value: 'minimal', label: 'Minimal (hairline)' }, { value: 'solid', label: 'Solid bar' },
     { value: 'centered', label: 'Centred wordmark' }, { value: 'hidden', label: 'No navigation' },
   ];
   readonly heroOptions = [
-    { value: 'split', label: 'Split — photo beside text' },
+    { value: 'split', label: 'Split (photo beside text)' },
     { value: 'centered', label: 'Centred' },
-    { value: 'stacked', label: 'Stacked — text only' },
+    { value: 'stacked', label: 'Stacked (text only)' },
   ];
   readonly footerOptions = [
-    { value: 'minimal', label: 'Minimal' }, { value: 'detailed', label: 'Detailed — links & contact' },
+    { value: 'minimal', label: 'Minimal' }, { value: 'detailed', label: 'Detailed (links & contact)' },
     { value: 'cta', label: 'Call to action' },
   ];
 

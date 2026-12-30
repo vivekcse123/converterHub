@@ -5,6 +5,7 @@ import {
 import { NgComponentOutlet } from '@angular/common';
 import { getTemplateMeta } from '../../data/portfolio-templates.data';
 import { demoPortfolioForTemplate } from '../../data/portfolio-demo-content.data';
+import { templateComponentSignal } from '../../themes/shared/template-loader';
 
 /** Design width the template is rendered at before being scaled down. */
 const DESIGN_WIDTH = 1440;
@@ -57,7 +58,7 @@ export class TemplateThumbComponent implements AfterViewInit, OnDestroy {
   private resizeObserver?: ResizeObserver;
   private intersectionObserver?: IntersectionObserver;
 
-  readonly templateComponent = computed(() => getTemplateMeta(this.templateId()).component);
+  readonly templateComponent = templateComponentSignal(this.templateId);
   readonly inputs = computed(() => ({
     portfolio: demoPortfolioForTemplate(this.templateId()),
     live: false,

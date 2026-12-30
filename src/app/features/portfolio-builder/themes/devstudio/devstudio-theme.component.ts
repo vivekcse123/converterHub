@@ -153,7 +153,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                         <a class="dv-repo-shot" [pfAnchor]="normalizeUrl(p.url || p.githubUrl)"
                            [attr.target]="p.url || p.githubUrl ? '_blank' : null"
                            [attr.tabindex]="p.url || p.githubUrl ? null : -1" rel="noopener">
-                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — project screenshot'" loading="lazy" width="560" height="315" pfImg="cover">
+                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="'Screenshot of ' + p.title" loading="lazy" width="560" height="315" pfImg="cover">
                         </a>
                       }
                       <div class="dv-repo-body">

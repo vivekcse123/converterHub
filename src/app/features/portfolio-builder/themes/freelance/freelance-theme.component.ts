@@ -186,7 +186,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                          [attr.target]="p.url || p.githubUrl ? '_blank' : null"
                          [attr.tabindex]="p.url || p.githubUrl ? null : -1" rel="noopener">
                         @if (p.imageUrl) {
-                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — case study image'" loading="lazy" width="640" height="440" pfImg="cover">
+                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="'Case study image for ' + p.title" loading="lazy" width="640" height="440" pfImg="cover">
                         } @else {
                           <span class="fl-art-empty fl-art-empty-sm" aria-hidden="true">{{ pad2(pi) }}</span>
                         }

@@ -167,7 +167,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                          [attr.tabindex]="p.url || p.githubUrl ? null : -1"
                          rel="noopener">
                         @if (p.imageUrl) {
-                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="p.title + ' — project image'" loading="lazy" width="760" height="520" pfImg="cover">
+                          <img [src]="resolveMediaUrl(p.imageUrl)" [alt]="'Image of ' + p.title" loading="lazy" width="760" height="520" pfImg="cover">
                         } @else {
                           <span class="cr-work-art-empty" aria-hidden="true">{{ pad2(pi) }}</span>
                         }
@@ -176,7 +176,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                         <p class="cr-work-index" aria-hidden="true">{{ pad2(pi) }}</p>
                         <h3 class="cr-h3">{{ p.title }}</h3>
                         @if (p.role || p.year) {
-                          <p class="cr-kicker cr-work-meta">{{ p.role }}@if (p.role && p.year) {<span> — </span>}{{ p.year }}</p>
+                          <p class="cr-kicker cr-work-meta">{{ p.role }}@if (p.role && p.year) {<span> · </span>}{{ p.year }}</p>
                         }
                         @if (p.description) { <p class="cr-body">{{ p.description }}</p> }
                         @if (p.outcome) { <p class="cr-outcome">{{ p.outcome }}</p> }
@@ -232,7 +232,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                       <p class="cr-cv-when">{{ dateRange(item.startDate, item.endDate, item.current) }}</p>
                       <div>
                         <h3 class="cr-h3">{{ item.role }}</h3>
-                        <p class="cr-kicker">{{ item.company }}@if (item.location) {<span> — {{ item.location }}</span>}</p>
+                        <p class="cr-kicker">{{ item.company }}@if (item.location) {<span>, {{ item.location }}</span>}</p>
                         @if (item.bullets.length) {
                           <ul class="cr-list">
                             @for (b of item.bullets; track $index) { <li>{{ b }}</li> }
@@ -256,7 +256,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                       <p class="cr-cv-when">{{ dateRange(e.startDate, e.endDate, false) }}</p>
                       <div>
                         <h3 class="cr-h3">{{ e.degree }}@if (e.field) {<span>, {{ e.field }}</span>}</h3>
-                        <p class="cr-kicker">{{ e.institution }}@if (e.grade) {<span> — {{ e.grade }}</span>}</p>
+                        <p class="cr-kicker">{{ e.institution }}@if (e.grade) {<span>, {{ e.grade }}</span>}</p>
                       </div>
                     </article>
                   }
@@ -291,7 +291,7 @@ import { blockBackground, blockPadding } from '../shared/design-tokens';
                   @for (cert of c.certifications(section).items; track $index) {
                     <article class="cr-card">
                       <h3 class="cr-h3">{{ cert.name }}</h3>
-                      <p class="cr-card-sub">{{ cert.issuer }}@if (cert.issueDate) {<span> — {{ cert.issueDate }}</span>}</p>
+                      <p class="cr-card-sub">{{ cert.issuer }}@if (cert.issueDate) {<span>, {{ cert.issueDate }}</span>}</p>
                       @if (cert.credentialUrl) {
                         <p class="cr-work-links"><a [href]="normalizeUrl(cert.credentialUrl)" target="_blank" rel="noopener">Verify<span aria-hidden="true">↗</span></a></p>
                       }

@@ -34,6 +34,11 @@ export const adminRoutes: Routes = [
         title: 'Subscriptions & Payments - Admin',
       },
       {
+        path: 'coupons',
+        loadComponent: () => import('./coupons/coupons.component').then(m => m.AdminCouponsComponent),
+        title: 'Coupon Management - Admin',
+      },
+      {
         path: 'analytics',
         loadComponent: () => import('./analytics/analytics-dashboard.component').then(m => m.AnalyticsDashboardComponent),
         title: 'Analytics & Revenue - Admin',

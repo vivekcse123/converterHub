@@ -7,6 +7,7 @@ import { provideClientHydration } from '@angular/platform-browser';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
+import { backendWakeInterceptor } from './core/interceptors/backend-wake.interceptor';
 import { SelectivePreloadingStrategy } from './core/router/selective-preload.strategy';
 
 export const appConfig: ApplicationConfig = {
@@ -18,7 +19,10 @@ export const appConfig: ApplicationConfig = {
     ),
     provideHttpClient(
       withFetch(),
-      withInterceptors([authInterceptor, loadingInterceptor])
+      // backendWake runs outermost so its retry re-sends a request that has
+      // already been through authInterceptor, keeping the Authorization header
+      // on the retried attempt.
+      withInterceptors([backendWakeInterceptor, authInterceptor, loadingInterceptor])
     ),
     // Nothing in this app imports @angular/animations or declares an
     // `animations: []` block — every transition is a Tailwind keyframe. The

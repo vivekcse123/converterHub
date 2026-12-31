@@ -145,9 +145,9 @@ type Filter = 'all' | 'free' | 'premium' | string;
               Professional Minimal and Creative Portfolio are free. You can build, customise
               and publish a complete website on either, with your own URL. Executive Pro,
               Developer Studio and Freelancer Studio need either the Portfolio plan
-              (&#8377;299 once, 12 months, these templates only) or any Complete plan
-              (from &#8377;49/month, which adds the resume builder, cover letters and the
-              job tracker). Switching templates never affects your content.
+              (&#8377;149 once, 12 months, these templates only) or any Complete plan
+              (&#8377;299/year, which adds the resume builder, cover letters and the
+              job tracker for &#8377;150 more). Switching templates never affects your content.
             </p>
             <a routerLink="/pricing" [queryParams]="{ upgrade: 'portfolio-templates' }"
                class="mt-4 inline-flex items-center text-[13px] font-bold px-4 py-2.5 min-h-[42px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white transition-colors">

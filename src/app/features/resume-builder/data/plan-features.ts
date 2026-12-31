@@ -8,16 +8,20 @@
 // two subscription rows in webhook.controller.js). Paise values must match
 // the backend exactly — the server, not this file, decides what is charged.
 //
-// NO SAVINGS FIELDS ON YEARLY, DELIBERATELY. At ₹49/mo, twelve monthly
-// payments come to ₹588, so Yearly at ₹599 is ₹11 MORE than paying monthly.
-// The previous `regularPrice: '₹1,188'`, `savingsPct: '41%'`,
-// `monthlyEquiv: '₹58/mo'` and `tagline: 'Save ₹489 · 5 months free!'` were
-// all derived from the old ₹99/₹699 pair and every one of them inverts at
-// these prices. They are removed rather than recomputed: there is no discount
-// to advertise. Yearly is sold on billing frequency — one payment a year
-// instead of twelve — which is true and is the only claim made for it.
-// If Yearly is ever repriced below ₹588 (= 12 × ₹49), a real saving exists
-// again and the fields can come back; until then, do not reintroduce them.
+// SAVINGS FIELDS ARE BACK AS OF THE 2026-12-31 REPRICE, and this time they
+// are arithmetically true. Yearly went ₹599 → ₹299 while Monthly stayed ₹49:
+//
+//   12 × ₹49 = ₹588   vs   ₹299 once   →   saves ₹289 (49%), ₹24.92/mo
+//
+// They had been deleted because at ₹599 the yearly plan was ₹11 DEARER than
+// paying monthly, so every "save 41%" claim inherited from the old ₹99/₹699
+// pair was false. The rule the previous note set — reintroduce them only once
+// Yearly drops below ₹588 (= 12 × ₹49) — is now satisfied, so they return
+// recomputed from the CURRENT pair rather than restored from history.
+//
+// If Monthly or Yearly moves again, recompute these three from the new pair
+// or delete them. Never carry them across a reprice unchecked: that is the
+// exact mistake that produced the false 41% in the first place.
 //
 // Lifetime was withdrawn from sale on 2026-12-27 and is not listed here, so
 // `PaidPlan` no longer includes it and no card can be rendered for it.
@@ -33,16 +37,21 @@ export const PLAN_PRICES = {
     billedAs:     'Billed every month',
   },
   yearly: {
-    paise:        59900,
-    display:      '₹599',
+    paise:        29900,
+    display:      '₹299',
     period:       '/yr',
-    tagline:      'One payment a year',
+    tagline:      'Save ₹289 a year',
     billedAs:     'Billed once a year · No monthly renewals',
+    // All three recomputed from the live ₹49 / ₹299 pair on 2026-12-31.
+    regularPrice: '₹588',      // 12 × ₹49, what a year of Monthly costs
+    savingsPct:   '49%',       // (588 - 299) / 588
+    monthlyEquiv: '₹25/mo',    // 299 / 12 = ₹24.92, rounded for display
   },
 } as const;
 
 /**
- * Portfolio Only — ₹299 / 12 months, added 2026-12-30.
+ * Portfolio Only — ₹149 / 12 months (was ₹299 until the 2026-12-31
+ * reprice), added 2026-12-30.
  *
  * Kept OUT of PLAN_PRICES on purpose. `PaidPlan` is derived from that object
  * and is used throughout the resume builder to mean "a Complete package
@@ -56,8 +65,8 @@ export const PLAN_PRICES = {
  * "renews automatically"; `billedAs` states the real behaviour.
  */
 export const PORTFOLIO_PLAN = {
-  paise:    29900,
-  display:  '₹299',
+  paise:    14900,
+  display:  '₹149',
   period:   '/yr',
   tagline:  'Portfolio templates only',
   billedAs: 'One payment for 12 months · Does not auto-renew',
@@ -110,7 +119,7 @@ export interface PlanFeatureRow {
 //                        withholds is the 3 premium templates, enforced
 //                        per-template in portfolio.controller.js saveDraft
 //                        via hasCapability(PORTFOLIO_PREMIUM_TEMPLATES).
-//                        The Portfolio Only plan (₹299/yr) buys exactly that
+//                        The Portfolio Only plan (₹149/yr) buys exactly that
 //                        capability and nothing else.
 //     cover letter       ai.routes.js /resume/cover-letter behind requiresPro
 //                        (added 2026-12-27; was client-side gated only).
@@ -184,7 +193,7 @@ export const PRO_FULL_LIST = [
   '20 ATS scans per day (free plan gets 2)',
   '50 AI requests per day (free plan gets 3)',
   'Cover Letter Builder (within the 50 AI requests/day)',
-  'All 5 portfolio templates (3 premium) — also sold alone at ₹299/yr',
+  'All 5 portfolio templates (3 premium) — also sold alone at ₹149/yr',
   'Job Application Tracker',
   'Early access to new templates',
   'Priority support',
@@ -212,7 +221,7 @@ export const PORTFOLIO_PLAN_BULLETS = [
   { text: 'Pro AI & ATS daily limits',                                  ok: false },
 ];
 
-/** Free portfolio features — true for everyone, listed so the ₹299 card can
+/** Free portfolio features — true for everyone, listed so the ₹149 card can
  *  be honest about what is NOT exclusive to it. */
 export const PORTFOLIO_FREE_BULLETS = [
   'Build and publish a portfolio',
@@ -225,8 +234,11 @@ export const PORTFOLIO_FREE_BULLETS = [
 
 export const YEARLY_EXTRA = [
   'Everything in Monthly',
+  // Leads on price because, since the 2026-12-31 reprice, it is the strongest
+  // TRUE claim. At ₹599 the list could only sell billing frequency.
+  '₹289 cheaper than 12 months of Monthly (₹588)',
+  'Works out at about ₹25 a month',
   'One payment a year instead of twelve',
-  'No monthly renewal charges',
   'Early access to every new template',
   'Priority email support',
   'All future Pro features - always',

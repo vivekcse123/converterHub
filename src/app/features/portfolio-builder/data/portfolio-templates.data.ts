@@ -177,7 +177,7 @@ export function getTemplateMeta(id: string | undefined | null): PortfolioTemplat
  */
 /**
  * @param hasPremiumAccess whether the user holds the premium-portfolio-template
- *   capability — through the Complete package OR the ₹299 Portfolio Only plan.
+ *   capability — through the Complete package OR the ₹149 Portfolio Only plan.
  *   Pass auth.hasCapability(CAPABILITY.PORTFOLIO_PREMIUM_TEMPLATES), NOT
  *   auth.isPro(), which is false for a paying Portfolio Only customer.
  */

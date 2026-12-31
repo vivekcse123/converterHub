@@ -32,7 +32,7 @@ export interface SubscriptionStatus {
    *  server still returns it; no UI should offer a Lifetime purchase. */
   canPurchaseLifetime: boolean;
 
-  // ── Portfolio Only (₹299/yr), added 2026-12-30 ──────────────────────────
+  // ── Portfolio Only (₹149/yr), added 2026-12-30 ──────────────────────────
   /** True when the caller may buy Portfolio Only: not already Complete, and
    *  not already inside a paid Portfolio Only period. */
   canPurchasePortfolio?: boolean;

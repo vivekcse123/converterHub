@@ -84,7 +84,7 @@ export class PortfolioStoreService {
   /**
    * May the user apply the 3 PREMIUM templates?
    *
-   * Was `isPro`, which became wrong when the ₹299 Portfolio Only plan landed:
+   * Was `isPro`, which became wrong when the Portfolio Only plan landed (₹149/yr):
    * those customers have isPro === false yet have paid for exactly these
    * templates, so an isPro check locked the only thing they bought. Named for
    * the question it answers so it cannot be reused as a general Pro check.

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { SubscriptionService } from '../../services/subscription.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { CouponFieldComponent } from '../../../../shared/components/coupon-field/coupon-field.component';
 import {
   PLAN_PRICES, PORTFOLIO_PLAN, FEATURE_TABLE, FREE_PLAN_BULLETS,
   PRO_FULL_LIST, YEARLY_EXTRA, PORTFOLIO_PLAN_BULLETS,
@@ -11,7 +12,7 @@ import {
 @Component({
   selector: 'app-resume-pricing',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CouponFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen bg-surface-light">
@@ -220,6 +221,15 @@ import {
                 Portfolio plan active
               </div>
             } @else {
+              <!-- Coupons apply to Portfolio Only because it is a one-time
+                   order whose amount this server sets. Monthly and Yearly
+                   bill through immutable Razorpay plans, so a discount there
+                   needs a Razorpay Offer rather than a different amount. -->
+              <div class="mb-3">
+                <app-coupon-field plan="portfolio_yearly"
+                                  [disabled]="loading() === 'portfolio'"
+                                  (codeChange)="portfolioCoupon.set($event)" />
+              </div>
               <button class="btn-secondary btn-sm w-full"
                       [disabled]="loading() === 'portfolio'" (click)="buyPortfolio()">
                 {{ loading() === 'portfolio' ? 'Opening...' : 'Get Portfolio Plan' }}
@@ -334,6 +344,10 @@ export class ResumePricingComponent implements OnInit {
   readonly auth    = inject(AuthService);
   readonly subs    = inject(SubscriptionService);
   readonly router  = inject(Router);
+  /** Coupon code the customer applied, or null. Sent to order creation;
+   *  the server re-validates and re-prices it there. */
+  readonly portfolioCoupon = signal<string | null>(null);
+
   readonly loading = signal<'monthly' | 'yearly' | 'portfolio' | null>(null);
 
   readonly prices           = PLAN_PRICES;
@@ -374,7 +388,7 @@ export class ResumePricingComponent implements OnInit {
       return;
     }
     this.loading.set('portfolio');
-    const ok = await this.subs.buyPortfolioPlan();
+    const ok = await this.subs.buyPortfolioPlan(this.portfolioCoupon());
     this.loading.set(null);
     if (ok) this.router.navigate(['/portfolio/templates']);
   }

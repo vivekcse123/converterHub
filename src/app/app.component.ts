@@ -8,6 +8,7 @@ import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confi
 import { ThemeService } from './core/services/theme.service';
 import { SeoService } from './core/services/seo.service';
 import { ConverterService } from './core/services/converter.service';
+import { BackendWakeService } from './core/services/backend-wake.service';
 import { environment } from 'src/environments/environment';
 import { filter } from 'rxjs/operators';
 
@@ -55,12 +56,35 @@ import { filter } from 'rxjs/operators';
         </div>
       </div>
       }
+
+      <!-- Backend cold start. Shown only while a request is actually being
+           retried against a sleeping instance, never on a timer, so it cannot
+           appear when the backend is simply responding slowly. -->
+      @if (wake.waking()) {
+      <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 animate-fade-in"
+           role="status" aria-live="polite" data-backend-waking>
+        <div class="flex items-start gap-3 rounded-xl border border-sky-300 bg-sky-50 dark:border-sky-700
+                    dark:bg-sky-900/80 backdrop-blur-sm px-4 py-3.5 shadow-lg">
+          <span class="mt-0.5 h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-sky-400
+                       border-t-transparent" aria-hidden="true"></span>
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-sky-900 dark:text-sky-200 text-sm">Starting the server…</p>
+            <p class="text-sky-800 dark:text-sky-300 text-xs mt-0.5 leading-snug">
+              The free hosting tier puts the server to sleep when it is idle. The first
+              request after that takes up to a minute while it starts back up. Later
+              requests are fast.
+            </p>
+          </div>
+        </div>
+      </div>
+      }
     </div>
   `,
 })
 export class AppComponent implements OnInit {
   readonly hideShell = signal(false);
   readonly converter = inject(ConverterService);
+  readonly wake = inject(BackendWakeService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   constructor(private themeService: ThemeService, private seo: SeoService, private router: Router) {}

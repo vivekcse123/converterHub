@@ -118,7 +118,7 @@ export class SubscriptionService {
    * the Razorpay order during verification, so there is nothing here a
    * tampered client could change.
    */
-  async buyPortfolioPlan(): Promise<boolean> {
+  async buyPortfolioPlan(couponCode?: string | null): Promise<boolean> {
     if (!isPlatformBrowser(this.platformId)) return false;
 
     if (!this.auth.isLoggedIn()) {
@@ -141,8 +141,12 @@ export class SubscriptionService {
     }
 
     try {
+      // The code is the only thing sent. The discount, and the amount
+      // charged, are computed server-side from the plan catalogue and
+      // re-verified against the Razorpay order, so nothing here is trusted.
       const res = await firstValueFrom(
-        this.api.post<any>('subscriptions/portfolio/create-order', {}),
+        this.api.post<any>('subscriptions/portfolio/create-order',
+          couponCode ? { couponCode } : {}),
       );
       const { orderId, amount, currency, keyId } = res.data;
       await this.loadScript();

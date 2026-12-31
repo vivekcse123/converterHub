@@ -62,7 +62,25 @@
                 <tr>
                   <td class="px-5 sm:px-6 py-3 font-mono text-xs text-content-secondary">{{ payment.invoiceNumber || '-' }}</td>
                   <td class="px-3 py-3 capitalize text-content-primary">{{ payment.plan }}</td>
-                  <td class="px-3 py-3 text-content-primary">{{ formatAmount(payment.amount, payment.currency) }}</td>
+                  <td class="px-3 py-3 text-content-primary">
+                    {{ formatAmount(payment.amount, payment.currency) }}
+                    <!-- Only when a coupon was actually applied. The struck-through
+                         figure is the pre-discount price, so the row shows what was
+                         charged AND what it would have been. -->
+                    @if (payment.coupon?.code) {
+                      <span class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
+                        @if (payment.coupon?.originalPaise) {
+                          <span class="text-content-muted line-through">{{ formatAmount(payment.coupon!.originalPaise!, payment.currency) }}</span>
+                        }
+                        <span class="rounded-full bg-success-500/10 px-1.5 py-0.5 font-semibold uppercase tracking-wide text-success-600">
+                          {{ payment.coupon!.code }}
+                        </span>
+                        @if (payment.coupon?.discountPaise) {
+                          <span class="text-content-muted">&minus;{{ formatAmount(payment.coupon!.discountPaise!, payment.currency) }}</span>
+                        }
+                      </span>
+                    }
+                  </td>
                   <td class="px-3 py-3"><app-badge [variant]="statusVariant(payment.status)" size="sm">{{ payment.status }}</app-badge></td>
                   <td class="px-5 sm:px-6 py-3 text-content-muted text-right">{{ payment.createdAt | date: 'mediumDate' }}</td>
                 </tr>

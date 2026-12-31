@@ -22,6 +22,9 @@ export class DashboardSettingsComponent {
 
   readonly name = signal(this.auth.user()?.name ?? '');
   readonly timezone = signal(this.auth.user()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
+  readonly phone = signal(this.auth.user()?.phone ?? '');
+  readonly avatar = signal(this.auth.user()?.avatar ?? '');
+  readonly avatarError = signal('');
   readonly savingProfile = signal(false);
 
   readonly currentPassword = signal('');
@@ -38,7 +41,21 @@ export class DashboardSettingsComponent {
       return;
     }
     this.savingProfile.set(true);
-    this.auth.updateProfile({ name, timezone: this.timezone() }).subscribe({
+    // Only https:// is accepted, matching the server. Rejecting it here as
+    // well means the user gets the reason inline instead of a generic 400.
+    const avatar = this.avatar().trim();
+    if (avatar && !/^https:\/\/\S+$/i.test(avatar)) {
+      this.avatarError.set('Enter a full https:// image address, or leave it empty.');
+      return;
+    }
+    this.avatarError.set('');
+
+    this.auth.updateProfile({
+      name,
+      timezone: this.timezone(),
+      phone: this.phone().trim(),
+      avatar,
+    }).subscribe({
       next: () => {
         this.savingProfile.set(false);
         this.notify.success('Profile updated');

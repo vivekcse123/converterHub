@@ -31,6 +31,8 @@
   };
   templatePurchases?: { templateId: string; purchasedAt: string }[];
   timezone?:     string;
+  phone?:        string;
+  avatar?:       string;
   lastLoginAt?:  string;
   loginCount?:   number;
   adminNotes?:   string;

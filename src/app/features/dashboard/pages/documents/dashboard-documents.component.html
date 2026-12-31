@@ -1,0 +1,117 @@
+<header class="mb-6">
+  <h1 class="text-xl font-bold text-content-primary sm:text-2xl">My Documents</h1>
+  <p class="mt-1 text-sm text-content-secondary">
+    Every file you have converted, with its status and output.
+  </p>
+</header>
+
+@if (loading()) {
+  <div class="space-y-2">
+    @for (row of skeletonRows; track row) {
+      <app-skeleton height="64px" />
+    }
+  </div>
+} @else if (error()) {
+  <app-empty-state
+    icon="warning"
+    title="Could not load your documents"
+    description="The request failed. Your files are safe — this is only the listing.">
+    <button type="button" (click)="fetch(page())"
+            class="rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-1.5 text-xs font-semibold text-content-primary hover:bg-sunken">
+      Try again
+    </button>
+  </app-empty-state>
+} @else if (!items().length) {
+  <app-empty-state
+    icon="file-text"
+    title="No documents yet"
+    description="Files you convert will appear here, with a link to download the result.">
+    <a routerLink="/tools"
+       class="rounded-[var(--radius-md)] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">
+      Browse tools
+    </a>
+  </app-empty-state>
+} @else {
+  <!-- Filters. Only statuses actually present on this page are offered, so a
+       filter can never return an empty list that looks like a bug. -->
+  @if (availableStatuses().length > 1) {
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <button type="button" (click)="statusFilter.set('all')"
+              [class]="statusFilter() === 'all'
+                ? 'rounded-full bg-primary-600 px-3 py-1 text-xs font-semibold text-white'
+                : 'rounded-full border border-border bg-elevated px-3 py-1 text-xs font-medium text-content-secondary hover:bg-sunken'">
+        All ({{ items().length }})
+      </button>
+      @for (s of availableStatuses(); track s) {
+        <button type="button" (click)="statusFilter.set(s)"
+                [class]="statusFilter() === s
+                  ? 'rounded-full bg-primary-600 px-3 py-1 text-xs font-semibold text-white capitalize'
+                  : 'rounded-full border border-border bg-elevated px-3 py-1 text-xs font-medium text-content-secondary hover:bg-sunken capitalize'">
+          {{ s }}
+        </button>
+      }
+    </div>
+  }
+
+  <p class="mb-3 text-xs text-content-muted">
+    Showing {{ visible().length }} of {{ total() }} {{ total() === 1 ? 'record' : 'records' }}
+  </p>
+
+  <ul class="space-y-2">
+    @for (item of visible(); track item._id) {
+      <li class="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border bg-elevated p-3 sm:p-4">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-border bg-sunken text-content-muted">
+          <app-icon name="file-text" [size]="16" />
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-semibold text-content-primary">
+            {{ item.outputFile?.fileName || toolLabel(item.tool) }}
+          </p>
+          <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-content-muted">
+            <span>{{ toolLabel(item.tool) }}</span>
+            @if (item.outputFile?.size) {
+              <span aria-hidden="true">·</span>
+              <span>{{ formatBytes(item.outputFile?.size) }}</span>
+            }
+            <span aria-hidden="true">·</span>
+            <span [title]="item.createdAt | date: 'medium'">{{ formatRelativeTime(item.createdAt) }}</span>
+          </p>
+          @if (item.status === 'failed' && item.errorMessage) {
+            <p class="mt-1 truncate text-xs text-danger-600">{{ item.errorMessage }}</p>
+          }
+        </div>
+
+        <app-badge [variant]="statusVariant(item.status)" size="sm">{{ item.status }}</app-badge>
+
+        @if (item.status === 'completed' && item.outputFile?.url) {
+          <a [href]="item.outputFile?.url" target="_blank" rel="noopener"
+             class="shrink-0 rounded-[var(--radius-sm)] p-1.5 text-content-muted hover:bg-sunken hover:text-content-primary"
+             [attr.aria-label]="'Download ' + (item.outputFile?.fileName || 'file')">
+            <app-icon name="download" [size]="15" />
+          </a>
+        }
+
+        <button type="button" (click)="remove(item)" [disabled]="deleting() === item._id"
+                class="shrink-0 rounded-[var(--radius-sm)] p-1.5 text-content-muted hover:bg-sunken hover:text-danger-600 disabled:opacity-40"
+                [attr.aria-label]="'Delete record for ' + (item.outputFile?.fileName || toolLabel(item.tool))">
+          <app-icon name="trash-2" [size]="15" />
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (totalPages() > 1) {
+    <nav class="mt-5 flex items-center justify-between" aria-label="Pagination">
+      <button type="button" (click)="fetch(page() - 1)" [disabled]="page() <= 1"
+              class="rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-1.5 text-xs font-semibold text-content-primary hover:bg-sunken disabled:opacity-40">
+        Previous
+      </button>
+      <span class="text-xs text-content-muted">Page {{ page() }} of {{ totalPages() }}</span>
+      <button type="button" (click)="fetch(page() + 1)" [disabled]="page() >= totalPages()"
+              class="rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-1.5 text-xs font-semibold text-content-primary hover:bg-sunken disabled:opacity-40">
+        Next
+      </button>
+    </nav>
+  }
+}

@@ -1,0 +1,174 @@
+<header class="mb-6">
+  <h1 class="text-xl font-bold text-content-primary sm:text-2xl">Plan &amp; Features</h1>
+  <p class="mt-1 text-sm text-content-secondary">
+    Exactly what your account can do today, and what it cannot.
+  </p>
+</header>
+
+@if (stats.loading() && !stats.stats()) {
+  <div class="space-y-3">
+    @for (row of skeletonRows; track row) {
+      <app-skeleton height="110px" />
+    }
+  </div>
+} @else if (stats.error()) {
+  <app-empty-state icon="warning" title="Could not load your plan"
+                   description="The request failed. Your subscription is unaffected.">
+    <button type="button" (click)="stats.load(true)"
+            class="rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-1.5 text-xs font-semibold text-content-primary hover:bg-sunken">
+      Try again
+    </button>
+  </app-empty-state>
+} @else {
+  @if (stats.stats(); as s) {
+
+    <!-- Current plan -->
+    <section class="mb-5 rounded-[var(--radius-lg)] border border-border bg-elevated p-4 sm:p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-content-muted">Current plan</p>
+          <p class="mt-1 text-lg font-bold text-content-primary">{{ planLabel() }}</p>
+          @if (s.billing.periodEnd && !isFree()) {
+            <p class="mt-0.5 text-xs text-content-muted">
+              <!-- Portfolio Only is a one-time 12-month order, so it expires
+                   rather than renewing. Saying "renews" would be false. -->
+              {{ s.billing.plan === 'portfolio_yearly' ? 'Expires' : 'Renews' }}
+              {{ s.billing.periodEnd | date: 'mediumDate' }}
+            </p>
+          }
+        </div>
+        @if (!isFullyUnlocked()) {
+          <a routerLink="/pricing"
+             class="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-primary-600 px-3 py-2 text-xs font-semibold text-white hover:bg-primary-700">
+            <app-icon name="zap" [size]="13" /> See plans
+          </a>
+        }
+      </div>
+
+      @if (s.billing.plan === 'portfolio_yearly') {
+        <p class="mt-3 rounded-[var(--radius-md)] border border-border bg-sunken p-3 text-xs leading-relaxed text-content-secondary">
+          Portfolio Only unlocks the 3 premium portfolio templates. It is a one-time
+          payment covering 12 months, not a subscription, so nothing is charged again
+          when it ends. The resume features below are not part of it.
+        </p>
+      }
+    </section>
+
+    <!-- Daily limits that are genuinely enforced -->
+    <section class="mb-5 rounded-[var(--radius-lg)] border border-border bg-elevated p-4 sm:p-5">
+      <h2 class="mb-1 text-sm font-bold text-content-primary">Today's limits</h2>
+      <p class="mb-4 text-xs text-content-secondary">
+        These are the only daily limits on your account. Conversions and downloads are not capped.
+      </p>
+      <ul class="space-y-3">
+        @for (q of quotaBars(); track q.label) {
+          <li>
+            <div class="mb-1 flex items-baseline justify-between gap-2">
+              <span class="text-xs font-medium text-content-primary">{{ q.label }}</span>
+              <span class="text-xs tabular-nums text-content-muted">
+                {{ q.unlimited ? q.used + ' used · no limit' : q.used + ' / ' + q.limit }}
+              </span>
+            </div>
+            @if (!q.unlimited) {
+              <div class="h-1.5 overflow-hidden rounded-full bg-sunken">
+                <div class="h-full rounded-full"
+                     [class]="q.pct >= 100 ? 'bg-danger-500' : 'bg-primary-500'"
+                     [style.width.%]="q.pct"></div>
+              </div>
+              @if (!q.upgraded) {
+                <p class="mt-1 text-xs text-content-muted">Pro raises this to
+                  {{ q.label.startsWith('AI') ? 50 : 20 }} a day.</p>
+              }
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Included -->
+    @if (included().length) {
+      <section class="mb-5">
+        <h2 class="mb-3 text-sm font-bold text-content-primary">
+          Included in your plan
+          <span class="ml-1 font-normal text-content-muted">({{ included().length }})</span>
+        </h2>
+        <ul class="grid gap-2 sm:grid-cols-2">
+          @for (r of included(); track r.id) {
+            <li class="flex gap-3 rounded-[var(--radius-lg)] border border-success-500/30 bg-success-500/[0.04] p-3.5">
+              <span class="mt-0.5 shrink-0 text-success-600"><app-icon name="check-circle" [size]="16" /></span>
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold text-content-primary">{{ r.label }}</span>
+                <span class="mt-0.5 block text-xs leading-relaxed text-content-secondary">{{ r.withIt }}</span>
+                @if (r.route) {
+                  <a [routerLink]="r.route" class="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:underline">
+                    Use it <app-icon name="arrow-right" [size]="12" />
+                  </a>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <!-- Locked -->
+    @if (locked().length) {
+      <section class="mb-5">
+        <h2 class="mb-1 text-sm font-bold text-content-primary">
+          Not in your plan
+          <span class="ml-1 font-normal text-content-muted">({{ locked().length }})</span>
+        </h2>
+        <p class="mb-3 text-xs text-content-secondary">
+          Everything else on ApnaConverter is already yours — see below.
+        </p>
+        <ul class="grid gap-2 sm:grid-cols-2">
+          @for (r of locked(); track r.id) {
+            <li class="flex gap-3 rounded-[var(--radius-lg)] border border-border bg-elevated p-3.5">
+              <span class="mt-0.5 shrink-0 text-content-muted"><app-icon name="lock" [size]="16" /></span>
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold text-content-primary">{{ r.label }}</span>
+                <!-- State what the account DOES have first. "Not available"
+                     only appears where that is literally true. -->
+                <span class="mt-0.5 block text-xs leading-relaxed text-content-secondary">
+                  You have: {{ r.withoutIt }}
+                </span>
+                <span class="mt-1 block text-xs leading-relaxed text-content-muted">
+                  Unlocks with {{ unlockedBy(r.id) }}: {{ r.withIt }}
+                </span>
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else {
+      <section class="mb-5 rounded-[var(--radius-lg)] border border-success-500/30 bg-success-500/[0.04] p-4 text-center">
+        <p class="text-sm font-semibold text-content-primary">Everything is unlocked on your account.</p>
+        <p class="mt-1 text-xs text-content-secondary">There is nothing further to buy.</p>
+      </section>
+    }
+
+    <!-- Free for everyone -->
+    <section>
+      <h2 class="mb-1 text-sm font-bold text-content-primary">Free for everyone</h2>
+      <p class="mb-3 text-xs text-content-secondary">
+        These never require a paid plan, on any account.
+      </p>
+      <ul class="grid gap-2 sm:grid-cols-2">
+        @for (f of alwaysFree; track f.label) {
+          <li class="flex gap-3 rounded-[var(--radius-lg)] border border-border bg-elevated p-3.5">
+            <span class="mt-0.5 shrink-0 text-content-muted"><app-icon [name]="f.icon" [size]="15" /></span>
+            <span class="min-w-0">
+              <span class="block text-sm font-medium text-content-primary">{{ f.label }}</span>
+              <span class="mt-0.5 block text-xs leading-relaxed text-content-secondary">{{ f.detail }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <p class="mt-5 text-center text-xs text-content-muted">
+      Limits shown are the ones the server actually applies. There is no cap on
+      conversions per day, no per-plan file-size limit, and no credit system.
+    </p>
+  }
+}

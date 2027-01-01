@@ -36,12 +36,12 @@ import {
           </h1>
           <p class="mx-auto mt-5 max-w-2xl text-[0.9375rem] leading-relaxed text-navy-300 sm:text-base">
             Resume builder · Cover letters · Portfolio · Job tracker · AI assistant · Premium
-            templates. The full platform for less than the price of a coffee.
+            templates. The full platform for ₹299 a year - about ₹25 a month.
           </p>
 
           <div class="mt-8 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2
                       rounded-[var(--radius-lg)] border border-white/15 bg-white/[0.07] px-5 py-3 text-[0.8125rem]">
-            <span class="font-semibold text-white">Pro from <strong class="text-primary-300">{{ prices.monthly.display }}/month</strong></span>
+            <span class="font-semibold text-white">Pro from <strong class="text-primary-300">{{ prices.yearly.display }}/year</strong></span>
             <span class="text-navy-500">·</span>
             <span class="text-navy-300">Cancel anytime · No auto-renew surprises</span>
           </div>
@@ -132,7 +132,7 @@ import {
             <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap">
               <span class="inline-flex items-center gap-1 bg-primary-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-sm tracking-wide">
                 <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                FEWEST RENEWALS
+                BEST VALUE - SAVE 49%
               </span>
             </div>
             <div class="mb-5 mt-2">
@@ -416,20 +416,20 @@ export class ResumePricingComponent implements OnInit {
     },
     {
       title: 'Renewal & cancelling',
-      body: 'Monthly renews every month and Yearly renews once a year, automatically, until cancelled. Cancelling keeps Pro until the end of the period you already paid for; it is not cut off immediately. Portfolio Only does NOT auto-renew: it is one payment for 12 months and then simply stops, so there is nothing to cancel.',
+      body: 'Monthly renews every month at ₹49 and Yearly renews once a year at ₹299, automatically, until cancelled. Cancelling keeps Pro until the end of the period you already paid for; it is not cut off immediately. Portfolio Only does NOT auto-renew: it is one payment of ₹149 for 12 months and then simply stops, so there is nothing to cancel.',
     },
   ];
 
   readonly faqs = [
     { q: 'What happens when I hit a daily limit?', a: 'AI requests and ATS scans are capped per day: 3 and 2 on Free, 50 and 20 on Pro. When you reach the cap the feature returns a clear message and becomes available again after midnight UTC. Nothing you have already created is affected, and saved resumes, downloads and templates are never capped.' },
     { q: 'Can I preview premium templates before upgrading?', a: 'Yes - click any template and see a live preview with your own resume data. You only need to upgrade to download the watermark-free PDF.' },
-    { q: "Monthly vs Yearly - what's different?", a: 'Only how often you are billed - the Pro features are identical. Monthly is ₹49 charged every month, which is 12 × ₹49 = ₹588 over a year. Yearly is ₹599 charged once a year. So the yearly plan is ₹11 more across a full year, not less: it is not a discount, and we are not presenting it as one. What it gives you is one renewal to deal with instead of twelve. Pick whichever billing rhythm suits you.' },
-    { q: 'What exactly does the ₹299 Portfolio Only plan include?', a: 'It unlocks the three premium portfolio templates — Executive Pro, Developer Studio and Freelancer Studio — for 12 months. It does not include anything from the resume builder: no premium resume templates, no cover letter builder, no job tracker, and the free daily AI and ATS limits still apply. Building and publishing a portfolio, your public apnaconverter.com/p/ URL and the two free portfolio templates are free for everyone and are not part of what you are paying for here.' },
+    { q: "Monthly vs Yearly - what's different?", a: 'The Pro features are identical; only the price and the billing rhythm differ. Monthly is ₹49 every month, which is 12 × ₹49 = ₹588 over a year. Yearly is ₹299 charged once. So Yearly saves you ₹289 across a full year - about 49%, or roughly ₹25 a month - and leaves you one renewal to deal with instead of twelve. Monthly is worth it only if you want to stop after a month or two.' },
+    { q: 'What exactly does the ₹149 Portfolio Only plan include?', a: 'It unlocks the three premium portfolio templates — Executive Pro, Developer Studio and Freelancer Studio — for 12 months. It does not include anything from the resume builder: no premium resume templates, no cover letter builder, no job tracker, and the free daily AI and ATS limits still apply. Building and publishing a portfolio, your public apnaconverter.com/p/ URL and the two free portfolio templates are free for everyone and are not part of what you are paying for here. At ₹149 it is worth comparing against Yearly at ₹299, which includes these templates plus the entire resume builder.' },
     { q: 'Does the Portfolio Only plan renew automatically?', a: 'No. It is a single payment covering 12 months. Nothing is charged again and there is no mandate on your card, so there is nothing to cancel — when the 12 months are up the premium templates lock again and you can buy another year if you want one. Your portfolio itself stays published either way, on one of the two free templates.' },
     { q: 'I have Monthly or Yearly Pro — do I need the Portfolio plan?', a: 'No. Every Complete plan already includes all five portfolio templates, so buying Portfolio Only on top would get you nothing. The checkout blocks it rather than taking the payment.' },
     { q: 'Can I cancel anytime?', a: 'Yes - cancel from your dashboard at any time. You keep Pro access until your billing period ends. No questions asked.' },
     { q: 'What payment methods are accepted?', a: 'UPI, credit/debit cards, net banking, and all major wallets via Razorpay - India\'s most trusted payment gateway.' },
     { q: 'Do I get new templates automatically?', a: 'Yes. Pro subscribers instantly get every new template we release - no extra charges, ever.' },
-    { q: 'Is there a student discount?', a: 'The pricing is already student-friendly at ₹49/mo. If you need a further discount, contact us at support@apnaconverter.com.' },
+    { q: 'Is there a student discount?', a: 'The pricing is already student-friendly at ₹299/year - about ₹25 a month. If you need a further discount, contact us at support@apnaconverter.com.' },
   ];
 }

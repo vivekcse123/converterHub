@@ -5,14 +5,20 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { ApiService } from '../../../../core/services/api.service';
 import { ProjectsPinService } from '../../../../core/services/projects-pin.service';
 import { DashboardNotificationsService } from '../../../../core/services/dashboard-notifications.service';
+import { DashboardStatsService } from '../../../../core/services/dashboard-stats.service';
 import { ResumeStoreService } from '../../../resume-builder/services/resume-store.service';
 import { PortfolioStoreService } from '../../../portfolio-builder/services/portfolio-store.service';
 import { DASHBOARD_QUICK_ACTIONS } from '../../../../shared/data/dashboard-nav.data';
 import { formatBytes, formatRelativeTime } from '../../../../shared/utils/format.util';
+import { IconName } from '../../../../shared/data/icon-paths.data';
+import { CAPABILITY_ROWS } from '../../../../shared/data/plan-capabilities.data';
 import { BadgeComponent } from '../../../../shared/components/badge/badge.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
+
+/** Mirrors CAP in backend config/plans.js via the shared matrix. */
+const TOTAL_CAPABILITIES = CAPABILITY_ROWS.length;
 
 interface ConversionHistoryItem {
   _id: string;
@@ -47,6 +53,7 @@ export class DashboardHomeComponent implements OnInit {
   readonly portfolioStore = inject(PortfolioStoreService);
   readonly projectsPin = inject(ProjectsPinService);
   readonly notifications = inject(DashboardNotificationsService);
+  readonly dashStats = inject(DashboardStatsService);
   private readonly api = inject(ApiService);
 
   readonly quickActions = DASHBOARD_QUICK_ACTIONS;
@@ -58,14 +65,86 @@ export class DashboardHomeComponent implements OnInit {
    * here instead of another copy of the markup.
    */
   readonly usageStats = computed(() => {
+    const s = this.dashStats.stats();
     const u = this.auth.user()?.usage;
-    return [
-      { label: 'Conversions today', icon: 'refresh'     as const, value: (u?.conversionsToday ?? 0).toString() },
-      { label: 'Total conversions', icon: 'bar-chart-2' as const, value: (u?.totalConversions ?? 0).toString() },
-      { label: 'AI requests today', icon: 'sparkles'    as const, value: (u?.aiRequestsToday ?? 0).toString() },
-      { label: 'Storage used',      icon: 'database'    as const, value: formatBytes(u?.totalStorageUsed) },
+
+    // Counted from the user's own ConversionHistory / ResumeDownloadLog /
+    // Portfolio documents by GET /api/dashboard/stats. `usage.*` on the User
+    // document is a running counter that history pruning can leave stale, so
+    // it is only the fallback while the aggregate is still in flight.
+    //
+    // There is no "credits remaining" tile: this product has no credit system,
+    // and a tile reading "0 credits" or "unlimited" would be inventing one.
+    const tiles: { label: string; icon: IconName; value: string }[] = [
+      {
+        label: 'Total conversions',
+        icon: 'refresh',
+        value: (s ? s.conversions.total : (u?.totalConversions ?? 0)).toString(),
+      },
+      {
+        label: 'Files processed',
+        icon: 'file-check',
+        value: (s ? s.conversions.completed : (u?.totalFilesUploaded ?? 0)).toString(),
+      },
+      {
+        label: 'Resume downloads',
+        icon: 'download',
+        value: (s?.resumes.downloads ?? 0).toString(),
+      },
+      {
+        label: 'Saved resumes',
+        icon: 'file-text',
+        // Resumes live in this browser, so the store is their only source.
+        value: this.resumeStore.resumes().length.toString(),
+      },
+      {
+        label: 'Data processed',
+        icon: 'database',
+        value: formatBytes(s ? s.conversions.inputBytes : u?.totalStorageUsed),
+      },
+      {
+        label: 'Portfolio visitors',
+        icon: 'eye',
+        value: (s && s.portfolio.exists ? s.portfolio.views : 0).toString(),
+      },
+      {
+        label: 'Enquiries',
+        icon: 'mail',
+        value: (s?.messages.total ?? 0).toString(),
+      },
+      {
+        label: 'Plan',
+        icon: 'credit-card',
+        value: this.planLabel(),
+      },
     ];
+    return tiles;
   });
+
+  /**
+   * How many capabilities this account does not hold. Drives the awareness
+   * strip below the usage summary. Zero for a Complete plan, so the strip
+   * disappears rather than nagging someone who has already bought everything.
+   */
+  readonly lockedCount = computed(() => {
+    const s = this.dashStats.stats();
+    if (!s) return 0;
+    return Math.max(0, TOTAL_CAPABILITIES - s.entitlement.capabilities.length);
+  });
+
+  planLabel(): string {
+    const s = this.dashStats.stats();
+    const plan = s?.billing.plan ?? this.auth.user()?.subscription?.plan ?? 'free';
+    const labels: Record<string, string> = {
+      free: 'Free',
+      monthly: 'Pro Monthly',
+      yearly: 'Pro Yearly',
+      lifetime: 'Pro Lifetime',
+      portfolio_yearly: 'Portfolio Only',
+    };
+    return labels[plan] ?? plan;
+  }
+
   readonly formatBytes = formatBytes;
   readonly formatRelativeTime = formatRelativeTime;
 
@@ -88,6 +167,7 @@ export class DashboardHomeComponent implements OnInit {
 
   ngOnInit(): void {
     this.portfolioStore.load();
+    this.dashStats.load();
 
     this.api.getCached<HistoryResponse>('history?page=1&limit=6', 60_000).subscribe({
       next: (res) => {

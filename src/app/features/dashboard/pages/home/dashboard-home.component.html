@@ -34,7 +34,7 @@
   <section>
     <h2 class="eyebrow mb-3">Usage summary</h2>
     <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-lg)]
-               border border-border bg-border lg:grid-cols-4">
+               border border-border bg-border sm:grid-cols-3 lg:grid-cols-4">
       @for (stat of usageStats(); track stat.label) {
         <div class="bg-elevated px-4 py-3.5">
           <dt class="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-content-muted">
@@ -46,6 +46,28 @@
       }
     </dl>
   </section>
+
+  <!-- Plan awareness. Shown only when something is genuinely locked, and it
+       states what the account ALREADY has first so it reads as orientation
+       rather than a nag. Hidden entirely once everything is unlocked. -->
+  @if (lockedCount() > 0) {
+    <a routerLink="/dashboard/plan"
+       class="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border bg-elevated p-3.5 transition hover:bg-sunken sm:p-4">
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-border bg-sunken text-content-muted">
+        <app-icon name="shield-check" [size]="16" />
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-sm font-semibold text-content-primary">
+          You're on {{ planLabel() }}
+        </span>
+        <span class="mt-0.5 block text-xs text-content-secondary">
+          All converters, unlimited resumes and downloads, and portfolio publishing are already included.
+          {{ lockedCount() }} {{ lockedCount() === 1 ? 'feature needs' : 'features need' }} an upgrade — see exactly which.
+        </span>
+      </span>
+      <app-icon name="chevron-right" [size]="16" />
+    </a>
+  }
 
   <!-- ── Quick actions ─────────────────────────────────────────────────── -->
   <section>

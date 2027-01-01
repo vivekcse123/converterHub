@@ -18,7 +18,34 @@
               <label class="label" for="settings-timezone">Timezone</label>
               <input id="settings-timezone" type="text" class="input" [ngModel]="timezone()" (ngModelChange)="timezone.set($event)" name="timezone" />
             </div>
+            <div>
+              <label class="label" for="settings-phone">Phone <span class="font-normal text-content-muted">(optional)</span></label>
+              <input id="settings-phone" type="tel" class="input" [ngModel]="phone()" (ngModelChange)="phone.set($event)" name="phone"
+                     autocomplete="tel" placeholder="+91 98765 43210" />
+            </div>
+            <div>
+              <label class="label" for="settings-avatar">Profile picture URL <span class="font-normal text-content-muted">(optional)</span></label>
+              <input id="settings-avatar" type="url" class="input" [ngModel]="avatar()" (ngModelChange)="avatar.set($event)" name="avatar"
+                     inputmode="url" placeholder="https://..."
+                     [attr.aria-invalid]="avatarError() ? 'true' : null"
+                     [attr.aria-describedby]="avatarError() ? 'settings-avatar-error' : 'settings-avatar-hint'" />
+              @if (avatarError()) {
+                <p id="settings-avatar-error" class="mt-1.5 text-xs text-danger-600">{{ avatarError() }}</p>
+              } @else {
+                <p id="settings-avatar-hint" class="mt-1.5 text-xs text-content-muted">
+                  Paste an https:// link to an image. Uploading a file is not supported yet.
+                </p>
+              }
+            </div>
           </div>
+
+          @if (avatar() && !avatarError()) {
+            <div class="flex items-center gap-3">
+              <img [src]="avatar()" alt="" referrerpolicy="no-referrer"
+                   class="h-12 w-12 rounded-full border border-border object-cover" />
+              <p class="text-xs text-content-muted">Preview</p>
+            </div>
+          }
           <div>
             <label class="label" for="settings-email">Email</label>
             <input id="settings-email" type="email" class="input opacity-60 cursor-not-allowed" [value]="auth.user()?.email" disabled />

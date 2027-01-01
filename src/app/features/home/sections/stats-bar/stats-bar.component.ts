@@ -25,12 +25,16 @@ export class StatsBarComponent {
   // API, so it was replaced rather than restyled.
   //   77  — RESUME_TEMPLATES length (resume-builder/data/resume-templates.data.ts)
   //   38  — TOOLS length (core/models/tool.model.ts)
-  //   ₹49 — PLAN_PRICES.monthly.display (resume-builder/data/plan-features.ts)
+  //   ₹299 — PLAN_PRICES.yearly.display (resume-builder/data/plan-features.ts).
+  //          Quotes the YEARLY price after the 2026-12-31 reprice: at ₹299 it
+  //          is both the cheapest way to hold Pro for a year (₹588 monthly)
+  //          and the plan we want to lead with, so "from ₹49/mo" would now
+  //          understate the offer rather than flatter it.
   //   2 h — FILE_EXPIRY_HOURS, swept hourly by the backend cleanup cron
   readonly stats = [
     { value: '77', label: 'Resume Templates' },
     { value: '38', label: 'File Converter Tools' },
-    { value: '₹49/mo', label: 'Pro Plan from' },
+    { value: '₹299/yr', label: 'Full Pro Access' },
     { value: '2 hrs', label: 'Until Files Auto-Delete' },
   ];
 }

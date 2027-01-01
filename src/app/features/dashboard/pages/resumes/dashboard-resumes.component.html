@@ -1,0 +1,99 @@
+<header class="mb-6 flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-bold text-content-primary sm:text-2xl">My Resumes</h1>
+    <!-- Said plainly: these live in this browser. Claiming a cloud library
+         that does not exist would be the one thing worse than not having one. -->
+    <p class="mt-1 text-sm text-content-secondary">
+      Saved on this device. They are not synced across browsers.
+    </p>
+  </div>
+  <a routerLink="/resume-builder"
+     class="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-primary-600 px-3 py-2 text-xs font-semibold text-white hover:bg-primary-700">
+    <app-icon name="plus" [size]="14" /> New resume
+  </a>
+</header>
+
+@if (!store.resumes().length) {
+  <app-empty-state
+    icon="file-text"
+    title="No resumes yet"
+    description="Start from any of the 77 templates and your draft is saved here automatically.">
+    <a routerLink="/resume-templates"
+       class="rounded-[var(--radius-md)] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">
+      Browse templates
+    </a>
+  </app-empty-state>
+} @else {
+  <div class="mb-4 flex flex-wrap items-center gap-2">
+    <label class="sr-only" for="resume-search">Search resumes</label>
+    <input id="resume-search" type="search" [value]="query()"
+           (input)="query.set($any($event.target).value)"
+           placeholder="Search by name"
+           class="min-w-0 flex-1 rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-2 text-sm text-content-primary placeholder:text-content-muted focus:border-primary-500 focus:outline-none" />
+    <label class="sr-only" for="resume-sort">Sort resumes</label>
+    <select id="resume-sort" [value]="sort()" (change)="sort.set($any($event.target).value)"
+            class="rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-2 text-sm text-content-primary focus:border-primary-500 focus:outline-none">
+      <option value="recent">Recently edited</option>
+      <option value="name">Name</option>
+    </select>
+  </div>
+
+  @if (!visible().length) {
+    <app-empty-state icon="search" title="No matches"
+                     description="No resume matches that search." />
+  } @else {
+    <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      @for (r of visible(); track r.id) {
+        <li class="flex flex-col rounded-[var(--radius-lg)] border border-border bg-elevated p-4">
+          <div class="mb-2 flex items-start gap-2">
+            <div class="min-w-0 flex-1">
+              @if (renamingId() === r.id) {
+                <input type="text" [value]="r.name"
+                       (blur)="commitRename(r.id, $any($event.target).value)"
+                       (keydown.enter)="commitRename(r.id, $any($event.target).value)"
+                       (keydown.escape)="renamingId.set(null)"
+                       class="w-full rounded-[var(--radius-sm)] border border-primary-500 bg-surface px-2 py-1 text-sm font-semibold text-content-primary focus:outline-none"
+                       autofocus />
+              } @else {
+                <button type="button" (click)="startRename(r.id)"
+                        class="block w-full truncate text-left text-sm font-semibold text-content-primary hover:text-primary-600"
+                        title="Click to rename">
+                  {{ r.name || 'Untitled resume' }}
+                </button>
+              }
+              <p class="mt-0.5 truncate text-xs text-content-muted">
+                {{ templateName(r.templateId) }}
+              </p>
+            </div>
+            <button type="button" (click)="togglePin(r.id, r.name)"
+                    class="shrink-0 rounded-[var(--radius-sm)] p-1 hover:bg-sunken"
+                    [class]="isPinned(r.id) ? 'text-primary-600' : 'text-content-muted'"
+                    [attr.aria-pressed]="isPinned(r.id)"
+                    [attr.aria-label]="(isPinned(r.id) ? 'Unpin ' : 'Pin ') + (r.name || 'resume')">
+              <app-icon name="pin" [size]="14" />
+            </button>
+          </div>
+
+          <p class="mb-3 text-xs text-content-muted">
+            Edited {{ formatRelativeTime(r.updatedAt) }}
+          </p>
+
+          <div class="mt-auto flex flex-wrap gap-1.5">
+            <button type="button" (click)="open(r.id)"
+                    class="inline-flex items-center gap-1 rounded-[var(--radius-md)] bg-primary-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">
+              <app-icon name="pencil" [size]="12" /> Edit
+            </button>
+            <button type="button" (click)="duplicate(r.id, r.name)"
+                    class="inline-flex items-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-content-primary hover:bg-sunken">
+              <app-icon name="copy" [size]="12" /> Duplicate
+            </button>
+            <button type="button" (click)="remove(r.id, r.name)"
+                    class="inline-flex items-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-content-secondary hover:bg-sunken hover:text-danger-600">
+              <app-icon name="trash-2" [size]="12" /> Delete
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

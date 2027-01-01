@@ -79,7 +79,7 @@ const SUB_STATE: Record<SubStatus, { label: string; variant: 'success' | 'warnin
           separately rather than folded into a single Pro figure.
         </p>
 
-        <!-- Revenue by plan. Needed to answer "is the ₹299 plan worth keeping",
+        <!-- Revenue by plan. Needed to answer "is the ₹149 plan worth keeping",
              which the four time-bucket tiles above cannot: they sum every plan. -->
         @if (revenue()?.byPlan?.length) {
           <div class="card-bordered overflow-hidden mt-1">
@@ -489,7 +489,7 @@ export class SubscriptionsOverviewComponent implements OnInit {
   } | null>(null);
   readonly subStats = signal<{
     totalActive: number; totalMonthly: number; totalYearly: number; expiringSoon: number;
-    /** Holders of the ₹299 portfolio plan. Counted apart from Complete
+    /** Holders of the ₹149 portfolio plan. Counted apart from Complete
      *  because they are paying customers who are deliberately NOT Pro, so
      *  rolling them into one "active" figure would overstate Pro reach. */
     totalPortfolioOnly?: number;

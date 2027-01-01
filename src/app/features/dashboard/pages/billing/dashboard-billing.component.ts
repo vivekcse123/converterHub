@@ -17,6 +17,20 @@ interface PaymentRecord {
   status: 'captured' | 'failed' | 'refunded';
   invoiceNumber?: string;
   createdAt: string;
+  /**
+   * Present only on payments made after the coupon system shipped, and only
+   * when one was actually applied — `code` is null otherwise, so every read
+   * here is guarded. `amount` above remains what was really charged, so it
+   * stays the authoritative figure for totals.
+   */
+  coupon?: {
+    code: string | null;
+    campaign?: string;
+    discountType?: 'percent' | 'flat';
+    discountValue?: number;
+    discountPaise?: number;
+    originalPaise?: number;
+  } | null;
 }
 
 @Component({

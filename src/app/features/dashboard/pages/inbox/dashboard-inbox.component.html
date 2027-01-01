@@ -1,0 +1,139 @@
+<header class="mb-6 flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-bold text-content-primary sm:text-2xl">Enquiries</h1>
+    <p class="mt-1 text-sm text-content-secondary">
+      Messages sent through the contact form on your portfolio.
+    </p>
+  </div>
+  @if (unreadCount() > 0) {
+    <span class="rounded-full bg-primary-600 px-2.5 py-1 text-xs font-semibold text-white">
+      {{ unreadCount() }} unread
+    </span>
+  }
+</header>
+
+@if (loading()) {
+  <div class="space-y-2">
+    @for (row of skeletonRows; track row) {
+      <app-skeleton height="72px" />
+    }
+  </div>
+} @else if (error()) {
+  <app-empty-state
+    icon="warning"
+    title="Could not load your enquiries"
+    description="The request failed. Nothing has been lost — this is only the listing.">
+    <button type="button" (click)="fetch()"
+            class="rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-1.5 text-xs font-semibold text-content-primary hover:bg-sunken">
+      Try again
+    </button>
+  </app-empty-state>
+} @else if (!messages().length) {
+  <app-empty-state
+    icon="mail"
+    title="No enquiries yet"
+    description="When someone fills in the contact form on your published portfolio, their message arrives here.">
+    <a routerLink="/portfolio/dashboard"
+       class="rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-1.5 text-xs font-semibold text-content-primary hover:bg-sunken">
+      Manage your portfolio
+    </a>
+  </app-empty-state>
+} @else {
+  @if (unreadCount() > 0) {
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <button type="button" (click)="showUnreadOnly.set(false)"
+              [class]="!showUnreadOnly()
+                ? 'rounded-full bg-primary-600 px-3 py-1 text-xs font-semibold text-white'
+                : 'rounded-full border border-border bg-elevated px-3 py-1 text-xs font-medium text-content-secondary hover:bg-sunken'">
+        All ({{ messages().length }})
+      </button>
+      <button type="button" (click)="showUnreadOnly.set(true)"
+              [class]="showUnreadOnly()
+                ? 'rounded-full bg-primary-600 px-3 py-1 text-xs font-semibold text-white'
+                : 'rounded-full border border-border bg-elevated px-3 py-1 text-xs font-medium text-content-secondary hover:bg-sunken'">
+        Unread ({{ unreadCount() }})
+      </button>
+    </div>
+  }
+
+  <ul class="space-y-2">
+    @for (msg of visible(); track msg._id) {
+      <li class="rounded-[var(--radius-lg)] border bg-elevated"
+          [class]="msg.readAt ? 'border-border' : 'border-primary-500/40 bg-primary-500/[0.03]'">
+        <!-- Header row: the whole strip toggles, so the hit target is large
+             on touch. aria-expanded keeps that legible to a screen reader. -->
+        <button type="button" (click)="toggle(msg)"
+                class="flex w-full items-center gap-3 p-3 text-left sm:p-4"
+                [attr.aria-expanded]="expandedId() === msg._id">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-sunken text-xs font-bold uppercase text-content-secondary"
+                aria-hidden="true">
+            {{ msg.name.charAt(0) }}
+          </span>
+
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-2">
+              <span class="truncate text-sm text-content-primary"
+                    [class]="msg.readAt ? 'font-medium' : 'font-bold'">{{ msg.name }}</span>
+              @if (!msg.readAt) {
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-600" aria-label="Unread"></span>
+              }
+            </span>
+            <span class="mt-0.5 block truncate text-xs text-content-secondary">
+              {{ msg.subject || msg.message }}
+            </span>
+          </span>
+
+          <span class="shrink-0 text-xs text-content-muted" [title]="msg.createdAt | date: 'medium'">
+            {{ formatRelativeTime(msg.createdAt) }}
+          </span>
+          <app-icon [name]="expandedId() === msg._id ? 'chevron-up' : 'chevron-down'" [size]="15" />
+        </button>
+
+        @if (expandedId() === msg._id) {
+          <div class="border-t border-border px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
+            <dl class="mb-3 grid gap-1 text-xs">
+              <div class="flex gap-2">
+                <dt class="w-14 shrink-0 text-content-muted">From</dt>
+                <dd class="min-w-0 break-words text-content-primary">{{ msg.name }}</dd>
+              </div>
+              <div class="flex gap-2">
+                <dt class="w-14 shrink-0 text-content-muted">Email</dt>
+                <dd class="min-w-0 break-all">
+                  <a [href]="'mailto:' + msg.email" class="text-primary-600 hover:underline">{{ msg.email }}</a>
+                </dd>
+              </div>
+              @if (msg.subject) {
+                <div class="flex gap-2">
+                  <dt class="w-14 shrink-0 text-content-muted">Subject</dt>
+                  <dd class="min-w-0 break-words text-content-primary">{{ msg.subject }}</dd>
+                </div>
+              }
+              <div class="flex gap-2">
+                <dt class="w-14 shrink-0 text-content-muted">Sent</dt>
+                <dd class="text-content-primary">{{ msg.createdAt | date: 'medium' }}</dd>
+              </div>
+            </dl>
+
+            <p class="whitespace-pre-wrap rounded-[var(--radius-md)] border border-border bg-sunken p-3 text-sm leading-relaxed text-content-primary">{{ msg.message }}</p>
+
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a [href]="replyHref(msg)"
+                 class="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">
+                <app-icon name="send" [size]="13" /> Reply by email
+              </a>
+              <button type="button" (click)="setRead(msg, !msg.readAt)" [disabled]="busyId() === msg._id"
+                      class="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-1.5 text-xs font-semibold text-content-primary hover:bg-sunken disabled:opacity-40">
+                <app-icon name="check" [size]="13" />
+                {{ msg.readAt ? 'Mark as unread' : 'Mark as read' }}
+              </button>
+              <button type="button" (click)="remove(msg)" [disabled]="busyId() === msg._id"
+                      class="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-1.5 text-xs font-semibold text-content-secondary hover:bg-sunken hover:text-danger-600 disabled:opacity-40">
+                <app-icon name="trash-2" [size]="13" /> Delete
+              </button>
+            </div>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}

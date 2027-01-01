@@ -85,7 +85,7 @@ const DEVICE_WIDTH: Record<DeviceMode, number> = {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5" aria-hidden="true">
               <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 118 0v4"/>
             </svg>
-            <span class="hidden sm:inline ml-1.5">Unlock from &#8377;299</span><span class="sm:hidden ml-1">&#8377;299</span>
+            <span class="hidden sm:inline ml-1.5">Unlock from &#8377;149</span><span class="sm:hidden ml-1">&#8377;149</span>
           </a>
         } @else {
           <a [routerLink]="useLink()" [queryParams]="useParams()" class="shrink-0 btn btn-primary btn-sm">

@@ -1,0 +1,235 @@
+<header class="mb-6">
+  <h1 class="text-xl font-bold text-content-primary sm:text-2xl">Usage Analytics</h1>
+  <p class="mt-1 text-sm text-content-secondary">
+    Your activity across every tool on ApnaConverter.
+  </p>
+</header>
+
+@if (stats.loading() && !stats.stats()) {
+  <div class="space-y-3">
+    @for (row of skeletonRows; track row) {
+      <app-skeleton height="120px" />
+    }
+  </div>
+} @else if (stats.error()) {
+  <app-empty-state
+    icon="warning"
+    title="Could not load your analytics"
+    description="The request failed. Nothing has been lost — try again in a moment.">
+    <button type="button" (click)="stats.load(true)"
+            class="rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-1.5 text-xs font-semibold text-content-primary hover:bg-sunken">
+      Try again
+    </button>
+  </app-empty-state>
+} @else {
+  <!-- `as` is only legal on a primary @if, never on @else if, so this
+       branch nests rather than aliasing inline. -->
+  @if (stats.stats(); as s) {
+
+  @if (!hasActivity()) {
+    <!-- No demo series. On an analytics page a fabricated chart is
+         indistinguishable from a false claim about the user's own account. -->
+    <app-empty-state
+      icon="bar-chart-2"
+      title="No activity to chart yet"
+      description="Once you convert a file or download a resume, your usage appears here.">
+      <a routerLink="/tools"
+         class="rounded-[var(--radius-md)] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">
+        Browse tools
+      </a>
+    </app-empty-state>
+  } @else {
+
+    <div class="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <app-stat-tile label="Total conversions" [value]="s.conversions.total.toString()" icon="refresh" />
+      <app-stat-tile label="Last 30 days" [value]="last30Total().toString()" icon="trending-up" />
+      <app-stat-tile label="Resume downloads" [value]="s.resumes.downloads.toString()" icon="download" />
+      <app-stat-tile label="Data processed" [value]="formatBytes(s.conversions.inputBytes)" icon="database" />
+    </div>
+
+    <!-- Daily / monthly -->
+    <section class="mb-5 rounded-[var(--radius-lg)] border border-border bg-elevated p-4 sm:p-5">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-content-primary">
+          {{ range() === 30 ? 'Daily activity' : 'Monthly usage' }}
+        </h2>
+        <div class="flex gap-1.5">
+          <button type="button" (click)="range.set(30)"
+                  [class]="range() === 30
+                    ? 'rounded-full bg-primary-600 px-3 py-1 text-xs font-semibold text-white'
+                    : 'rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-content-secondary hover:bg-sunken'">
+            30 days
+          </button>
+          <button type="button" (click)="range.set(12)"
+                  [class]="range() === 12
+                    ? 'rounded-full bg-primary-600 px-3 py-1 text-xs font-semibold text-white'
+                    : 'rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-content-secondary hover:bg-sunken'">
+            12 months
+          </button>
+        </div>
+      </div>
+
+      @if (range() === 30) {
+        <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="h-36 w-full sm:h-44"
+             role="img" aria-label="Conversions per day over the last 30 days">
+          @for (b of dailyBars(); track b.date) {
+            <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h"
+                  rx="0.4" class="fill-primary-500">
+              <title>{{ b.label }}</title>
+            </rect>
+          }
+        </svg>
+        <div class="mt-2 flex justify-between text-xs text-content-muted">
+          <span>30 days ago</span>
+          <span>Peak {{ dailyPeak() }}/day</span>
+          <span>Today</span>
+        </div>
+      } @else {
+        <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="h-36 w-full sm:h-44"
+             role="img" aria-label="Conversions per month over the last 12 months">
+          @for (b of monthlyBars(); track b.month) {
+            <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h"
+                  rx="0.4" class="fill-primary-500">
+              <title>{{ b.label }}</title>
+            </rect>
+          }
+        </svg>
+        <div class="mt-2 grid grid-cols-12 gap-0 text-center text-[0.625rem] text-content-muted">
+          @for (b of monthlyBars(); track b.month) {
+            <span>{{ b.short }}</span>
+          }
+        </div>
+        <p class="mt-1 text-center text-xs text-content-muted">Peak {{ monthlyPeak() }}/month</p>
+      }
+    </section>
+
+    <div class="grid gap-4 lg:grid-cols-2">
+      <!-- Most used tools -->
+      <section class="rounded-[var(--radius-lg)] border border-border bg-elevated p-4 sm:p-5">
+        <h2 class="mb-4 text-sm font-bold text-content-primary">Most used tools</h2>
+        @if (!toolBars().length) {
+          <p class="text-xs text-content-muted">No tool usage recorded yet.</p>
+        } @else {
+          <ul class="space-y-2.5">
+            @for (t of toolBars(); track t.tool) {
+              <li>
+                <div class="mb-1 flex items-baseline justify-between gap-2">
+                  <span class="truncate text-xs font-medium text-content-primary">{{ t.label }}</span>
+                  <span class="shrink-0 text-xs tabular-nums text-content-muted">{{ t.count }}</span>
+                </div>
+                <div class="h-1.5 overflow-hidden rounded-full bg-sunken">
+                  <div class="h-full rounded-full bg-primary-500" [style.width.%]="t.pct"></div>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- Outcomes -->
+      <section class="rounded-[var(--radius-lg)] border border-border bg-elevated p-4 sm:p-5">
+        <h2 class="mb-4 text-sm font-bold text-content-primary">Outcomes</h2>
+        <dl class="space-y-3 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-content-secondary">Completed</dt>
+            <dd class="font-semibold tabular-nums text-success-600">{{ s.conversions.completed }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-content-secondary">Failed</dt>
+            <dd class="font-semibold tabular-nums text-danger-600">{{ s.conversions.failed }}</dd>
+          </div>
+          @if (s.conversions.processing > 0) {
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-content-secondary">Still processing</dt>
+              <dd class="font-semibold tabular-nums text-content-primary">{{ s.conversions.processing }}</dd>
+            </div>
+          }
+          @if (successRate() !== null) {
+            <div class="flex items-center justify-between gap-2 border-t border-border pt-3">
+              <dt class="text-content-secondary">Success rate</dt>
+              <dd class="font-semibold tabular-nums text-content-primary">{{ successRate() }}%</dd>
+            </div>
+          }
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-content-secondary">Average time</dt>
+            <dd class="font-semibold tabular-nums text-content-primary">{{ avgSeconds(s.conversions.avgProcessingMs) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Resume activity -->
+      <section class="rounded-[var(--radius-lg)] border border-border bg-elevated p-4 sm:p-5">
+        <h2 class="mb-4 text-sm font-bold text-content-primary">Resume activity</h2>
+        @if (!s.resumes.downloads && !s.resumes.blockedDownloads) {
+          <p class="text-xs text-content-muted">No resume downloads yet.</p>
+        } @else {
+          <dl class="mb-4 space-y-3 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-content-secondary">Downloads</dt>
+              <dd class="font-semibold tabular-nums text-content-primary">{{ s.resumes.downloads }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-content-secondary">Premium templates used</dt>
+              <dd class="font-semibold tabular-nums text-content-primary">{{ s.resumes.premiumDownloads }}</dd>
+            </div>
+            @if (s.resumes.blockedDownloads > 0) {
+              <div class="flex items-center justify-between gap-2">
+                <dt class="text-content-secondary">Blocked by plan</dt>
+                <dd class="font-semibold tabular-nums text-content-primary">{{ s.resumes.blockedDownloads }}</dd>
+              </div>
+            }
+          </dl>
+          @if (s.resumes.topTemplates.length) {
+            <p class="mb-2 text-xs font-semibold text-content-muted">Most downloaded</p>
+            <ul class="space-y-1.5">
+              @for (t of s.resumes.topTemplates; track t.templateId) {
+                <li class="flex items-center justify-between gap-2 text-xs">
+                  <span class="truncate text-content-primary">{{ t.name }}</span>
+                  <span class="shrink-0 tabular-nums text-content-muted">{{ t.count }}</span>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </section>
+
+      <!-- Portfolio -->
+      <section class="rounded-[var(--radius-lg)] border border-border bg-elevated p-4 sm:p-5">
+        <h2 class="mb-4 text-sm font-bold text-content-primary">Portfolio</h2>
+        @if (!s.portfolio.exists) {
+          <p class="mb-3 text-xs text-content-muted">You have not created a portfolio yet.</p>
+          <a routerLink="/portfolio/edit"
+             class="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">
+            <app-icon name="plus" [size]="13" /> Build your portfolio
+          </a>
+        } @else {
+          <dl class="space-y-3 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-content-secondary">Visitors</dt>
+              <dd class="font-semibold tabular-nums text-content-primary">{{ s.portfolio.views }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-content-secondary">Enquiries</dt>
+              <dd class="font-semibold tabular-nums text-content-primary">{{ s.messages.total }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-content-secondary">Status</dt>
+              <dd class="font-semibold" [class]="s.portfolio.liveNow ? 'text-success-600' : 'text-content-muted'">
+                {{ s.portfolio.liveNow ? 'Live' : 'Not published' }}
+              </dd>
+            </div>
+          </dl>
+          <a routerLink="/portfolio/dashboard"
+             class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:underline">
+            Manage portfolio <app-icon name="arrow-right" [size]="13" />
+          </a>
+        }
+      </section>
+    </div>
+
+    <p class="mt-5 text-center text-xs text-content-muted">
+      All figures are counted from your own records. There is no credit system on this account.
+    </p>
+  }
+  }
+}

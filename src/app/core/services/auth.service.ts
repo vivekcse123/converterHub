@@ -233,7 +233,7 @@ export class AuthService {
     );
   }
 
-  updateProfile(data: { name?: string; timezone?: string }): Observable<any> {
+  updateProfile(data: { name?: string; timezone?: string; phone?: string; avatar?: string }): Observable<any> {
     return this.api.patch<any>('auth/profile', data).pipe(
       tap((res: any) => {
         if (res?.data?.user) {
